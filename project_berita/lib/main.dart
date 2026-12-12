@@ -4,6 +4,7 @@ import 'ui.dart';
 import 'reader.dart';
 import 'auth.dart';
 import 'admin.dart';
+import 'member.dart';
 
 void main() => runApp(const NewsHub());
 
@@ -58,9 +59,14 @@ class _HubState extends State<Hub> {
     await Navigator.push(
       c,
       MaterialPageRoute(
-        builder: (_) => BasicDetail(id),
+        builder: (_) => InteractiveDetail(
+          id,
+          login: login,
+        ),
       ),
     );
+
+    if (mounted) setState(() {});
   }
 
   @override
@@ -103,6 +109,12 @@ class _HubState extends State<Hub> {
       );
 
       add(
+        const ManagePage('moderation'),
+        Icons.chat_bubble_outline,
+        'Komentar',
+      );
+
+      add(
         ProfilePage(changed: changed),
         Icons.person_outline,
         'Profil',
@@ -122,6 +134,17 @@ class _HubState extends State<Hub> {
         Icons.explore_outlined,
         'Eksplorasi',
       );
+
+      if (api.member) {
+        add(
+          ReaderPage(
+            openArticle: openArticle,
+            saved: true,
+          ),
+          Icons.bookmark_border,
+          'Tersimpan',
+        );
+      }
 
       if (api.user != null) {
         add(
@@ -156,17 +179,36 @@ class _HubState extends State<Hub> {
             letterSpacing: -1,
           ),
         ),
-        actions: const [
-          Padding(
+        actions: [
+          if (api.admin)
+            IconButton(
+              tooltip: 'Kelola member',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => Scaffold(
+                    appBar: AppBar(
+                      title: const Text('Member'),
+                    ),
+                    body: const ManagePage('members'),
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.people_outline),
+            ),
+
+          const Padding(
             padding: EdgeInsets.only(right: 18),
             child: Icon(Icons.newspaper_outlined),
           ),
         ],
       ),
+
       body: KeyedSubtree(
         key: ValueKey('${api.role}-$selected'),
         child: pages[selected],
       ),
+
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected,
         onDestinationSelected: (i) =>
