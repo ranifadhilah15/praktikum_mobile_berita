@@ -1,3 +1,6 @@
-# Praktikum 13
+## Tahap 1 - Database MySQL
 
-1. Folder untuk backend
+- Menggunakan Laragon dan phpMyAdmin.
+- Berhasil mengimpor file schema.sql.
+- Database newshub_rbac berhasil dibuat.
+- Sebanyak 19 query SQL berhasil dijalankan.
