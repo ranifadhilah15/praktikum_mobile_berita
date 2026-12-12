@@ -2,7 +2,6 @@
 
 header('Content-Type: application/json; charset=utf-8');
 
-// Mengizinkan Flutter Web lokal mengakses REST API
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
 if (preg_match('~^http://(localhost|127\.0\.0\.1)(:[0-9]+)?$~', $origin)) {
@@ -13,7 +12,6 @@ if (preg_match('~^http://(localhost|127\.0\.0\.1)(:[0-9]+)?$~', $origin)) {
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Accept, X-Auth-Token');
 
-// Menangani preflight request dari browser
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
     exit;

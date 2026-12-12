@@ -21,7 +21,7 @@ class Api {
         ? '10.0.2.2'
         : 'localhost';
 
-    return 'http://$host/praktikum_mobile_berita-main/praktikum_mobile_berita/backend/newshub_api/index.php';
+    return 'http://$host:8000/newshub_api/index.php';
   }
 
   String? token;
