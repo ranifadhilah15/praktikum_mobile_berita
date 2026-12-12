@@ -3,6 +3,7 @@ import 'api.dart';
 import 'ui.dart';
 import 'reader.dart';
 import 'auth.dart';
+import 'admin.dart';
 
 void main() => runApp(const NewsHub());
 
@@ -84,13 +85,21 @@ class _HubState extends State<Hub> {
 
     if (api.admin) {
       add(
-        const Center(
-          child: Text(
-            'Login Admin berhasil. Dashboard dibuat pada Modul 05.',
-          ),
-        ),
+        const Dashboard(),
         Icons.dashboard_outlined,
         'Dashboard',
+      );
+
+      add(
+        const ManagePage('articles'),
+        Icons.newspaper,
+        'Berita',
+      );
+
+      add(
+        const ManagePage('categories'),
+        Icons.category_outlined,
+        'Kategori',
       );
 
       add(
