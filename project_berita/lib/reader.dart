@@ -1,3 +1,5 @@
+
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
@@ -28,6 +30,9 @@ class _ReaderPageState extends State<ReaderPage> {
   String search = '';
   String category = 'Semua';
 
+  // TAHAP 1 - SEARCH BERITA
+  Timer? debounce;
+
   @override
   void initState() {
     super.initState();
@@ -36,9 +41,33 @@ class _ReaderPageState extends State<ReaderPage> {
 
   void reload() {
     future = Future.wait([
-      api.list(widget.saved ? 'bookmarks' : 'articles'),
+      widget.saved
+          ? api.list('bookmarks')
+          : api.searchArticles(search),
       api.list('categories'),
     ]);
+  }
+
+  // Mengirim kata kunci pencarian ke API
+  void onSearch(String value) {
+    search = value;
+
+    debounce?.cancel();
+
+    debounce = Timer(
+      const Duration(milliseconds: 500),
+      () {
+        if (mounted) {
+          setState(reload);
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    debounce?.cancel();
+    super.dispose();
   }
 
   Future<void> refresh() async {
@@ -54,21 +83,11 @@ class _ReaderPageState extends State<ReaderPage> {
       FutureBuilder<List<List<Json>>>(
         future: future,
         builder: (c, s) {
-          if (s.connectionState != ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          }
+          final loading =
+              s.connectionState != ConnectionState.done;
 
-          if (s.hasError) {
-            return LoadError(
-              s.error!,
-              () => setState(reload),
-            );
-          }
-
-          final all = s.data![0];
-          final cats = s.data![1];
+          final all = s.data?[0] ?? <Json>[];
+          final cats = s.data?[1] ?? <Json>[];
 
           final names = [
             'Semua',
@@ -79,11 +98,18 @@ class _ReaderPageState extends State<ReaderPage> {
               names.contains(category) ? category : 'Semua';
 
           final rows = all.where((a) {
-            return (chosen == 'Semua' ||
-                    a['category'] == chosen) &&
+            final categoryMatch =
+                chosen == 'Semua' ||
+                a['category'] == chosen;
+
+            // Pencarian koleksi tetap menggunakan
+            // mekanisme sebelumnya.
+            final searchMatch = !widget.saved ||
                 ('${a['title']} ${a['content']}'
                     .toLowerCase()
                     .contains(search.toLowerCase()));
+
+            return categoryMatch && searchMatch;
           }).toList();
 
           return RefreshIndicator(
@@ -104,16 +130,18 @@ class _ReaderPageState extends State<ReaderPage> {
                     color: ink,
                   ),
                 ),
+
                 Text(
                   widget.saved
                       ? 'Baca kembali berita pilihan Anda.'
                       : 'Temukan perspektif baru setiap hari.',
                 ),
+
                 const SizedBox(height: 18),
 
+                // Kolom pencarian berita
                 TextField(
-                  onChanged: (v) =>
-                      setState(() => search = v),
+                  onChanged: onSearch,
                   decoration: const InputDecoration(
                     hintText: 'Cari berita...',
                     prefixIcon: Icon(Icons.search),
@@ -122,6 +150,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
                 const SizedBox(height: 12),
 
+                // Filter kategori bawaan
                 SizedBox(
                   height: 48,
                   child: ListView(
@@ -142,51 +171,74 @@ class _ReaderPageState extends State<ReaderPage> {
 
                 const SizedBox(height: 12),
 
-                if (rows.isEmpty)
+                if (loading)
                   const Padding(
                     padding: EdgeInsets.all(30),
                     child: Center(
-                      child: Text('Tidak ada berita.'),
+                      child: CircularProgressIndicator(),
                     ),
-                  ),
+                  )
 
-                if (rows.isNotEmpty &&
-                    !widget.explore &&
-                    !widget.saved) ...[
-                  const Text(
-                    'TOP STORY',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2,
-                      color: blue,
+                else if (s.hasError)
+                  LoadError(
+                    s.error!,
+                    () => setState(reload),
+                  )
+
+                else ...[
+                  if (rows.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(30),
+                      child: Center(
+                        child: Text(
+                          search.trim().isEmpty
+                              ? 'Tidak ada berita.'
+                              : 'Berita tidak ditemukan.',
+                        ),
+                      ),
                     ),
-                  ),
-                  NewsCard(
-                    rows.first,
-                    () => open(rows.first),
-                    featured: true,
-                  ),
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Berita lainnya',
-                    style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.bold,
+
+                  if (rows.isNotEmpty &&
+                      !widget.explore &&
+                      !widget.saved) ...[
+                    const Text(
+                      'TOP STORY',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 2,
+                        color: blue,
+                      ),
                     ),
-                  ),
+
+                    NewsCard(
+                      rows.first,
+                      () => open(rows.first),
+                      featured: true,
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    const Text(
+                      'Berita lainnya',
+                      style: TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+
+                  ...rows
+                      .skip(
+                        rows.isNotEmpty &&
+                                !widget.explore &&
+                                !widget.saved
+                            ? 1
+                            : 0,
+                      )
+                      .map(
+                        (a) => NewsCard(a, () => open(a)),
+                      ),
                 ],
-
-                ...rows
-                    .skip(
-                      rows.isNotEmpty &&
-                              !widget.explore &&
-                              !widget.saved
-                          ? 1
-                          : 0,
-                    )
-                    .map(
-                      (a) => NewsCard(a, () => open(a)),
-                    ),
               ],
             ),
           );
