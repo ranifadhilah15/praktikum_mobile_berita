@@ -41,7 +41,13 @@ if ($action === 'articles') {
         // TAHAP 3 - SORTING BERITA
         $sort = $_GET['sort'] ?? 'newest';
 
-        $sql = articleSelect();
+        // TAHAP 4 - PAGINATION
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $limit = max(1, min(100, (int) ($_GET['limit'] ?? 2)));
+
+        $usePagination =
+            isset($_GET['page']) || isset($_GET['limit']);
+
         $where = [];
         $params = [];
 
@@ -55,15 +61,38 @@ if ($action === 'articles') {
             $params[] = $categoryId;
         }
 
-        if (!empty($where)) {
-            $sql .= ' WHERE ' . implode(' AND ', $where);
-        }
+        $whereSql = !empty($where)
+            ? ' WHERE ' . implode(' AND ', $where)
+            : '';
 
-        // Mengurutkan berdasarkan tanggal publikasi
+        // Menghitung jumlah berita
+        $total = (int) query(
+            $db,
+            'SELECT COUNT(*) FROM articles a' . $whereSql,
+            $params
+        )->fetchColumn();
+
+        $totalPages = $usePagination
+            ? (int) ceil($total / $limit)
+            : ($total > 0 ? 1 : 0);
+
+        $page = $usePagination
+            ? min($page, max(1, $totalPages))
+            : 1;
+
+        $offset = ($page - 1) * $limit;
+
+        $sql = articleSelect() . $whereSql;
+
         if ($sort === 'oldest') {
             $sql .= ' ORDER BY a.created_at ASC, a.id ASC';
         } else {
             $sql .= ' ORDER BY a.created_at DESC, a.id DESC';
+        }
+
+        // Membatasi jumlah berita per halaman
+        if ($usePagination) {
+            $sql .= " LIMIT $limit OFFSET $offset";
         }
 
         $articles = query(
@@ -73,7 +102,17 @@ if ($action === 'articles') {
         )->fetchAll();
 
         reply(200, [
-            'data' => $articles
+            'data' => $articles,
+            'pagination' => [
+                'page' => $page,
+                'limit' => $usePagination ? $limit : $total,
+                'total' => $total,
+                'total_pages' => $totalPages,
+                'has_next' => $usePagination &&
+                              $page < $totalPages,
+                'has_previous' => $usePagination &&
+                                  $page > 1
+            ]
         ]);
     }
 

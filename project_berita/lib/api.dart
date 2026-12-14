@@ -101,8 +101,7 @@ class Api {
         .toList();
   }
 
-  // TAHAP 1, 2, DAN 3
-  // Search, Filter Kategori, dan Sorting
+  // Search, Filter, dan Sorting
   Future<List<Json>> searchArticles(
     String keyword, {
     int categoryId = 0,
@@ -114,6 +113,27 @@ class Api {
         'search': keyword.trim(),
         'category_id': '$categoryId',
         'sort': sort,
+      },
+    );
+  }
+
+  // TAHAP 4 - PAGINATION
+  Future<Json> getArticles({
+    String search = '',
+    int categoryId = 0,
+    String sort = 'newest',
+    int page = 1,
+    int limit = 2,
+  }) async {
+    return request(
+      'GET',
+      'articles',
+      params: {
+        'search': search.trim(),
+        'category_id': '$categoryId',
+        'sort': sort,
+        'page': '$page',
+        'limit': '$limit',
       },
     );
   }
