@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 typedef Json = Map<String, dynamic>;
 
 int number(Object? x) => int.tryParse('$x') ?? 0;
+
 String str(Object? x) => x?.toString() ?? '';
 
 class Api {
@@ -14,19 +15,21 @@ class Api {
   static String get base {
     if (customUrl.isNotEmpty) return customUrl;
 
-    final host = !kIsWeb &&
-            defaultTargetPlatform == TargetPlatform.android
-        ? '10.0.2.2'
-        : 'localhost';
+    final host =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+            ? '10.0.2.2'
+            : 'localhost';
 
-    return 'http://$host:8000/newshub_api/index.php';
+    return 'http://$host/praktikum_mobile_berita-main/praktikum_mobile_berita/newshub_modifikasi/backend/newshub_api/index.php';
   }
 
   String? token;
   Json? user;
 
   String get role => str(user?['role']);
+
   bool get member => role == 'member';
+
   bool get admin => role == 'admin';
 
   Future<Json> request(
@@ -101,7 +104,6 @@ class Api {
         .toList();
   }
 
-  // Search, Filter, dan Sorting
   Future<List<Json>> searchArticles(
     String keyword, {
     int categoryId = 0,
@@ -117,7 +119,6 @@ class Api {
     );
   }
 
-  // TAHAP 4 - PAGINATION
   Future<Json> getArticles({
     String search = '',
     int categoryId = 0,

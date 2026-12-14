@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
@@ -8,20 +9,57 @@ import 'member.dart';
 
 void main() => runApp(const NewsHub());
 
-class NewsHub extends StatelessWidget {
+// ==========================================
+// APLIKASI UTAMA
+// ==========================================
+
+class NewsHub extends StatefulWidget {
   const NewsHub({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'NewsHub',
-        theme: newsTheme,
-        home: const Hub(),
-      );
+  State<NewsHub> createState() => _NewsHubState();
 }
 
+class _NewsHubState extends State<NewsHub> {
+  ThemeMode themeMode = ThemeMode.light;
+
+  void toggleTheme() {
+    setState(() {
+      themeMode = themeMode == ThemeMode.light
+          ? ThemeMode.dark
+          : ThemeMode.light;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'NewsHub',
+      theme: newsTheme,
+      darkTheme: newsDarkTheme,
+      themeMode: themeMode,
+      themeAnimationDuration:
+          const Duration(milliseconds: 350),
+      themeAnimationCurve: Curves.easeInOut,
+      home: Hub(
+        toggleTheme: toggleTheme,
+      ),
+    );
+  }
+}
+
+// ==========================================
+// HALAMAN UTAMA
+// ==========================================
+
 class Hub extends StatefulWidget {
-  const Hub({super.key});
+  final VoidCallback toggleTheme;
+
+  const Hub({
+    super.key,
+    required this.toggleTheme,
+  });
 
   @override
   State<Hub> createState() => _HubState();
@@ -30,11 +68,31 @@ class Hub extends StatefulWidget {
 class _HubState extends State<Hub> {
   int tab = 0;
 
+  ColorScheme get colors =>
+      Theme.of(context).colorScheme;
+
+  bool get isDark =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  // ==========================================
+  // ROLE PENGGUNA
+  // ==========================================
+
   void changed() {
     if (mounted) {
       setState(() => tab = 0);
     }
   }
+
+  String get roleName {
+    if (api.admin) return 'Administrator';
+    if (api.member) return 'Member';
+    return 'Guest';
+  }
+
+  // ==========================================
+  // LOGIN
+  // ==========================================
 
   Future<bool> login() async {
     final ok = await Navigator.push<bool>(
@@ -52,6 +110,10 @@ class _HubState extends State<Hub> {
     return false;
   }
 
+  // ==========================================
+  // DETAIL BERITA
+  // ==========================================
+
   Future<void> openArticle(
     BuildContext c,
     int id,
@@ -66,17 +128,602 @@ class _HubState extends State<Hub> {
       ),
     );
 
-    if (mounted) setState(() {});
+    if (mounted) {
+      setState(() {});
+    }
   }
+
+  // ==========================================
+  // KELOLA MEMBER
+  // ==========================================
+
+  void openMembers() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          appBar: AppBar(
+            title: const Text(
+              'Kelola Member',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          body: const ManagePage('members'),
+        ),
+      ),
+    );
+  }
+
+  // ==========================================
+  // LOGO NEWSHUB
+  // ==========================================
+
+  Widget buildLogo() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 47,
+          height: 47,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [
+                Color(0xFF1D4ED8),
+                Color(0xFF3B82F6),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(15),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF2563EB)
+                    .withValues(alpha: 0.20),
+                blurRadius: 14,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: const Icon(
+            Icons.newspaper_rounded,
+            color: Colors.white,
+            size: 28,
+          ),
+        ),
+
+        const SizedBox(width: 12),
+
+        Flexible(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment:
+                CrossAxisAlignment.start,
+            children: [
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'News',
+                      style: TextStyle(
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    TextSpan(
+                      text: 'Hub.',
+                      style: TextStyle(
+                        color: colors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 27,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -1.2,
+                ),
+              ),
+
+              Text(
+                'Explore. Read. Discover.',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==========================================
+  // IDENTITAS ROLE
+  // ==========================================
+
+  Widget buildRoleBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 13,
+        vertical: 10,
+      ),
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            api.admin
+                ? Icons.admin_panel_settings_rounded
+                : api.member
+                    ? Icons.verified_user_rounded
+                    : Icons.person_outline_rounded,
+            color: colors.onPrimaryContainer,
+            size: 18,
+          ),
+
+          const SizedBox(width: 7),
+
+          Text(
+            roleName,
+            style: TextStyle(
+              color: colors.onPrimaryContainer,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ==========================================
+  // TOMBOL LIGHT DAN DARK MODE
+  // HANYA MENGGUNAKAN IKON
+  // ==========================================
+
+  Widget buildThemeButton() {
+    return Semantics(
+      button: true,
+      label: isDark
+          ? 'Aktifkan Light Mode'
+          : 'Aktifkan Dark Mode',
+      child: Material(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: widget.toggleTheme,
+          borderRadius: BorderRadius.circular(14),
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: AnimatedSwitcher(
+                duration:
+                    const Duration(milliseconds: 300),
+                transitionBuilder: (child, animation) {
+                  return ScaleTransition(
+                    scale: animation,
+                    child: child,
+                  );
+                },
+                child: Icon(
+                  isDark
+                      ? Icons.light_mode_rounded
+                      : Icons.dark_mode_rounded,
+                  key: ValueKey(isDark),
+                  color: colors.onPrimaryContainer,
+                  size: 24,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ==========================================
+  // HEADER APLIKASI
+  // ==========================================
+
+  PreferredSizeWidget buildAppBar(bool wide) {
+    return AppBar(
+      toolbarHeight: 80,
+      titleSpacing: 20,
+      backgroundColor: colors.surface,
+      foregroundColor: colors.onSurface,
+      surfaceTintColor: Colors.transparent,
+
+      title: buildLogo(),
+
+      actions: [
+        if (wide) ...[
+          buildRoleBadge(),
+
+          const SizedBox(width: 15),
+        ],
+
+        if (api.admin)
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: IconButton(
+              tooltip: 'Kelola Member',
+              onPressed: openMembers,
+              icon: Icon(
+                Icons.people_alt_outlined,
+                color: colors.primary,
+              ),
+            ),
+          ),
+
+        buildThemeButton(),
+
+        const SizedBox(width: 18),
+      ],
+
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Divider(
+          height: 1,
+          thickness: 1,
+          color: colors.outlineVariant,
+        ),
+      ),
+    );
+  }
+
+  // ==========================================
+  // HALAMAN GUEST
+  // ==========================================
+
+  Widget buildGuestPage() {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: 480,
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: colors.outlineVariant,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(32),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color(0xFF1E3A8A),
+                        Color(0xFF2563EB),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 90,
+                        height: 90,
+                        decoration: BoxDecoration(
+                          color: Colors.white
+                              .withValues(alpha: 0.15),
+                          borderRadius:
+                              BorderRadius.circular(28),
+                        ),
+                        child: const Icon(
+                          Icons.person_rounded,
+                          color: Colors.white,
+                          size: 48,
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      const Text(
+                        'Welcome to NewsHub',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      const Text(
+                        'Your daily source of inspiration.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Color(0xFFDBEAFE),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    children: [
+                      Text(
+                        'Selamat Datang!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: colors.onSurface,
+                          fontSize: 25,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      Text(
+                        'Masuk atau buat akun untuk '
+                        'menikmati pengalaman membaca '
+                        'yang lebih personal.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontSize: 14,
+                          height: 1.7,
+                        ),
+                      ),
+
+                      const SizedBox(height: 25),
+
+                      buildBenefit(
+                        Icons.bookmark_border_rounded,
+                        'Simpan Berita Favorit',
+                        'Baca kembali berita kapan saja.',
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      buildBenefit(
+                        Icons.chat_bubble_outline_rounded,
+                        'Berikan Komentar',
+                        'Bagikan pendapat pada berita.',
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      buildBenefit(
+                        Icons.thumb_up_alt_outlined,
+                        'Berikan Reaksi',
+                        'Berinteraksi dengan artikel.',
+                      ),
+
+                      const SizedBox(height: 28),
+
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: login,
+                          icon: const Icon(
+                            Icons.login_rounded,
+                          ),
+                          label: const Text(
+                            'Login / Register',
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      TextButton(
+                        onPressed: () {
+                          setState(() => tab = 0);
+                        },
+                        child: const Text(
+                          'Lanjut sebagai Guest',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ==========================================
+  // MANFAAT AKUN MEMBER
+  // ==========================================
+
+  Widget buildBenefit(
+    IconData icon,
+    String title,
+    String description,
+  ) {
+    return Row(
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: colors.primaryContainer,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(
+            icon,
+            color: colors.onPrimaryContainer,
+            size: 22,
+          ),
+        ),
+
+        const SizedBox(width: 13),
+
+        Expanded(
+          child: Column(
+            crossAxisAlignment:
+                CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+
+              const SizedBox(height: 4),
+
+              Text(
+                description,
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==========================================
+  // NAVIGASI BAGIAN BAWAH
+  // BERLAKU UNTUK LAPTOP DAN HP
+  // ==========================================
+
+  Widget buildBottomNavigation(
+    List<NavigationDestination> destinations,
+    int selected,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(
+          top: BorderSide(
+            color: colors.outlineVariant,
+          ),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(
+              alpha: isDark ? 0.20 : 0.05,
+            ),
+            blurRadius: 15,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: 850,
+            ),
+            child: NavigationBarTheme(
+              data: NavigationBarThemeData(
+                backgroundColor: colors.surface,
+                indicatorColor: colors.primaryContainer,
+                elevation: 0,
+                height: 76,
+
+                iconTheme:
+                    WidgetStateProperty.resolveWith(
+                  (states) {
+                    final active = states.contains(
+                      WidgetState.selected,
+                    );
+
+                    return IconThemeData(
+                      color: active
+                          ? colors.primary
+                          : colors.onSurfaceVariant,
+                      size: 24,
+                    );
+                  },
+                ),
+
+                labelTextStyle:
+                    WidgetStateProperty.resolveWith(
+                  (states) {
+                    final active = states.contains(
+                      WidgetState.selected,
+                    );
+
+                    return TextStyle(
+                      color: active
+                          ? colors.primary
+                          : colors.onSurfaceVariant,
+                      fontSize: 12,
+                      fontWeight: active
+                          ? FontWeight.w800
+                          : FontWeight.w500,
+                    );
+                  },
+                ),
+              ),
+              child: NavigationBar(
+                selectedIndex: selected,
+
+                labelBehavior:
+                    NavigationDestinationLabelBehavior
+                        .alwaysShow,
+
+                onDestinationSelected: (index) {
+                  setState(() {
+                    tab = index;
+                  });
+                },
+
+                destinations: destinations,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ==========================================
+  // NAVIGASI BERDASARKAN ROLE
+  // ==========================================
 
   @override
   Widget build(BuildContext context) {
+    final wide =
+        MediaQuery.sizeOf(context).width >= 850;
+
     final pages = <Widget>[];
     final destinations = <NavigationDestination>[];
 
     void add(
       Widget page,
       IconData icon,
+      IconData selectedIcon,
       String label,
     ) {
       pages.add(page);
@@ -84,45 +731,67 @@ class _HubState extends State<Hub> {
       destinations.add(
         NavigationDestination(
           icon: Icon(icon),
+          selectedIcon: Icon(
+            selectedIcon,
+            color: colors.primary,
+          ),
           label: label,
         ),
       );
     }
 
+    // ========================================
+    // ROLE ADMIN
+    // ========================================
+
     if (api.admin) {
       add(
         const Dashboard(),
         Icons.dashboard_outlined,
+        Icons.dashboard_rounded,
         'Dashboard',
       );
 
       add(
         const ManagePage('articles'),
-        Icons.newspaper,
+        Icons.newspaper_outlined,
+        Icons.newspaper_rounded,
         'Berita',
       );
 
       add(
         const ManagePage('categories'),
         Icons.category_outlined,
+        Icons.category_rounded,
         'Kategori',
       );
 
       add(
         const ManagePage('moderation'),
         Icons.chat_bubble_outline,
+        Icons.chat_bubble_rounded,
         'Komentar',
       );
 
       add(
         ProfilePage(changed: changed),
         Icons.person_outline,
+        Icons.person_rounded,
         'Profil',
       );
-    } else {
+    }
+
+    // ========================================
+    // ROLE MEMBER DAN GUEST
+    // ========================================
+
+    else {
       add(
-        ReaderPage(openArticle: openArticle),
+        ReaderPage(
+          openArticle: openArticle,
+        ),
         Icons.home_outlined,
+        Icons.home_rounded,
         'Beranda',
       );
 
@@ -132,6 +801,7 @@ class _HubState extends State<Hub> {
           explore: true,
         ),
         Icons.explore_outlined,
+        Icons.explore_rounded,
         'Eksplorasi',
       );
 
@@ -141,7 +811,8 @@ class _HubState extends State<Hub> {
             openArticle: openArticle,
             saved: true,
           ),
-          Icons.bookmark_border,
+          Icons.bookmark_border_rounded,
+          Icons.bookmark_rounded,
           'Tersimpan',
         );
       }
@@ -150,70 +821,39 @@ class _HubState extends State<Hub> {
         add(
           ProfilePage(changed: changed),
           Icons.person_outline,
+          Icons.person_rounded,
           'Profil',
         );
       } else {
         add(
-          Center(
-            child: FilledButton.icon(
-              onPressed: login,
-              icon: const Icon(Icons.login),
-              label: const Text('Login / Register'),
-            ),
-          ),
+          buildGuestPage(),
           Icons.login,
+          Icons.login_rounded,
           'Masuk',
         );
       }
     }
 
-    final selected = tab < pages.length ? tab : 0;
+    final selected =
+        tab < pages.length ? tab : 0;
+
+    // ========================================
+    // LAYOUT UTAMA TANPA SIDEBAR
+    // ========================================
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'NewsHub.',
-          style: TextStyle(
-            fontWeight: FontWeight.w900,
-            fontSize: 28,
-            letterSpacing: -1,
-          ),
-        ),
-        actions: [
-          if (api.admin)
-            IconButton(
-              tooltip: 'Kelola member',
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => Scaffold(
-                    appBar: AppBar(
-                      title: const Text('Member'),
-                    ),
-                    body: const ManagePage('members'),
-                  ),
-                ),
-              ),
-              icon: const Icon(Icons.people_outline),
-            ),
-
-          const Padding(
-            padding: EdgeInsets.only(right: 18),
-            child: Icon(Icons.newspaper_outlined),
-          ),
-        ],
-      ),
+      appBar: buildAppBar(wide),
 
       body: KeyedSubtree(
-        key: ValueKey('${api.role}-$selected'),
+        key: ValueKey(
+          '${api.role}-$selected',
+        ),
         child: pages[selected],
       ),
 
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selected,
-        onDestinationSelected: (i) =>
-            setState(() => tab = i),
-        destinations: destinations,
+      bottomNavigationBar: buildBottomNavigation(
+        destinations,
+        selected,
       ),
     );
   }
