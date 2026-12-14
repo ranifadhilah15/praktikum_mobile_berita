@@ -35,12 +35,25 @@ if ($action === 'articles') {
         // TAHAP 1 - SEARCH BERITA
         $search = trim($_GET['search'] ?? '');
 
+        // TAHAP 2 - FILTER KATEGORI
+        $categoryId = (int) ($_GET['category_id'] ?? 0);
+
         $sql = articleSelect();
+        $where = [];
         $params = [];
 
         if ($search !== '') {
-            $sql .= ' WHERE a.title LIKE ?';
+            $where[] = 'a.title LIKE ?';
             $params[] = '%' . $search . '%';
+        }
+
+        if ($categoryId > 0) {
+            $where[] = 'a.category_id = ?';
+            $params[] = $categoryId;
+        }
+
+        if (!empty($where)) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
         }
 
         $sql .= ' ORDER BY a.id DESC';

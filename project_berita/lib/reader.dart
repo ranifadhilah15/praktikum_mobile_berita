@@ -28,9 +28,10 @@ class _ReaderPageState extends State<ReaderPage> {
   late Future<List<List<Json>>> future;
 
   String search = '';
-  String category = 'Semua';
 
-  // TAHAP 1 - SEARCH BERITA
+  // TAHAP 2 - FILTER KATEGORI
+  int categoryId = 0;
+
   Timer? debounce;
 
   @override
@@ -39,16 +40,29 @@ class _ReaderPageState extends State<ReaderPage> {
     reload();
   }
 
+  @override
+  void didUpdateWidget(covariant ReaderPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.saved != widget.saved) {
+      debounce?.cancel();
+      reload();
+    }
+  }
+
   void reload() {
     future = Future.wait([
       widget.saved
           ? api.list('bookmarks')
-          : api.searchArticles(search),
+          : api.searchArticles(
+              search,
+              categoryId: categoryId,
+            ),
       api.list('categories'),
     ]);
   }
 
-  // Mengirim kata kunci pencarian ke API
+  // TAHAP 1 - SEARCH BERITA
   void onSearch(String value) {
     search = value;
 
@@ -64,6 +78,16 @@ class _ReaderPageState extends State<ReaderPage> {
     );
   }
 
+  // TAHAP 2 - FILTER KATEGORI
+  void onCategoryChanged(int id) {
+    debounce?.cancel();
+
+    setState(() {
+      categoryId = id;
+      reload();
+    });
+  }
+
   @override
   void dispose() {
     debounce?.cancel();
@@ -71,6 +95,8 @@ class _ReaderPageState extends State<ReaderPage> {
   }
 
   Future<void> refresh() async {
+    debounce?.cancel();
+
     setState(reload);
 
     try {
@@ -89,25 +115,34 @@ class _ReaderPageState extends State<ReaderPage> {
           final all = s.data?[0] ?? <Json>[];
           final cats = s.data?[1] ?? <Json>[];
 
-          final names = [
-            'Semua',
-            ...cats.map((e) => str(e['name'])),
+          final categories = <Json>[
+            {
+              'id': 0,
+              'name': 'Semua',
+            },
+            ...cats,
           ];
 
-          final chosen =
-              names.contains(category) ? category : 'Semua';
-
           final rows = all.where((a) {
-            final categoryMatch =
-                chosen == 'Semua' ||
-                a['category'] == chosen;
+            // Berita umum sudah difilter melalui API.
+            if (!widget.saved) {
+              return true;
+            }
 
-            // Pencarian koleksi tetap menggunakan
-            // mekanisme sebelumnya.
-            final searchMatch = !widget.saved ||
-                ('${a['title']} ${a['content']}'
+            // Koleksi tetap difilter secara lokal.
+            final categoryMatch =
+                categoryId == 0 ||
+                number(a['category_id']) == categoryId ||
+                cats.any(
+                  (cat) =>
+                      number(cat['id']) == categoryId &&
+                      str(cat['name']) == str(a['category']),
+                );
+
+            final searchMatch =
+                ('${a['title']} ${a['content']}')
                     .toLowerCase()
-                    .contains(search.toLowerCase()));
+                    .contains(search.toLowerCase());
 
             return categoryMatch && searchMatch;
           }).toList();
@@ -116,7 +151,9 @@ class _ReaderPageState extends State<ReaderPage> {
             onRefresh: refresh,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
+              padding: const EdgeInsets.fromLTRB(
+                18, 8, 18, 30,
+              ),
               children: [
                 Text(
                   widget.saved
@@ -150,19 +187,25 @@ class _ReaderPageState extends State<ReaderPage> {
 
                 const SizedBox(height: 12),
 
-                // Filter kategori bawaan
+                // TAHAP 2 - PILIHAN FILTER KATEGORI
                 SizedBox(
                   height: 48,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    children: names.map((n) {
+                    children: categories.map((cat) {
+                      final id = number(cat['id']);
+                      final name = str(cat['name']);
+
                       return Padding(
-                        padding: const EdgeInsets.only(right: 8),
+                        padding: const EdgeInsets.only(
+                          right: 8,
+                        ),
                         child: ChoiceChip(
-                          label: Text(n),
-                          selected: chosen == n,
-                          onSelected: (_) =>
-                              setState(() => category = n),
+                          label: Text(name),
+                          selected: categoryId == id,
+                          onSelected: (_) {
+                            onCategoryChanged(id);
+                          },
                         ),
                       );
                     }).toList(),
@@ -191,9 +234,11 @@ class _ReaderPageState extends State<ReaderPage> {
                       padding: const EdgeInsets.all(30),
                       child: Center(
                         child: Text(
-                          search.trim().isEmpty
-                              ? 'Tidak ada berita.'
-                              : 'Berita tidak ditemukan.',
+                          search.trim().isNotEmpty
+                              ? 'Berita tidak ditemukan.'
+                              : categoryId != 0
+                                  ? 'Tidak ada berita pada kategori ini.'
+                                  : 'Tidak ada berita.',
                         ),
                       ),
                     ),
@@ -236,7 +281,10 @@ class _ReaderPageState extends State<ReaderPage> {
                             : 0,
                       )
                       .map(
-                        (a) => NewsCard(a, () => open(a)),
+                        (a) => NewsCard(
+                          a,
+                          () => open(a),
+                        ),
                       ),
                 ],
               ],

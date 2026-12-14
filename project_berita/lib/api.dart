@@ -19,9 +19,7 @@ class Api {
         ? '10.0.2.2'
         : 'localhost';
 
-    return 'http://$host/praktikum_mobile_berita-main/'
-        'praktikum_mobile_berita/newshub_modifikasi/'
-        'backend/newshub_api/index.php';
+    return 'http://$host:8000/newshub_api/index.php';
   }
 
   String? token;
@@ -103,12 +101,16 @@ class Api {
         .toList();
   }
 
-  // TAHAP 1 - SEARCH BERITA
-  Future<List<Json>> searchArticles(String keyword) async {
+  // TAHAP 1 DAN 2 - SEARCH DAN FILTER KATEGORI
+  Future<List<Json>> searchArticles(
+    String keyword, {
+    int categoryId = 0,
+  }) async {
     return list(
       'articles',
       params: {
         'search': keyword.trim(),
+        'category_id': '$categoryId',
       },
     );
   }
