@@ -38,6 +38,9 @@ if ($action === 'articles') {
         // TAHAP 2 - FILTER KATEGORI
         $categoryId = (int) ($_GET['category_id'] ?? 0);
 
+        // TAHAP 3 - SORTING BERITA
+        $sort = $_GET['sort'] ?? 'newest';
+
         $sql = articleSelect();
         $where = [];
         $params = [];
@@ -56,7 +59,12 @@ if ($action === 'articles') {
             $sql .= ' WHERE ' . implode(' AND ', $where);
         }
 
-        $sql .= ' ORDER BY a.id DESC';
+        // Mengurutkan berdasarkan tanggal publikasi
+        if ($sort === 'oldest') {
+            $sql .= ' ORDER BY a.created_at ASC, a.id ASC';
+        } else {
+            $sql .= ' ORDER BY a.created_at DESC, a.id DESC';
+        }
 
         $articles = query(
             $db,

@@ -101,16 +101,19 @@ class Api {
         .toList();
   }
 
-  // TAHAP 1 DAN 2 - SEARCH DAN FILTER KATEGORI
+  // TAHAP 1, 2, DAN 3
+  // Search, Filter Kategori, dan Sorting
   Future<List<Json>> searchArticles(
     String keyword, {
     int categoryId = 0,
+    String sort = 'newest',
   }) async {
     return list(
       'articles',
       params: {
         'search': keyword.trim(),
         'category_id': '$categoryId',
+        'sort': sort,
       },
     );
   }

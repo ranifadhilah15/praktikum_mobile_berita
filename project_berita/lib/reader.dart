@@ -28,9 +28,10 @@ class _ReaderPageState extends State<ReaderPage> {
   late Future<List<List<Json>>> future;
 
   String search = '';
-
-  // TAHAP 2 - FILTER KATEGORI
   int categoryId = 0;
+
+  // TAHAP 3 - SORTING BERITA
+  String sort = 'newest';
 
   Timer? debounce;
 
@@ -57,6 +58,7 @@ class _ReaderPageState extends State<ReaderPage> {
           : api.searchArticles(
               search,
               categoryId: categoryId,
+              sort: sort,
             ),
       api.list('categories'),
     ]);
@@ -84,6 +86,18 @@ class _ReaderPageState extends State<ReaderPage> {
 
     setState(() {
       categoryId = id;
+      reload();
+    });
+  }
+
+  // TAHAP 3 - SORTING BERITA
+  void onSortChanged(String? value) {
+    if (value == null) return;
+
+    debounce?.cancel();
+
+    setState(() {
+      sort = value;
       reload();
     });
   }
@@ -124,12 +138,10 @@ class _ReaderPageState extends State<ReaderPage> {
           ];
 
           final rows = all.where((a) {
-            // Berita umum sudah difilter melalui API.
             if (!widget.saved) {
               return true;
             }
 
-            // Koleksi tetap difilter secara lokal.
             final categoryMatch =
                 categoryId == 0 ||
                 number(a['category_id']) == categoryId ||
@@ -146,6 +158,25 @@ class _ReaderPageState extends State<ReaderPage> {
 
             return categoryMatch && searchMatch;
           }).toList();
+
+          // Sorting lokal untuk koleksi berita
+          if (widget.saved) {
+            rows.sort((a, b) {
+              final dateA = str(a['created_at']);
+              final dateB = str(b['created_at']);
+
+              int result = dateA.compareTo(dateB);
+
+              if (result == 0) {
+                result = number(a['id'])
+                    .compareTo(number(b['id']));
+              }
+
+              return sort == 'oldest'
+                  ? result
+                  : -result;
+            });
+          }
 
           return RefreshIndicator(
             onRefresh: refresh,
@@ -176,7 +207,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
                 const SizedBox(height: 18),
 
-                // Kolom pencarian berita
+                // Search Berita
                 TextField(
                   onChanged: onSearch,
                   decoration: const InputDecoration(
@@ -187,7 +218,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
                 const SizedBox(height: 12),
 
-                // TAHAP 2 - PILIHAN FILTER KATEGORI
+                // Filter Kategori
                 SizedBox(
                   height: 48,
                   child: ListView(
@@ -210,6 +241,47 @@ class _ReaderPageState extends State<ReaderPage> {
                       );
                     }).toList(),
                   ),
+                ),
+
+                const SizedBox(height: 12),
+
+                // TAHAP 3 - PILIHAN SORTING
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.sort,
+                      color: blue,
+                    ),
+
+                    const SizedBox(width: 8),
+
+                    const Text(
+                      'Urutkan:',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    Expanded(
+                      child: DropdownButton<String>(
+                        value: sort,
+                        isExpanded: true,
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'newest',
+                            child: Text('Terbaru'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'oldest',
+                            child: Text('Terlama'),
+                          ),
+                        ],
+                        onChanged: onSortChanged,
+                      ),
+                    ),
+                  ],
                 ),
 
                 const SizedBox(height: 12),
