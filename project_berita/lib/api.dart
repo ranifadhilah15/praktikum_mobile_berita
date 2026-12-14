@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -12,16 +13,14 @@ class Api {
   static const customUrl = String.fromEnvironment('API_URL');
 
   static String get base {
-    if (customUrl.isNotEmpty) {
-      return customUrl;
-    }
+    if (customUrl.isNotEmpty) return customUrl;
 
-    final host = !kIsWeb &&
-            defaultTargetPlatform == TargetPlatform.android
-        ? '10.0.2.2'
-        : 'localhost';
+    final host =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+            ? '10.0.2.2'
+            : 'localhost';
 
-    return 'http://$host:8000/newshub_api/index.php';
+    return 'http://$host/praktikum_mobile_berita-main/praktikum_mobile_berita/newshub_modifikasi/backend/newshub_api/index.php';
   }
 
   String? token;
@@ -38,9 +37,11 @@ class Api {
     String action, {
     int? id,
     Json? body,
+    Map<String, String>? params,
   }) async {
     final uri = Uri.parse(base).replace(
       queryParameters: {
+        ...?params,
         'action': action,
         if (id != null) 'id': '$id',
       },
@@ -60,15 +61,13 @@ class Api {
     }
 
     final res = await (() async =>
-            http.Response.fromStream(await req.send()))()
+        http.Response.fromStream(await req.send()))()
         .timeout(const Duration(seconds: 15));
 
     final dynamic decoded;
 
     try {
-      decoded = jsonDecode(
-        utf8.decode(res.bodyBytes),
-      );
+      decoded = jsonDecode(utf8.decode(res.bodyBytes));
     } catch (_) {
       throw Exception(
         'Respons bukan JSON. Periksa URL dan PHP.',
@@ -91,18 +90,53 @@ class Api {
   Future<List<Json>> list(
     String action, {
     int? id,
+    Map<String, String>? params,
   }) async {
     final r = await request(
       'GET',
       action,
       id: id,
+      params: params,
     );
 
     return (r['data'] as List)
-        .map(
-          (e) => Map<String, dynamic>.from(e as Map),
-        )
+        .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
+  }
+
+  Future<List<Json>> searchArticles(
+    String keyword, {
+    int categoryId = 0,
+    String sort = 'newest',
+  }) async {
+    return list(
+      'articles',
+      params: {
+        'search': keyword.trim(),
+        'category_id': '$categoryId',
+        'sort': sort,
+      },
+    );
+  }
+
+  Future<Json> getArticles({
+    String search = '',
+    int categoryId = 0,
+    String sort = 'newest',
+    int page = 1,
+    int limit = 2,
+  }) async {
+    return request(
+      'GET',
+      'articles',
+      params: {
+        'search': search.trim(),
+        'category_id': '$categoryId',
+        'sort': sort,
+        'page': '$page',
+        'limit': '$limit',
+      },
+    );
   }
 
   Future<Json> detail(int id) async {
@@ -112,9 +146,7 @@ class Api {
       id: id,
     );
 
-    return Map<String, dynamic>.from(
-      r['data'] as Map,
-    );
+    return Map<String, dynamic>.from(r['data'] as Map);
   }
 
   Future<void> login(
@@ -130,10 +162,7 @@ class Api {
       },
     );
 
-    user = Map<String, dynamic>.from(
-      r['user'] as Map,
-    );
-
+    user = Map<String, dynamic>.from(r['user'] as Map);
     token = r['token'] as String;
   }
 
