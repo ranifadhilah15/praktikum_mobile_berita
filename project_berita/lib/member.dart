@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'api.dart';
 import 'ui.dart';
 import 'reader.dart';
@@ -67,6 +67,25 @@ class _InteractiveDetailState
       await future;
     } catch (_) {
       // Kesalahan ditampilkan melalui FutureBuilder.
+    }
+  }
+
+  // ==========================================
+  // BAGIKAN BERITA (JUDUL + LINK URL)
+  // ==========================================
+
+  Future<void> shareArticle(Json a) async {
+    final title = str(a['title']);
+    final url = '${Api.base}?action=articles&id=${widget.id}';
+    final text = '$title\n$url';
+
+    await Clipboard.setData(ClipboardData(text: text));
+
+    if (mounted) {
+      notice(
+        context,
+        'Judul dan link berita berhasil disalin!',
+      );
     }
   }
 
@@ -259,7 +278,7 @@ class _InteractiveDetailState
   }
 
   // ==========================================
-  // PANEL LIKE, DISLIKE DAN BOOKMARK
+  // PANEL LIKE, DISLIKE, BOOKMARK DAN BAGIKAN
   // ==========================================
 
   Widget buildInteractions(Json a) {
@@ -277,6 +296,10 @@ class _InteractiveDetailState
     final bookmarkColor = isDark
         ? const Color(0xFF6EE7B7)
         : const Color(0xFF047857);
+
+    final shareColor = isDark
+        ? const Color(0xFFC4B5FD)
+        : const Color(0xFF6D28D9);
 
     return Container(
       width: double.infinity,
@@ -303,8 +326,8 @@ class _InteractiveDetailState
           const SizedBox(height: 7),
 
           Text(
-            'Berikan reaksi atau simpan berita '
-            'untuk dibaca kembali.',
+            'Berikan reaksi, simpan, atau bagikan '
+            'berita ini.',
             style: TextStyle(
               color: colors.onSurfaceVariant,
               fontSize: 13,
@@ -370,6 +393,14 @@ class _InteractiveDetailState
                   saved ? 'DELETE' : 'PUT',
                   'bookmarks',
                 ),
+              ),
+
+              buildActionButton(
+                icon: Icons.share_rounded,
+                label: 'Bagikan',
+                accent: shareColor,
+                active: false,
+                onTap: () => shareArticle(a),
               ),
             ],
           ),
