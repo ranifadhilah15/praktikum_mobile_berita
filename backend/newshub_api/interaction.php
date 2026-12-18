@@ -1,50 +1,185 @@
+
 <?php
 
 // ==========================================
-// KOMENTAR BERITA
+// KOMENTAR DAN BALASAN KOMENTAR
 // ==========================================
 
 if ($action === 'comments') {
 
+    // ======================================
+    // MENAMPILKAN KOMENTAR DAN BALASAN
+    // ======================================
+
     if ($method === 'GET') {
+
         article($db, $id);
 
+        $comments = query($db,
+            'SELECT
+                m.*,
+                u.name,
+                pu.name AS parent_name
+
+             FROM comments m
+
+             JOIN users u
+                ON m.user_id = u.id
+
+             LEFT JOIN comments p
+                ON m.parent_id = p.id
+                AND p.article_id = m.article_id
+
+             LEFT JOIN users pu
+                ON p.user_id = pu.id
+
+             WHERE m.article_id = ?
+
+             ORDER BY m.id DESC',
+            [$id]
+        )->fetchAll();
+
+        foreach ($comments as &$row) {
+
+            $row['id'] = (int)$row['id'];
+
+            $row['user_id'] = (int)$row['user_id'];
+
+            $row['article_id'] = (int)$row['article_id'];
+
+            $row['parent_id'] = $row['parent_id'] === null
+                ? null
+                : (int)$row['parent_id'];
+        }
+
+        unset($row);
+
         reply(200, [
-            'data' => query($db,
-                'SELECT m.*, u.name
-                 FROM comments m
-                 JOIN users u ON m.user_id = u.id
-                 WHERE m.article_id = ?
-                 ORDER BY m.id DESC',
-                [$id]
-            )->fetchAll()
+            'data' => $comments
         ]);
     }
 
+    // ======================================
+    // MENGIRIM KOMENTAR ATAU BALASAN
+    // ======================================
+
     if ($method === 'POST') {
+
         $u = requireRole($db, 'member');
 
         article($db, $id);
 
-        $text = field(input(), 'comment');
+        $data = input();
 
-        if (mb_strlen($text) < 1 || mb_strlen($text) > 1000) {
+        $text = trim(field($data, 'comment'));
+
+        // Validasi isi komentar.
+
+        if (
+            mb_strlen($text) < 1 ||
+            mb_strlen($text) > 1000
+        ) {
             reply(422, [
                 'message' => 'Komentar 1–1000 karakter'
             ]);
         }
 
-        query($db,
-            'INSERT INTO comments
-             (user_id, article_id, comment)
-             VALUES (?, ?, ?)',
-            [$u['id'], $id, $text]
-        );
+        // Komentar biasa tidak memiliki parent_id.
+
+        $parentId = null;
+
+        // Memeriksa apakah komentar berupa balasan.
+
+        if (
+            isset($data['parent_id']) &&
+            $data['parent_id'] !== ''
+        ) {
+
+            $parentId = filter_var(
+                $data['parent_id'],
+                FILTER_VALIDATE_INT,
+                [
+                    'options' => [
+                        'min_range' => 1
+                    ]
+                ]
+            );
+
+            if ($parentId === false) {
+                reply(422, [
+                    'message' => 'ID komentar balasan tidak valid'
+                ]);
+            }
+
+            // Memastikan komentar yang dibalas tersedia.
+
+            $parent = query($db,
+                'SELECT id, article_id, parent_id
+                 FROM comments
+                 WHERE id = ?',
+                [$parentId]
+            )->fetch();
+
+            if (!$parent) {
+                reply(404, [
+                    'message' => 'Komentar yang dibalas tidak ditemukan'
+                ]);
+            }
+
+            // Komentar harus berasal dari berita yang sama.
+
+            if ((int)$parent['article_id'] !== $id) {
+                reply(422, [
+                    'message' => 'Komentar bukan berasal dari berita ini'
+                ]);
+            }
+        }
+
+        // Menyimpan komentar atau balasan.
+
+        try {
+
+            query($db,
+                'INSERT INTO comments
+                 (
+                    user_id,
+                    article_id,
+                    comment,
+                    parent_id
+                 )
+                 VALUES (?, ?, ?, ?)',
+                [
+                    $u['id'],
+                    $id,
+                    $text,
+                    $parentId
+                ]
+            );
+
+        } catch (PDOException $e) {
+
+            if (
+                $parentId !== null &&
+                (int)($e->errorInfo[1] ?? 0) === 1452
+            ) {
+                reply(409, [
+                    'message' => 'Komentar yang dibalas sudah tidak tersedia'
+                ]);
+            }
+
+            throw $e;
+        }
 
         reply(201, [
-            'message' => 'Komentar dikirim'
+            'message' => $parentId === null
+                ? 'Komentar berhasil dikirim'
+                : 'Balasan berhasil dikirim'
         ]);
     }
+
+    // ======================================
+    // MENGHAPUS KOMENTAR ATAU BALASAN
+    // ======================================
 
     if ($method === 'DELETE') {
 
@@ -65,6 +200,9 @@ if ($action === 'comments') {
             ]);
         }
 
+        // Hanya pemilik komentar atau admin
+        // yang dapat menghapus komentar.
+
         if (
             $u['role'] !== 'admin' &&
             (int)$u['id'] !== (int)$m['user_id']
@@ -75,12 +213,13 @@ if ($action === 'comments') {
         }
 
         query($db,
-            'DELETE FROM comments WHERE id = ?',
+            'DELETE FROM comments
+             WHERE id = ?',
             [$id]
         );
 
         reply(200, [
-            'message' => 'Komentar dihapus'
+            'message' => 'Komentar berhasil dihapus'
         ]);
     }
 }
