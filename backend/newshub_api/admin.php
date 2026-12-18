@@ -1,39 +1,315 @@
 <?php
-if($action==='stats' && $method==='GET') {
-    requireRole($db,'admin');
-    $data=[];
 
-    foreach(['articles','categories','comments','reactions'] as $table)
-        $data[$table]=(int)query($db,
-            'SELECT COUNT(*) FROM '.$table)->fetchColumn();
+// ==========================================
+// STATISTIK DASHBOARD ADMIN
+// ==========================================
 
-    $data['members']=(int)query($db,
-        "SELECT COUNT(*) FROM users WHERE role='member'")->fetchColumn();
+if ($action === 'stats' && $method === 'GET') {
 
-    reply(200,['data'=>$data]);
+    requireRole($db, 'admin');
+
+    $data = [];
+
+    foreach (
+        ['articles', 'categories', 'comments', 'reactions']
+        as $table
+    ) {
+        $data[$table] = (int)query($db,
+            'SELECT COUNT(*) FROM ' . $table
+        )->fetchColumn();
+    }
+
+    $data['members'] = (int)query($db,
+        "SELECT COUNT(*) FROM users
+         WHERE role = 'member'"
+    )->fetchColumn();
+
+    reply(200, [
+        'data' => $data
+    ]);
 }
 
-if($action==='moderation' && $method==='GET') {
-    requireRole($db,'admin');
+// ==========================================
+// MODERASI KOMENTAR
+// ==========================================
 
-    reply(200,['data'=>query($db,
-        'SELECT m.*,u.name,a.title FROM comments m JOIN users u ON u.id=m.user_id JOIN articles a ON a.id=m.article_id ORDER BY m.id DESC')->fetchAll()]);
+if ($action === 'moderation' && $method === 'GET') {
+
+    requireRole($db, 'admin');
+
+    reply(200, [
+        'data' => query($db,
+            'SELECT m.*, u.name, a.title
+             FROM comments m
+             JOIN users u ON u.id = m.user_id
+             JOIN articles a ON a.id = m.article_id
+             ORDER BY m.id DESC'
+        )->fetchAll()
+    ]);
 }
 
-if($action==='members') {
-    requireRole($db,'admin');
+// ==========================================
+// LAPORAN KOMENTAR ADMIN
+// ==========================================
 
-    if($method==='GET')
-        reply(200,['data'=>query($db,
-            "SELECT id,name,email,created_at FROM users WHERE role='member' ORDER BY id DESC")->fetchAll()]);
+if ($action === 'admin_comment_reports') {
 
-    if($method==='DELETE') {
-        $s=query($db,
-            "DELETE FROM users WHERE id=? AND role='member'",[$id]);
+    requireRole($db, 'admin');
 
-        if(!$s->rowCount())
-            reply(404,['message'=>'Member tidak ditemukan']);
+    // ======================================
+    // MENAMPILKAN DAFTAR LAPORAN
+    // ======================================
 
-        reply(200,['message'=>'Member dihapus']);
+    if ($method === 'GET') {
+
+        $reports = query($db,
+            'SELECT
+                r.id,
+                r.comment_id,
+                r.reporter_id,
+                r.reason,
+                r.description,
+                r.status,
+                r.created_at,
+                r.reviewed_at,
+                m.comment,
+                m.article_id,
+                u.name AS comment_author,
+                p.name AS reporter_name,
+                a.title AS article_title
+
+             FROM comment_reports r
+
+             JOIN comments m
+                ON m.id = r.comment_id
+
+             JOIN users u
+                ON u.id = m.user_id
+
+             JOIN users p
+                ON p.id = r.reporter_id
+
+             JOIN articles a
+                ON a.id = m.article_id
+
+             ORDER BY
+                CASE
+                    WHEN r.status = "pending" THEN 0
+                    ELSE 1
+                END,
+                r.id DESC'
+        )->fetchAll();
+
+        reply(200, [
+            'data' => $reports
+        ]);
+    }
+
+    // ======================================
+    // MENANGANI LAPORAN KOMENTAR
+    // ======================================
+
+    if ($method === 'PUT') {
+
+        // ID merupakan ID laporan.
+
+        $report = query($db,
+            'SELECT id, comment_id, status
+             FROM comment_reports
+             WHERE id = ?',
+            [$id]
+        )->fetch();
+
+        if (!$report) {
+            reply(404, [
+                'message' => 'Laporan tidak ditemukan'
+            ]);
+        }
+
+        if ($report['status'] !== 'pending') {
+            reply(409, [
+                'message' => 'Laporan sudah ditangani'
+            ]);
+        }
+
+        $data = input();
+
+        $decision = field($data, 'decision');
+
+        if (!in_array(
+            $decision,
+            ['resolve', 'dismiss', 'delete_comment'],
+            true
+        )) {
+            reply(422, [
+                'message' => 'Tindakan tidak valid'
+            ]);
+        }
+
+        // ==================================
+        // ABAIKAN LAPORAN
+        // ==================================
+
+        if ($decision === 'dismiss') {
+
+            $result = query($db,
+                "UPDATE comment_reports
+                 SET status = 'dismissed',
+                     reviewed_at = CURRENT_TIMESTAMP
+                 WHERE id = ?
+                 AND status = 'pending'",
+                [$id]
+            );
+
+            if (!$result->rowCount()) {
+                reply(409, [
+                    'message' => 'Laporan sudah ditangani'
+                ]);
+            }
+
+            reply(200, [
+                'message' => 'Laporan berhasil diabaikan'
+            ]);
+        }
+
+        // ==================================
+        // TANDAI LAPORAN SELESAI
+        // ==================================
+
+        if ($decision === 'resolve') {
+
+            $result = query($db,
+                "UPDATE comment_reports
+                 SET status = 'resolved',
+                     reviewed_at = CURRENT_TIMESTAMP
+                 WHERE id = ?
+                 AND status = 'pending'",
+                [$id]
+            );
+
+            if (!$result->rowCount()) {
+                reply(409, [
+                    'message' => 'Laporan sudah ditangani'
+                ]);
+            }
+
+            reply(200, [
+                'message' => 'Laporan ditandai selesai'
+            ]);
+        }
+
+        // ==================================
+        // HAPUS KOMENTAR YANG DILAPORKAN
+        // ==================================
+
+        if ($decision === 'delete_comment') {
+
+            $result = query($db,
+                'DELETE FROM comments
+                 WHERE id = ?
+                 AND EXISTS (
+                    SELECT 1 FROM comment_reports
+                    WHERE id = ?
+                    AND status = ?
+                    AND comment_id = comments.id
+                 )',
+                [
+                    $report['comment_id'],
+                    $id,
+                    'pending'
+                ]
+            );
+
+            if (!$result->rowCount()) {
+                reply(409, [
+                    'message' => 'Komentar atau laporan sudah ditangani'
+                ]);
+            }
+
+            reply(200, [
+                'message' => 'Komentar berhasil dihapus'
+            ]);
+        }
+    }
+}
+
+// ==========================================
+// STATISTIK LAPORAN KOMENTAR
+// ==========================================
+
+if (
+    $action === 'report_stats' &&
+    $method === 'GET'
+) {
+
+    requireRole($db, 'admin');
+
+    $data = query($db,
+        "SELECT
+            COUNT(*) AS total,
+
+            COALESCE(
+                SUM(status = 'pending'), 0
+            ) AS pending,
+
+            COALESCE(
+                SUM(status = 'resolved'), 0
+            ) AS resolved,
+
+            COALESCE(
+                SUM(status = 'dismissed'), 0
+            ) AS dismissed
+
+         FROM comment_reports"
+    )->fetch();
+
+    reply(200, [
+        'data' => [
+            'total' => (int)$data['total'],
+            'pending' => (int)$data['pending'],
+            'resolved' => (int)$data['resolved'],
+            'dismissed' => (int)$data['dismissed']
+        ]
+    ]);
+}
+
+// ==========================================
+// KELOLA MEMBER
+// ==========================================
+
+if ($action === 'members') {
+
+    requireRole($db, 'admin');
+
+    if ($method === 'GET') {
+
+        reply(200, [
+            'data' => query($db,
+                "SELECT id, name, email, created_at
+                 FROM users
+                 WHERE role = 'member'
+                 ORDER BY id DESC"
+            )->fetchAll()
+        ]);
+    }
+
+    if ($method === 'DELETE') {
+
+        $s = query($db,
+            "DELETE FROM users
+             WHERE id = ?
+             AND role = 'member'",
+            [$id]
+        );
+
+        if (!$s->rowCount()) {
+            reply(404, [
+                'message' => 'Member tidak ditemukan'
+            ]);
+        }
+
+        reply(200, [
+            'message' => 'Member dihapus'
+        ]);
     }
 }

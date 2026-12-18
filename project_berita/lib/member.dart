@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
@@ -121,7 +120,6 @@ class _InteractiveDetailState
               onPressed: () => Navigator.pop(d, false),
               child: const Text('Nanti'),
             ),
-
             FilledButton(
               onPressed: () => Navigator.pop(d, true),
               child: const Text('Masuk / Daftar'),
@@ -172,6 +170,19 @@ class _InteractiveDetailState
           context,
           'Komentar berhasil dihapus.',
         );
+      }
+
+      // Notifikasi laporan komentar berhasil.
+
+      if (endpoint == 'comment_reports' &&
+          method == 'POST') {
+        notice(
+          context,
+          'Laporan berhasil dikirim dan akan '
+          'ditinjau oleh admin.',
+        );
+
+        return;
       }
 
       if (endpoint == 'bookmarks') {
@@ -240,9 +251,7 @@ class _InteractiveDetailState
                 color: foreground,
                 size: 22,
               ),
-
               const SizedBox(width: 9),
-
               Text(
                 label,
                 style: TextStyle(
@@ -376,7 +385,6 @@ class _InteractiveDetailState
 
           if (busy) ...[
             const SizedBox(height: 20),
-
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: const LinearProgressIndicator(),
@@ -694,6 +702,307 @@ class _InteractiveDetailState
   }
 
   // ==========================================
+  // FITUR LAPORKAN KOMENTAR
+  // ==========================================
+
+  Future<void> reportComment(Json m) async {
+    if (busy || !api.member) return;
+
+    if (number(m['user_id']) ==
+        number(api.user?['id'])) {
+      return;
+    }
+
+    const reasons = [
+      'Spam',
+      'Bahasa kasar',
+      'Konten tidak pantas',
+      'Pelecehan',
+      'Lainnya',
+    ];
+
+    String selectedReason = 'Spam';
+
+    String description = '';
+
+    String? errorText;
+
+    final result = await showDialog<Json>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, updateDialog) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+
+              icon: Icon(
+                Icons.flag_outlined,
+                color: colors.error,
+                size: 38,
+              ),
+
+              title: const Text(
+                'Laporkan Komentar',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+
+              content: SizedBox(
+                width: 420,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Bantu kami menjaga diskusi '
+                        'tetap aman dan nyaman.',
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontSize: 13,
+                          height: 1.5,
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Pratinjau komentar.
+
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .scaffoldBackgroundColor,
+                          borderRadius:
+                              BorderRadius.circular(14),
+                          border: Border.all(
+                            color: colors.outlineVariant,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              str(m['name']),
+                              style: TextStyle(
+                                color: colors.onSurface,
+                                fontWeight:
+                                    FontWeight.w800,
+                                fontSize: 14,
+                              ),
+                            ),
+
+                            const SizedBox(height: 6),
+
+                            Text(
+                              str(m['comment']),
+                              maxLines: 4,
+                              overflow:
+                                  TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color:
+                                    colors.onSurfaceVariant,
+                                fontSize: 13,
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      Text(
+                        'Alasan laporan',
+                        style: TextStyle(
+                          color: colors.onSurface,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+
+                      const SizedBox(height: 6),
+
+                      // Pilihan alasan laporan.
+
+                      ...reasons.map(
+                        (reason) => RadioListTile<String>(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            reason,
+                            style: const TextStyle(
+                              fontSize: 14,
+                            ),
+                          ),
+                          value: reason,
+                          groupValue: selectedReason,
+                          activeColor: colors.primary,
+                          onChanged: (value) {
+                            if (value == null) return;
+
+                            updateDialog(() {
+                              selectedReason = value;
+                              errorText = null;
+                            });
+                          },
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      // Keterangan tambahan laporan.
+
+                      TextField(
+                        maxLength: 500,
+                        minLines: 3,
+                        maxLines: 5,
+                        keyboardType:
+                            TextInputType.multiline,
+                        textCapitalization:
+                            TextCapitalization.sentences,
+                        onChanged: (value) {
+                          description = value;
+
+                          if (errorText != null) {
+                            updateDialog(() {
+                              errorText = null;
+                            });
+                          }
+                        },
+                        decoration: InputDecoration(
+                          labelText:
+                              'Keterangan tambahan',
+                          hintText:
+                              'Jelaskan alasan laporan...',
+                          errorText: errorText,
+                          helperText:
+                              selectedReason == 'Lainnya'
+                                  ? 'Wajib diisi'
+                                  : 'Opsional',
+                          filled: true,
+                          fillColor: Theme.of(context)
+                              .scaffoldBackgroundColor,
+                          border: OutlineInputBorder(
+                            borderRadius:
+                                BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      // Informasi privasi laporan.
+
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          borderRadius:
+                              BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.info_outline_rounded,
+                              color:
+                                  colors.onPrimaryContainer,
+                              size: 20,
+                            ),
+
+                            const SizedBox(width: 9),
+
+                            Expanded(
+                              child: Text(
+                                'Laporan akan ditinjau '
+                                'oleh admin NewsHub.',
+                                style: TextStyle(
+                                  color: colors
+                                      .onPrimaryContainer,
+                                  fontSize: 12,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                  },
+                  child: const Text('Batal'),
+                ),
+
+                FilledButton.icon(
+                  onPressed: () {
+                    if (selectedReason == 'Lainnya' &&
+                        description.trim().isEmpty) {
+                      updateDialog(() {
+                        errorText =
+                            'Keterangan wajib diisi';
+                      });
+
+                      return;
+                    }
+
+                    if (description.trim().length > 500) {
+                      updateDialog(() {
+                        errorText =
+                            'Maksimal 500 karakter';
+                      });
+
+                      return;
+                    }
+
+                    Navigator.pop(
+                      dialogContext,
+                      <String, dynamic>{
+                        'reason': selectedReason,
+                        'description': description.trim(),
+                      },
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.flag_outlined,
+                    size: 19,
+                  ),
+                  label: const Text(
+                    'Kirim Laporan',
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (result == null || !mounted || busy) return;
+
+    await action(
+      'POST',
+      'comment_reports',
+      id: number(m['id']),
+      body: result,
+    );
+  }
+
+  // ==========================================
   // CARD KOMENTAR
   // ==========================================
 
@@ -793,6 +1102,8 @@ class _InteractiveDetailState
             ),
           ),
 
+          // Komentar sendiri dapat dihapus.
+
           if (ownComment)
             IconButton(
               tooltip: 'Hapus komentar',
@@ -802,6 +1113,21 @@ class _InteractiveDetailState
               icon: Icon(
                 Icons.delete_outline_rounded,
                 color: colors.error,
+                size: 21,
+              ),
+            )
+
+          // Komentar pengguna lain dapat dilaporkan.
+
+          else if (api.member)
+            IconButton(
+              tooltip: 'Laporkan komentar',
+              onPressed: busy
+                  ? null
+                  : () => reportComment(m),
+              icon: Icon(
+                Icons.flag_outlined,
+                color: colors.onSurfaceVariant,
                 size: 21,
               ),
             ),
