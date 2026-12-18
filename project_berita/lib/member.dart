@@ -39,7 +39,30 @@ class _InteractiveDetailState
   @override
   void initState() {
     super.initState();
-    reload();
+    future = loadInitialArticle();
+  }
+
+  // ==========================================
+  // PENCATATAN TAYANGAN BERITA
+  // ==========================================
+
+  Future<List<dynamic>> loadInitialArticle() async {
+    if (!api.admin) {
+      try {
+        await api.request(
+          'POST',
+          'article_view',
+          id: widget.id,
+        );
+      } catch (e) {
+        debugPrint('Gagal mencatat tayangan: $e');
+      }
+    }
+
+    return Future.wait<dynamic>([
+      api.detail(widget.id),
+      api.list('comments', id: widget.id),
+    ]);
   }
 
   @override
@@ -771,19 +794,13 @@ class _InteractiveDetailState
 
                       const SizedBox(height: 16),
 
-                      // Pratinjau komentar.
-
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .scaffoldBackgroundColor,
+                          color: colors.surfaceContainerHighest,
                           borderRadius:
                               BorderRadius.circular(14),
-                          border: Border.all(
-                            color: colors.outlineVariant,
-                          ),
                         ),
                         child: Column(
                           crossAxisAlignment:
@@ -793,9 +810,7 @@ class _InteractiveDetailState
                               str(m['name']),
                               style: TextStyle(
                                 color: colors.onSurface,
-                                fontWeight:
-                                    FontWeight.w800,
-                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
 
@@ -803,12 +818,8 @@ class _InteractiveDetailState
 
                             Text(
                               str(m['comment']),
-                              maxLines: 4,
-                              overflow:
-                                  TextOverflow.ellipsis,
                               style: TextStyle(
-                                color:
-                                    colors.onSurfaceVariant,
+                                color: colors.onSurfaceVariant,
                                 fontSize: 13,
                                 height: 1.5,
                               ),
@@ -820,44 +831,45 @@ class _InteractiveDetailState
                       const SizedBox(height: 20),
 
                       Text(
-                        'Alasan laporan',
+                        'Alasan Laporan',
                         style: TextStyle(
                           color: colors.onSurface,
-                          fontSize: 15,
                           fontWeight: FontWeight.w800,
+                          fontSize: 14,
                         ),
                       ),
 
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 10),
 
-                      // Pilihan alasan laporan.
-
-                      ...reasons.map(
-                        (reason) => RadioListTile<String>(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            reason,
-                            style: const TextStyle(
-                              fontSize: 14,
-                            ),
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedReason,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          prefixIcon: const Icon(
+                            Icons.flag_outlined,
                           ),
-                          value: reason,
-                          groupValue: selectedReason,
-                          activeColor: colors.primary,
-                          onChanged: (value) {
-                            if (value == null) return;
-
-                            updateDialog(() {
-                              selectedReason = value;
-                              errorText = null;
-                            });
-                          },
+                          border: OutlineInputBorder(
+                            borderRadius:
+                                BorderRadius.circular(14),
+                          ),
                         ),
+                        items: reasons.map((reason) {
+                          return DropdownMenuItem<String>(
+                            value: reason,
+                            child: Text(reason),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          if (value == null) return;
+
+                          updateDialog(() {
+                            selectedReason = value;
+                            errorText = null;
+                          });
+                        },
                       ),
 
-                      const SizedBox(height: 14),
-
-                      // Keterangan tambahan laporan.
+                      const SizedBox(height: 18),
 
                       TextField(
                         maxLength: 500,
@@ -898,7 +910,7 @@ class _InteractiveDetailState
 
                       const SizedBox(height: 12),
 
-                      // Informasi privasi laporan.
+                      // Informasi laporan.
 
                       Container(
                         padding: const EdgeInsets.all(12),
@@ -1184,7 +1196,7 @@ class _InteractiveDetailState
             style: TextStyle(
               color: colors.onSurfaceVariant,
               fontSize: 13,
-              height: 1.6,
+              height: 1.5,
             ),
           ),
         ],
@@ -1193,7 +1205,7 @@ class _InteractiveDetailState
   }
 
   // ==========================================
-  // PANEL DISKUSI
+  // PANEL DISKUSI PEMBACA
   // ==========================================
 
   Widget buildDiscussion(List<Json> comments) {
@@ -1213,8 +1225,8 @@ class _InteractiveDetailState
           Row(
             children: [
               Container(
-                width: 45,
-                height: 45,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
                   color: colors.primaryContainer,
                   borderRadius:
@@ -1299,7 +1311,7 @@ class _InteractiveDetailState
   }
 
   // ==========================================
-  // PANEL ISI ARTIKEL
+  // PANEL ISI ARTIKEL DAN JUMLAH TAYANGAN
   // ==========================================
 
   Widget buildArticle(Json a) {
@@ -1313,7 +1325,45 @@ class _InteractiveDetailState
           color: colors.outlineVariant,
         ),
       ),
-      child: ArticleBody(a),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ArticleBody(a),
+
+          const SizedBox(height: 20),
+
+          Divider(
+            color: colors.outlineVariant,
+          ),
+
+          const SizedBox(height: 12),
+
+          // FITUR BARU - JUMLAH TAYANGAN
+
+          Row(
+            children: [
+              Icon(
+                Icons.visibility_outlined,
+                color: colors.primary,
+                size: 20,
+              ),
+
+              const SizedBox(width: 8),
+
+              Expanded(
+                child: Text(
+                  '${number(a['views'])} tayangan',
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 

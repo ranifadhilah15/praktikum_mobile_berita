@@ -30,6 +30,282 @@ if ($action === 'stats' && $method === 'GET') {
 }
 
 // ==========================================
+// FITUR BARU - STATISTIK BERITA ADMIN
+// ==========================================
+
+if (
+    $action === 'article_stats' &&
+    $method === 'GET'
+) {
+
+    requireRole($db, 'admin');
+
+    // ======================================
+    // TOTAL BERITA
+    // ======================================
+
+    $totalArticles = (int)query($db,
+        'SELECT COUNT(*) FROM articles'
+    )->fetchColumn();
+
+    // ======================================
+    // TOTAL TAYANGAN
+    // ======================================
+
+    $totalViews = (int)query($db,
+        'SELECT COALESCE(SUM(views), 0)
+         FROM articles'
+    )->fetchColumn();
+
+    // ======================================
+    // TOTAL LIKE
+    // ======================================
+
+    $totalLikes = (int)query($db,
+        "SELECT COUNT(*) FROM reactions
+         WHERE reaction_type = 'like'"
+    )->fetchColumn();
+
+    // ======================================
+    // TOTAL DISLIKE
+    // ======================================
+
+    $totalDislikes = (int)query($db,
+        "SELECT COUNT(*) FROM reactions
+         WHERE reaction_type = 'dislike'"
+    )->fetchColumn();
+
+    // ======================================
+    // TOTAL KOMENTAR
+    // ======================================
+
+    $totalComments = (int)query($db,
+        'SELECT COUNT(*) FROM comments'
+    )->fetchColumn();
+
+    // ======================================
+    // TOTAL BERITA DISIMPAN
+    // ======================================
+
+    $totalBookmarks = (int)query($db,
+        'SELECT COUNT(*) FROM bookmarks'
+    )->fetchColumn();
+
+    // ======================================
+    // STATISTIK BERDASARKAN KATEGORI
+    // ======================================
+
+    $categoryStats = query($db,
+        'SELECT
+            c.id,
+            c.name,
+            COUNT(a.id) AS total_articles,
+            COALESCE(SUM(a.views), 0) AS total_views
+
+         FROM categories c
+
+         LEFT JOIN articles a
+            ON a.category_id = c.id
+
+         GROUP BY c.id, c.name
+
+         ORDER BY total_articles DESC,
+                  c.name ASC'
+    )->fetchAll();
+
+    foreach ($categoryStats as &$category) {
+
+        $category['id'] =
+            (int)$category['id'];
+
+        $category['total_articles'] =
+            (int)$category['total_articles'];
+
+        $category['total_views'] =
+            (int)$category['total_views'];
+    }
+
+    unset($category);
+
+    // ======================================
+    // 5 BERITA TERPOPULER
+    // ======================================
+
+    $popularArticles = query($db,
+        "SELECT
+            a.id,
+            a.title,
+            a.image_url,
+            a.views,
+            a.created_at,
+
+            c.name AS category,
+
+            (
+                SELECT COUNT(*)
+                FROM reactions r
+                WHERE r.article_id = a.id
+                AND r.reaction_type = 'like'
+            ) AS likes,
+
+            (
+                SELECT COUNT(*)
+                FROM reactions r
+                WHERE r.article_id = a.id
+                AND r.reaction_type = 'dislike'
+            ) AS dislikes,
+
+            (
+                SELECT COUNT(*)
+                FROM comments m
+                WHERE m.article_id = a.id
+            ) AS comments,
+
+            (
+                SELECT COUNT(*)
+                FROM bookmarks b
+                WHERE b.article_id = a.id
+            ) AS bookmarks
+
+         FROM articles a
+
+         JOIN categories c
+            ON c.id = a.category_id
+
+         WHERE a.views > 0
+
+         ORDER BY
+            a.views DESC,
+            likes DESC,
+            a.id DESC
+
+         LIMIT 5"
+    )->fetchAll();
+
+    foreach ($popularArticles as &$articleRow) {
+
+        $articleRow['id'] =
+            (int)$articleRow['id'];
+
+        $articleRow['views'] =
+            (int)$articleRow['views'];
+
+        $articleRow['likes'] =
+            (int)$articleRow['likes'];
+
+        $articleRow['dislikes'] =
+            (int)$articleRow['dislikes'];
+
+        $articleRow['comments'] =
+            (int)$articleRow['comments'];
+
+        $articleRow['bookmarks'] =
+            (int)$articleRow['bookmarks'];
+    }
+
+    unset($articleRow);
+
+    // ======================================
+    // STATISTIK SELURUH BERITA
+    // ======================================
+
+    $articleDetails = query($db,
+        "SELECT
+            a.id,
+            a.title,
+            a.image_url,
+            a.views,
+            a.created_at,
+
+            c.name AS category,
+
+            (
+                SELECT COUNT(*)
+                FROM reactions r
+                WHERE r.article_id = a.id
+                AND r.reaction_type = 'like'
+            ) AS likes,
+
+            (
+                SELECT COUNT(*)
+                FROM reactions r
+                WHERE r.article_id = a.id
+                AND r.reaction_type = 'dislike'
+            ) AS dislikes,
+
+            (
+                SELECT COUNT(*)
+                FROM comments m
+                WHERE m.article_id = a.id
+            ) AS comments,
+
+            (
+                SELECT COUNT(*)
+                FROM bookmarks b
+                WHERE b.article_id = a.id
+            ) AS bookmarks
+
+         FROM articles a
+
+         JOIN categories c
+            ON c.id = a.category_id
+
+         ORDER BY a.views DESC,
+                  a.id DESC"
+    )->fetchAll();
+
+    foreach ($articleDetails as &$articleRow) {
+
+        $articleRow['id'] =
+            (int)$articleRow['id'];
+
+        $articleRow['views'] =
+            (int)$articleRow['views'];
+
+        $articleRow['likes'] =
+            (int)$articleRow['likes'];
+
+        $articleRow['dislikes'] =
+            (int)$articleRow['dislikes'];
+
+        $articleRow['comments'] =
+            (int)$articleRow['comments'];
+
+        $articleRow['bookmarks'] =
+            (int)$articleRow['bookmarks'];
+    }
+
+    unset($articleRow);
+
+    // ======================================
+    // RESPONS STATISTIK BERITA
+    // ======================================
+
+    reply(200, [
+        'data' => [
+
+            'total_articles' => $totalArticles,
+
+            'total_views' => $totalViews,
+
+            'total_likes' => $totalLikes,
+
+            'total_dislikes' => $totalDislikes,
+
+            'total_comments' => $totalComments,
+
+            'total_bookmarks' => $totalBookmarks,
+
+            'category_stats' => $categoryStats,
+
+            'popular_articles' => $popularArticles,
+
+            'article_details' => $articleDetails
+        ]
+    ]);
+}
+
+// ==========================================
 // MODERASI KOMENTAR
 // ==========================================
 
@@ -63,7 +339,7 @@ if ($action === 'admin_comment_reports') {
     if ($method === 'GET') {
 
         $reports = query($db,
-            'SELECT
+            "SELECT
                 r.id,
                 r.comment_id,
                 r.reporter_id,
@@ -94,10 +370,10 @@ if ($action === 'admin_comment_reports') {
 
              ORDER BY
                 CASE
-                    WHEN r.status = "pending" THEN 0
+                    WHEN r.status = 'pending' THEN 0
                     ELSE 1
                 END,
-                r.id DESC'
+                r.id DESC"
         )->fetchAll();
 
         reply(200, [

@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
 import 'reader.dart';
+import 'statistics.dart';
 
 // ==========================================
 // DASHBOARD ADMIN
@@ -282,7 +283,7 @@ class _DashboardState extends State<Dashboard> {
                 appBar: AppBar(
                   title: Text(title),
                 ),
-                body: type == 'admin_comment_reports'
+                body: type == 'article_stats' ? const NewsStatisticsPage() : type == 'admin_comment_reports'
                     ? const CommentReportsPage()
                     : ManagePage(type),
               ),
@@ -459,7 +460,14 @@ class _DashboardState extends State<Dashboard> {
                         Icons.chat_bubble_outline_rounded,
                       ),
 
-                      // MENU BARU LAPORAN KOMENTAR
+                      buildQuickMenu(
+                        'Statistik Berita',
+                        'Pantau tayangan dan performa berita.',
+                        'article_stats',
+                        Icons.analytics_outlined,
+                      ),
+
+// MENU BARU LAPORAN KOMENTAR
 
                       buildQuickMenu(
                         'Laporan Komentar',
@@ -476,7 +484,7 @@ class _DashboardState extends State<Dashboard> {
                       ),
                       const SizedBox(height: 25),
                       Text(
-                        '© 2026 NewsHub • Admin Panel',
+                        'Â© 2026 NewsHub â€¢ Admin Panel',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
@@ -1247,7 +1255,7 @@ class _ManagePageState extends State<ManagePage> {
                         ...rows.map(buildDataCard),
                       const SizedBox(height: 25),
                       Text(
-                        '© 2026 NewsHub • Admin Panel',
+                        'Â© 2026 NewsHub â€¢ Admin Panel',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
@@ -1848,7 +1856,7 @@ class _ArticleEditorState extends State<ArticleEditor> {
                       buildEditorForm(rows),
                       const SizedBox(height: 25),
                       Text(
-                        '© 2026 NewsHub • Ruang Redaksi',
+                        'Â© 2026 NewsHub â€¢ Ruang Redaksi',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
@@ -2443,7 +2451,7 @@ class _CommentReportsPageState
                       const SizedBox(height: 25),
 
                       Text(
-                        '© 2026 NewsHub • Admin Panel',
+                        'Â© 2026 NewsHub â€¢ Admin Panel',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
