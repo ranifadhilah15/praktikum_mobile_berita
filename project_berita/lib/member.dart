@@ -704,6 +704,13 @@ class _InteractiveDetailState
         number(m['user_id']) ==
             number(api.user?['id']);
 
+    final liked = m['liked_by_me'] == true;
+    final likeCount = number(m['like_count']);
+
+    final likeColor = isDark
+        ? const Color(0xFF93C5FD)
+        : const Color(0xFF1D4ED8);
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
@@ -787,6 +794,83 @@ class _InteractiveDetailState
                     color: colors.onSurface,
                     fontSize: 14,
                     height: 1.65,
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                Tooltip(
+                  message: liked
+                      ? 'Batal suka komentar'
+                      : 'Suka komentar',
+                  child: Material(
+                    color: liked
+                        ? likeColor.withValues(
+                            alpha: isDark ? 0.18 : 0.10,
+                          )
+                        : colors.surface,
+                    borderRadius:
+                        BorderRadius.circular(12),
+                    child: InkWell(
+                      onTap: busy
+                          ? null
+                          : () => action(
+                                'PUT',
+                                'comment_likes',
+                                id: number(m['id']),
+                              ),
+                      borderRadius:
+                          BorderRadius.circular(12),
+                      child: Container(
+                        padding:
+                            const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius:
+                              BorderRadius.circular(12),
+                          border: Border.all(
+                            color: liked
+                                ? likeColor.withValues(
+                                    alpha: 0.55,
+                                  )
+                                : colors.outlineVariant,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize:
+                              MainAxisSize.min,
+                          children: [
+                            Icon(
+                              liked
+                                  ? Icons
+                                      .thumb_up_alt_rounded
+                                  : Icons
+                                      .thumb_up_alt_outlined,
+                              size: 16,
+                              color: liked
+                                  ? likeColor
+                                  : colors
+                                      .onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              '$likeCount',
+                              style: TextStyle(
+                                color: liked
+                                    ? likeColor
+                                    : colors
+                                        .onSurfaceVariant,
+                                fontSize: 12,
+                                fontWeight:
+                                    FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],

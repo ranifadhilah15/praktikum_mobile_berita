@@ -118,7 +118,41 @@ CREATE TABLE IF NOT EXISTS bookmarks (
 ) ENGINE=InnoDB;
 
 
--- 9. MEMBUAT USER DATABASE KHUSUS APLIKASI
+-- 9. TABEL COMMENT_LIKES
+CREATE TABLE IF NOT EXISTS comment_likes (
+    user_id INT UNSIGNED NOT NULL,
+    comment_id INT UNSIGNED NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY(user_id, comment_id),
+
+    FOREIGN KEY(user_id)
+    REFERENCES users(id)
+    ON DELETE CASCADE,
+
+    FOREIGN KEY(comment_id)
+    REFERENCES comments(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+
+-- 10. TABEL ARTICLE_IMAGES
+CREATE TABLE IF NOT EXISTS article_images (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    article_id INT UNSIGNED NOT NULL,
+    image_url VARCHAR(500) NOT NULL,
+    sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX idx_article_images_sort (article_id, sort_order, id),
+
+    FOREIGN KEY(article_id)
+    REFERENCES articles(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+
+-- 11. MEMBUAT USER DATABASE KHUSUS APLIKASI
 CREATE USER IF NOT EXISTS
 'newshub_app'@'localhost'
 IDENTIFIED BY 'NewsHubLab_2026!';
@@ -136,7 +170,7 @@ ON newshub_rbac.*
 TO 'newshub_app'@'127.0.0.1';
 
 
--- 10. DATA AWAL KATEGORI
+-- 12. DATA AWAL KATEGORI
 INSERT IGNORE INTO categories(name)
 VALUES
 ('Teknologi'),
@@ -146,7 +180,7 @@ VALUES
 ('Gaya Hidup');
 
 
--- 11. DATA AWAL ADMIN DAN MEMBER
+-- 13. DATA AWAL ADMIN DAN MEMBER
 INSERT IGNORE INTO users
 (name,email,password_hash,role)
 VALUES
@@ -164,7 +198,7 @@ VALUES
 );
 
 
--- 12. DATA AWAL BERITA
+-- 14. DATA AWAL BERITA
 INSERT INTO articles
 (category_id,author_id,title,content,image_url)
 
