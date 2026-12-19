@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -20,7 +19,7 @@ class Api {
             ? '10.0.2.2'
             : 'localhost';
 
-    return 'http://$host/praktikum_mobile_berita-main/praktikum_mobile_berita/newshub_modifikasi/backend/newshub_api/index.php';
+    return 'http://localhost:8000/newshub_api/index.php';
   }
 
   String? token;
@@ -189,6 +188,54 @@ class Api {
       token = null;
       user = null;
     }
+  }
+
+  Future<List<Json>> getNotifications(int userId) async {
+    return list(
+      'notifications',
+      params: {'user_id': '$userId'},
+    );
+  }
+
+  Future<void> markNotificationsRead(int userId) async {
+    await request(
+      'POST',
+      'notifications_read',
+      body: {'user_id': userId},
+    );
+  }
+
+  // ==========================================
+  // RIWAYAT BERITA DIBACA (HISTORY)
+  // ==========================================
+
+  Future<List<Json>> getHistory(int userId) async {
+    if (userId <= 0) return [];
+    return list(
+      'history',
+      params: {'user_id': '$userId'},
+    );
+  }
+
+  Future<void> addHistory(int userId, int articleId) async {
+    if (userId <= 0 || articleId <= 0) return;
+    await request(
+      'POST',
+      'history_add',
+      body: {
+        'user_id': userId,
+        'article_id': articleId,
+      },
+    );
+  }
+
+  Future<void> clearHistory(int userId) async {
+    if (userId <= 0) return;
+    await request(
+      'POST',
+      'history_clear',
+      body: {'user_id': userId},
+    );
   }
 }
 

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
@@ -6,6 +5,8 @@ import 'reader.dart';
 import 'auth.dart';
 import 'admin.dart';
 import 'member.dart';
+import 'notifications.dart';
+import 'history.dart';
 
 void main() => runApp(const NewsHub());
 
@@ -111,13 +112,18 @@ class _HubState extends State<Hub> {
   }
 
   // ==========================================
-  // DETAIL BERITA
+  // DETAIL BERITA (+ CATAT RIWAYAT OTOMATIS)
   // ==========================================
 
   Future<void> openArticle(
     BuildContext c,
     int id,
   ) async {
+    final uid = number(api.user?['id']);
+    if (uid > 0) {
+      api.addHistory(uid, id);
+    }
+
     await Navigator.push(
       c,
       MaterialPageRoute(
@@ -366,6 +372,54 @@ class _HubState extends State<Hub> {
               ),
             ),
           ),
+
+        // --- IKON RIWAYAT BACA (TAMPIL UNTUK SEMUA ROLE) ---
+        Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: IconButton(
+            tooltip: 'Riwayat Baca',
+            icon: Icon(
+              Icons.history_rounded,
+              color: colors.primary,
+            ),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => HistoryPage(
+                    api: api,
+                    userId: number(api.user?['id']),
+                    openArticle: openArticle,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+
+        // --- IKON NOTIFIKASI (TAMPIL UNTUK SEMUA ROLE) ---
+        Padding(
+          padding: const EdgeInsets.only(right: 10),
+          child: IconButton(
+            tooltip: 'Notifikasi Aktivitas',
+            icon: Icon(
+              Icons.notifications_outlined,
+              color: colors.primary,
+            ),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => NotificationsPage(
+                    api: api,
+                    userId: number(api.user?['id']),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        // --- SELESAI ---
 
         buildThemeButton(),
 
