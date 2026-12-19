@@ -1,5 +1,52 @@
-
 <?php
+
+// ==========================================
+// FITUR BARU - PENCATATAN TAYANGAN BERITA
+// ==========================================
+
+if ($action === 'article_view' && $method === 'POST') {
+
+    if ($id < 1) {
+        reply(422, [
+            'message' => 'ID berita wajib'
+        ]);
+    }
+
+    article($db, $id);
+
+    $u = currentUser($db, true);
+
+    // Tayangan admin tidak dihitung
+    if (!$u || $u['role'] !== 'admin') {
+
+        query(
+            $db,
+            'UPDATE articles
+             SET views = views + 1,
+                 updated_at = updated_at
+             WHERE id=?',
+            [$id]
+        );
+    }
+
+    $views = (int) query(
+        $db,
+        'SELECT views FROM articles WHERE id=?',
+        [$id]
+    )->fetchColumn();
+
+    reply(200, [
+        'message' => 'Tayangan berita berhasil diproses',
+        'data' => [
+            'article_id' => $id,
+            'views' => $views
+        ]
+    ]);
+}
+
+// ==========================================
+// BERITA
+// ==========================================
 
 if ($action === 'articles') {
 
@@ -9,6 +56,13 @@ if ($action === 'articles') {
         if ($id > 0) {
             $a = article($db, $id);
             $u = currentUser($db, true);
+
+            // Menampilkan jumlah tayangan
+            $a['views'] = (int) query(
+                $db,
+                'SELECT views FROM articles WHERE id=?',
+                [$id]
+            )->fetchColumn();
 
             $a['my_reaction'] = null;
             $a['bookmarked'] = false;
@@ -116,7 +170,10 @@ if ($action === 'articles') {
         ]);
     }
 
-    // CRUD berita Admin
+    // ==========================================
+    // CRUD BERITA ADMIN
+    // ==========================================
+
     $u = requireRole($db, 'admin');
 
     if ($method === 'POST') {
@@ -176,7 +233,10 @@ if ($action === 'articles') {
     }
 }
 
-// CRUD kategori
+// ==========================================
+// CRUD KATEGORI
+// ==========================================
+
 if ($action === 'categories') {
 
     if ($method === 'GET') {

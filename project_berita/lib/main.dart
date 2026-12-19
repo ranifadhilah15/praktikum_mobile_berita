@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
 import 'ui.dart';
 import 'reader.dart';
@@ -7,14 +7,28 @@ import 'auth.dart';
 import 'admin.dart';
 import 'member.dart';
 
-void main() => runApp(const NewsHub());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-// ==========================================
-// APLIKASI UTAMA
-// ==========================================
+  final prefs = await SharedPreferences.getInstance();
+
+  runApp(
+    NewsHub(
+      prefs: prefs,
+      initialScale: prefs.getDouble('news_text_scale') ?? 1.0,
+    ),
+  );
+}
 
 class NewsHub extends StatefulWidget {
-  const NewsHub({super.key});
+  final SharedPreferences prefs;
+  final double initialScale;
+
+  const NewsHub({
+    super.key,
+    required this.prefs,
+    required this.initialScale,
+  });
 
   @override
   State<NewsHub> createState() => _NewsHubState();
@@ -22,6 +36,32 @@ class NewsHub extends StatefulWidget {
 
 class _NewsHubState extends State<NewsHub> {
   ThemeMode themeMode = ThemeMode.light;
+
+  late double textScale;
+
+  @override
+  void initState() {
+    super.initState();
+
+    textScale = [0.9, 1.0, 1.2].contains(widget.initialScale)
+        ? widget.initialScale
+        : 1.0;
+  }
+
+  Future<void> changeTextScale(double value) async {
+    setState(() {
+      textScale = value;
+    });
+
+    final saved = await widget.prefs.setDouble(
+      'news_text_scale',
+      value,
+    );
+
+    if (!saved) {
+      throw Exception('Pengaturan ukuran teks gagal disimpan');
+    }
+  }
 
   void toggleTheme() {
     setState(() {
@@ -42,8 +82,26 @@ class _NewsHubState extends State<NewsHub> {
       themeAnimationDuration:
           const Duration(milliseconds: 350),
       themeAnimationCurve: Curves.easeInOut,
+
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+
+        return MediaQuery(
+          data: media.copyWith(
+            textScaler: TextScaler.linear(
+              media.textScaler.scale(16) /
+                  16 *
+                  textScale,
+            ),
+          ),
+          child: child!,
+        );
+      },
+
       home: Hub(
         toggleTheme: toggleTheme,
+        textScale: textScale,
+        changeTextScale: changeTextScale,
       ),
     );
   }
@@ -55,10 +113,14 @@ class _NewsHubState extends State<NewsHub> {
 
 class Hub extends StatefulWidget {
   final VoidCallback toggleTheme;
+  final double textScale;
+  final Future<void> Function(double) changeTextScale;
 
   const Hub({
     super.key,
     required this.toggleTheme,
+    required this.textScale,
+    required this.changeTextScale,
   });
 
   @override
@@ -73,10 +135,6 @@ class _HubState extends State<Hub> {
 
   bool get isDark =>
       Theme.of(context).brightness == Brightness.dark;
-
-  // ==========================================
-  // ROLE PENGGUNA
-  // ==========================================
 
   void changed() {
     if (mounted) {
@@ -235,7 +293,6 @@ class _HubState extends State<Hub> {
                   color: colors.onSurfaceVariant,
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
-                  letterSpacing: 0.2,
                 ),
               ),
             ],
@@ -246,7 +303,7 @@ class _HubState extends State<Hub> {
   }
 
   // ==========================================
-  // IDENTITAS ROLE
+  // IDENTITAS ROLE PADA HEADER
   // ==========================================
 
   Widget buildRoleBadge() {
@@ -288,8 +345,7 @@ class _HubState extends State<Hub> {
   }
 
   // ==========================================
-  // TOMBOL LIGHT DAN DARK MODE
-  // HANYA MENGGUNAKAN IKON
+  // LIGHT MODE DAN DARK MODE
   // ==========================================
 
   Widget buildThemeButton() {
@@ -344,13 +400,11 @@ class _HubState extends State<Hub> {
       backgroundColor: colors.surface,
       foregroundColor: colors.onSurface,
       surfaceTintColor: Colors.transparent,
-
       title: buildLogo(),
 
       actions: [
         if (wide) ...[
           buildRoleBadge(),
-
           const SizedBox(width: 15),
         ],
 
@@ -384,6 +438,232 @@ class _HubState extends State<Hub> {
   }
 
   // ==========================================
+  // PENGATURAN UKURAN TEKS
+  // ==========================================
+
+  Widget buildTextSettings() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(23),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: colors.outlineVariant,
+        ),
+      ),
+
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Pengaturan Tampilan',
+            style: TextStyle(
+              color: colors.onSurface,
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          Text(
+            'Sesuaikan tampilan untuk kenyamanan membaca.',
+            style: TextStyle(
+              color: colors.onSurfaceVariant,
+              fontSize: 13,
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  Icons.format_size_rounded,
+                  color: colors.onPrimaryContainer,
+                  size: 26,
+                ),
+              ),
+
+              const SizedBox(width: 14),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Ukuran Teks',
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+
+                    const SizedBox(height: 4),
+
+                    Text(
+                      'Atur ukuran tulisan aplikasi.',
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 20),
+
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              buildTextSizeOption('Kecil', 0.9, 13),
+              buildTextSizeOption('Normal', 1.0, 16),
+              buildTextSizeOption('Besar', 1.2, 20),
+            ],
+          ),
+
+          const SizedBox(height: 20),
+
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: colors.primaryContainer
+                  .withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: colors.outlineVariant,
+              ),
+            ),
+
+            child: Column(
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Pratinjau Teks',
+                  style: TextStyle(
+                    color: colors.primary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                Text(
+                  'Teknologi dan Pendidikan',
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                Text(
+                  'Perkembangan teknologi memberikan '
+                  'banyak manfaat dalam kehidupan '
+                  'sehari-hari.',
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 14,
+                    height: 1.6,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 15),
+
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () async {
+                try {
+                  await widget.changeTextScale(1.0);
+                } catch (e) {
+                  if (mounted) notice(context, e);
+                }
+              },
+              icon: const Icon(
+                Icons.restart_alt_rounded,
+              ),
+              label: const Text('Reset ke Normal'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ==========================================
+  // PILIHAN UKURAN TEKS
+  // ==========================================
+
+  Widget buildTextSizeOption(
+    String label,
+    double value,
+    double fontSize,
+  ) {
+    final selected = widget.textScale == value;
+
+    return ChoiceChip(
+      selected: selected,
+      showCheckmark: true,
+      selectedColor: colors.primaryContainer,
+
+      label: Text(
+        label,
+        style: TextStyle(
+          fontSize: fontSize,
+          color: selected
+              ? colors.onPrimaryContainer
+              : colors.onSurface,
+          fontWeight: selected
+              ? FontWeight.w800
+              : FontWeight.w500,
+        ),
+      ),
+
+      onSelected: (_) async {
+        try {
+          await widget.changeTextScale(value);
+        } catch (e) {
+          if (mounted) notice(context, e);
+        }
+      },
+    );
+  }
+
+  // ==========================================
+  // PROFIL MENYATU DENGAN PENGATURAN TEKS
+  // ==========================================
+
+  Widget buildProfileWithTextSettings() {
+    return ProfilePage(
+      changed: changed,
+      textSettings: buildTextSettings(),
+    );
+  }
+
+  // ==========================================
   // HALAMAN GUEST
   // ==========================================
 
@@ -395,6 +675,7 @@ class _HubState extends State<Hub> {
           constraints: const BoxConstraints(
             maxWidth: 480,
           ),
+
           child: Container(
             decoration: BoxDecoration(
               color: colors.surface,
@@ -403,13 +684,16 @@ class _HubState extends State<Hub> {
                 color: colors.outlineVariant,
               ),
             ),
+
             clipBehavior: Clip.antiAlias,
+
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(32),
+
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
@@ -420,6 +704,7 @@ class _HubState extends State<Hub> {
                       end: Alignment.bottomRight,
                     ),
                   ),
+
                   child: Column(
                     children: [
                       Container(
@@ -431,6 +716,7 @@ class _HubState extends State<Hub> {
                           borderRadius:
                               BorderRadius.circular(28),
                         ),
+
                         child: const Icon(
                           Icons.person_rounded,
                           color: Colors.white,
@@ -552,10 +838,6 @@ class _HubState extends State<Hub> {
     );
   }
 
-  // ==========================================
-  // MANFAAT AKUN MEMBER
-  // ==========================================
-
   Widget buildBenefit(
     IconData icon,
     String title,
@@ -610,8 +892,7 @@ class _HubState extends State<Hub> {
   }
 
   // ==========================================
-  // NAVIGASI BAGIAN BAWAH
-  // BERLAKU UNTUK LAPTOP DAN HP
+  // NAVIGASI BAWAH
   // ==========================================
 
   Widget buildBottomNavigation(
@@ -626,6 +907,7 @@ class _HubState extends State<Hub> {
             color: colors.outlineVariant,
           ),
         ),
+
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(
@@ -636,6 +918,7 @@ class _HubState extends State<Hub> {
           ),
         ],
       ),
+
       child: SafeArea(
         top: false,
         child: Center(
@@ -644,6 +927,7 @@ class _HubState extends State<Hub> {
             constraints: const BoxConstraints(
               maxWidth: 850,
             ),
+
             child: NavigationBarTheme(
               data: NavigationBarThemeData(
                 backgroundColor: colors.surface,
@@ -686,9 +970,9 @@ class _HubState extends State<Hub> {
                   },
                 ),
               ),
+
               child: NavigationBar(
                 selectedIndex: selected,
-
                 labelBehavior:
                     NavigationDestinationLabelBehavior
                         .alwaysShow,
@@ -740,10 +1024,6 @@ class _HubState extends State<Hub> {
       );
     }
 
-    // ========================================
-    // ROLE ADMIN
-    // ========================================
-
     if (api.admin) {
       add(
         const Dashboard(),
@@ -774,18 +1054,12 @@ class _HubState extends State<Hub> {
       );
 
       add(
-        ProfilePage(changed: changed),
+        buildProfileWithTextSettings(),
         Icons.person_outline,
         Icons.person_rounded,
         'Profil',
       );
-    }
-
-    // ========================================
-    // ROLE MEMBER DAN GUEST
-    // ========================================
-
-    else {
+    } else {
       add(
         ReaderPage(
           openArticle: openArticle,
@@ -819,7 +1093,7 @@ class _HubState extends State<Hub> {
 
       if (api.user != null) {
         add(
-          ProfilePage(changed: changed),
+          buildProfileWithTextSettings(),
           Icons.person_outline,
           Icons.person_rounded,
           'Profil',
@@ -836,10 +1110,6 @@ class _HubState extends State<Hub> {
 
     final selected =
         tab < pages.length ? tab : 0;
-
-    // ========================================
-    // LAYOUT UTAMA TANPA SIDEBAR
-    // ========================================
 
     return Scaffold(
       appBar: buildAppBar(wide),
