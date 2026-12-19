@@ -169,8 +169,9 @@ class Api {
   Future<void> register(
     String name,
     String email,
-    String password,
-  ) async {
+    String password, {
+    String? confirmPassword,
+  }) async {
     await request(
       'POST',
       'register',
@@ -178,6 +179,7 @@ class Api {
         'name': name,
         'email': email,
         'password': password,
+        'confirm_password': ?confirmPassword,
       },
     );
   }

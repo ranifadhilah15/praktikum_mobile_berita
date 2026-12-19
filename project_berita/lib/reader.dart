@@ -1649,12 +1649,46 @@ class _BasicDetailState extends State<BasicDetail> {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              subtitle: Text(
-                                str(m['comment']),
-                                style: TextStyle(
-                                  color:
-                                      colors.onSurfaceVariant,
-                                ),
+                              subtitle: Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    str(m['comment']),
+                                    style: TextStyle(
+                                      color: colors
+                                          .onSurfaceVariant,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    mainAxisSize:
+                                        MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons
+                                            .thumb_up_alt_outlined,
+                                        size: 15,
+                                        color:
+                                            colors.primary,
+                                      ),
+                                      const SizedBox(
+                                        width: 5,
+                                      ),
+                                      Text(
+                                        '${number(m['like_count'])}',
+                                        style: TextStyle(
+                                          color: colors
+                                              .onSurfaceVariant,
+                                          fontSize: 12,
+                                          fontWeight:
+                                              FontWeight
+                                                  .w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                               leading: CircleAvatar(
                                 backgroundColor:
@@ -1759,8 +1793,8 @@ class ArticleBody extends StatelessWidget {
 
         const SizedBox(height: 24),
 
-        NewsImage(
-          str(a['image_url']),
+        ArticleImageSlider(
+          images: parseArticleImages(a),
           height: 280,
         ),
 

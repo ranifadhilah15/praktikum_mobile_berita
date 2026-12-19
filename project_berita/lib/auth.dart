@@ -20,10 +20,12 @@ class _AuthPageState extends State<AuthPage> {
   final name = TextEditingController();
   final email = TextEditingController();
   final pass = TextEditingController();
+  final confirmPass = TextEditingController();
 
   bool register = false;
   bool busy = false;
   bool hidden = true;
+  bool confirmHidden = true;
 
   ColorScheme get colors =>
       Theme.of(context).colorScheme;
@@ -33,6 +35,7 @@ class _AuthPageState extends State<AuthPage> {
     name.dispose();
     email.dispose();
     pass.dispose();
+    confirmPass.dispose();
     super.dispose();
   }
 
@@ -55,6 +58,7 @@ class _AuthPageState extends State<AuthPage> {
           name.text.trim(),
           email.text.trim(),
           pass.text,
+          confirmPassword: confirmPass.text,
         );
 
         if (!mounted) return;
@@ -62,7 +66,9 @@ class _AuthPageState extends State<AuthPage> {
         setState(() {
           register = false;
           hidden = true;
+          confirmHidden = true;
           pass.clear();
+          confirmPass.clear();
         });
 
         notice(
@@ -102,7 +108,9 @@ class _AuthPageState extends State<AuthPage> {
     setState(() {
       register = !register;
       hidden = true;
+      confirmHidden = true;
       pass.clear();
+      confirmPass.clear();
     });
   }
 
@@ -562,9 +570,11 @@ class _AuthPageState extends State<AuthPage> {
               obscureText: hidden,
               autocorrect: false,
               enableSuggestions: false,
-              textInputAction: TextInputAction.done,
+              textInputAction: register
+                  ? TextInputAction.next
+                  : TextInputAction.done,
               onFieldSubmitted: (_) {
-                if (!busy) submit();
+                if (!register && !busy) submit();
               },
               style: TextStyle(
                 color: colors.onSurface,
@@ -598,6 +608,64 @@ class _AuthPageState extends State<AuthPage> {
                       ? 'Password minimal 8 karakter'
                       : null,
             ),
+
+            if (register) ...[
+              const SizedBox(height: 18),
+
+              buildLabel('Konfirmasi Password'),
+
+              const SizedBox(height: 9),
+
+              TextFormField(
+                controller: confirmPass,
+                enabled: !busy,
+                obscureText: confirmHidden,
+                autocorrect: false,
+                enableSuggestions: false,
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) {
+                  if (!busy) submit();
+                },
+                style: TextStyle(
+                  color: colors.onSurface,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'Ulangi password Anda',
+                  prefixIcon: const Icon(
+                    Icons.lock_reset_rounded,
+                  ),
+                  suffixIcon: IconButton(
+                    tooltip: confirmHidden
+                        ? 'Tampilkan konfirmasi password'
+                        : 'Sembunyikan konfirmasi password',
+                    onPressed: busy
+                        ? null
+                        : () {
+                            setState(() {
+                              confirmHidden =
+                                  !confirmHidden;
+                            });
+                          },
+                    icon: Icon(
+                      confirmHidden
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                validator: (s) {
+                  final value = s ?? '';
+                  if (value.isEmpty) {
+                    return 'Konfirmasi password wajib diisi';
+                  }
+                  if (value != pass.text) {
+                    return 'Konfirmasi password tidak cocok';
+                  }
+                  return null;
+                },
+              ),
+            ],
 
             const SizedBox(height: 26),
 

@@ -95,11 +95,14 @@ if ($action === 'articles') {
             $sql .= " LIMIT $limit OFFSET $offset";
         }
 
-        $articles = query(
+        $articles = attachArticleImages(
             $db,
-            $sql,
-            $params
-        )->fetchAll();
+            query(
+                $db,
+                $sql,
+                $params
+            )->fetchAll()
+        );
 
         reply(200, [
             'data' => $articles,
@@ -120,21 +123,36 @@ if ($action === 'articles') {
     $u = requireRole($db, 'admin');
 
     if ($method === 'POST') {
-        $f = articleFields($db, input());
+        [$cat, $title, $content, $coverImage, $imagesProvided, $images] = articleFields($db, input());
 
-        query(
-            $db,
-            'INSERT INTO articles
-             (category_id, title, content, image_url, author_id)
-             VALUES (?, ?, ?, ?, ?)',
-            array_merge($f, [$u['id']])
-        );
+        $db->beginTransaction();
+        try {
+            query(
+                $db,
+                'INSERT INTO articles
+                 (category_id, title, content, image_url, author_id)
+                 VALUES (?, ?, ?, ?, ?)',
+                [$cat, $title, $content, $coverImage, $u['id']]
+            );
+
+            $newId = (int) $db->lastInsertId();
+
+            if ($imagesProvided) {
+                syncArticleImages($db, $newId, $images);
+            } elseif ($coverImage !== null) {
+                syncArticleImages($db, $newId, [$coverImage]);
+            }
+
+            $db->commit();
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
 
         reply(201, [
-            'data' => article(
-                $db,
-                (int) $db->lastInsertId()
-            )
+            'data' => article($db, $newId)
         ]);
     }
 
@@ -147,16 +165,36 @@ if ($action === 'articles') {
     article($db, $id);
 
     if ($method === 'PUT') {
-        query(
-            $db,
-            'UPDATE articles
-             SET category_id=?, title=?, content=?, image_url=?
-             WHERE id=?',
-            array_merge(
-                articleFields($db, input()),
-                [$id]
-            )
-        );
+        [$cat, $title, $content, $coverImage, $imagesProvided, $images] = articleFields($db, input());
+
+        $db->beginTransaction();
+        try {
+            query(
+                $db,
+                'UPDATE articles
+                 SET category_id=?, title=?, content=?, image_url=?
+                 WHERE id=?',
+                [$cat, $title, $content, $coverImage, $id]
+            );
+
+            if ($imagesProvided) {
+                syncArticleImages($db, $id, $images);
+            } else {
+                $existing = articleImages($db, $id);
+                if ($coverImage === null) {
+                    syncArticleImages($db, $id, []);
+                } elseif (count($existing) <= 1 || ($existing[0] ?? null) !== $coverImage) {
+                    syncArticleImages($db, $id, [$coverImage]);
+                }
+            }
+
+            $db->commit();
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
 
         reply(200, [
             'data' => article($db, $id)
