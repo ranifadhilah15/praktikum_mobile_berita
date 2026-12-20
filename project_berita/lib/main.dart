@@ -6,6 +6,8 @@ import 'reader.dart';
 import 'auth.dart';
 import 'admin.dart';
 import 'member.dart';
+import 'history.dart';
+import 'notifications.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -169,13 +171,25 @@ class _HubState extends State<Hub> {
   }
 
   // ==========================================
-  // DETAIL BERITA
+  // DETAIL BERITA (+ CATAT RIWAYAT OTOMATIS)
   // ==========================================
+
+  Future<void> recordHistory(int id) async {
+    final uid = number(api.user?['id']);
+    if (uid <= 0 || api.token == null) return;
+    try {
+      await api.addHistory(uid, id);
+    } catch (e) {
+      debugPrint('Gagal mencatat riwayat baca: $e');
+    }
+  }
 
   Future<void> openArticle(
     BuildContext c,
     int id,
   ) async {
+    recordHistory(id);
+
     await Navigator.push(
       c,
       MaterialPageRoute(
@@ -410,9 +424,11 @@ class _HubState extends State<Hub> {
 
         if (api.admin)
           Padding(
-            padding: const EdgeInsets.only(right: 10),
+            padding: const EdgeInsets.only(right: 6),
             child: IconButton(
               tooltip: 'Kelola Member',
+              padding: const EdgeInsets.all(6),
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
               onPressed: openMembers,
               icon: Icon(
                 Icons.people_alt_outlined,
@@ -420,6 +436,56 @@ class _HubState extends State<Hub> {
               ),
             ),
           ),
+
+        Padding(
+          padding: const EdgeInsets.only(right: 4),
+          child: IconButton(
+            tooltip: 'Riwayat Baca',
+            padding: const EdgeInsets.all(6),
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+            icon: Icon(
+              Icons.history_rounded,
+              color: colors.primary,
+            ),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => HistoryPage(
+                    api: api,
+                    userId: number(api.user?['id']),
+                    openArticle: openArticle,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: IconButton(
+            tooltip: 'Notifikasi Aktivitas',
+            padding: const EdgeInsets.all(6),
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+            icon: Icon(
+              Icons.notifications_outlined,
+              color: colors.primary,
+            ),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => NotificationsPage(
+                    api: api,
+                    userId: number(api.user?['id']),
+                    openArticle: openArticle,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
 
         buildThemeButton(),
 

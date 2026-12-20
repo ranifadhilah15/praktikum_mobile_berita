@@ -208,6 +208,18 @@ if ($action === 'articles') {
             throw $e;
         }
 
+        $memberIds = query($db, "SELECT id FROM users WHERE role = 'member'")->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($memberIds as $memberId) {
+            addNotification(
+                $db,
+                (int) $memberId,
+                (int) $u['id'],
+                $newId,
+                'article',
+                'menerbitkan berita baru: "' . $title . '"'
+            );
+        }
+
         reply(201, [
             'data' => article($db, $newId)
         ]);

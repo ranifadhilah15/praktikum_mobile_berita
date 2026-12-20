@@ -124,3 +124,16 @@ function articleFields(PDO $db,array $b): array {
 
     return [$cat,$title,$content,$coverImage,$imagesProvided,$images];
 }
+
+function addNotification(PDO $db,int $userId,?int $actorId,?int $articleId,string $type,string $message): void {
+    if($userId<1 || ($actorId!==null && $userId===$actorId)) return;
+
+    $cleanMessage=mb_substr(trim($message),0,255);
+    if($cleanMessage==='') return;
+
+    query(
+        $db,
+        'INSERT INTO notifications(user_id,actor_id,article_id,type,message) VALUES(?,?,?,?,?)',
+        [$userId,$actorId,$articleId,$type,$cleanMessage]
+    );
+}

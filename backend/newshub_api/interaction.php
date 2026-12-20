@@ -76,7 +76,7 @@ if ($action === 'comments') {
 
         $u = requireRole($db, 'member');
 
-        article($db, $id);
+        $articleData = article($db, $id);
 
         $data = input();
 
@@ -96,6 +96,7 @@ if ($action === 'comments') {
         // Komentar biasa tidak memiliki parent_id.
 
         $parentId = null;
+        $parent = null;
 
         // Memeriksa apakah komentar berupa balasan.
 
@@ -123,7 +124,7 @@ if ($action === 'comments') {
             // Memastikan komentar yang dibalas tersedia.
 
             $parent = query($db,
-                'SELECT id, article_id, parent_id
+                'SELECT id, user_id, article_id, parent_id
                  FROM comments
                  WHERE id = ?',
                 [$parentId]
@@ -177,6 +178,32 @@ if ($action === 'comments') {
             }
 
             throw $e;
+        }
+
+        $actorId = (int)$u['id'];
+        $authorId = (int)$articleData['author_id'];
+        $parentOwnerId = $parent ? (int)$parent['user_id'] : 0;
+
+        if ($parentOwnerId > 0) {
+            addNotification(
+                $db,
+                $parentOwnerId,
+                $actorId,
+                $id,
+                'reply',
+                'membalas komentar Anda pada berita "' . $articleData['title'] . '"'
+            );
+        }
+
+        if ($authorId > 0 && $authorId !== $parentOwnerId) {
+            addNotification(
+                $db,
+                $authorId,
+                $actorId,
+                $id,
+                'comment',
+                'mengomentari berita "' . $articleData['title'] . '"'
+            );
         }
 
         reply(201, [
@@ -240,7 +267,11 @@ if ($action === 'comments') {
 if ($action === 'comment_likes' && ($method === 'PUT' || $method === 'POST')) {
     $u = requireRole($db, 'member');
 
-    if ($id < 1 || !query($db, 'SELECT id FROM comments WHERE id = ?', [$id])->fetch()) {
+    $commentRow = $id > 0
+        ? query($db, 'SELECT id, user_id, article_id FROM comments WHERE id = ?', [$id])->fetch()
+        : false;
+
+    if (!$commentRow) {
         reply(404, ['message' => 'Komentar tidak ditemukan']);
     }
 
@@ -264,6 +295,15 @@ if ($action === 'comment_likes' && ($method === 'PUT' || $method === 'POST')) {
             [$u['id'], $id]
         );
         $liked = true;
+
+        addNotification(
+            $db,
+            (int) $commentRow['user_id'],
+            (int) $u['id'],
+            (int) $commentRow['article_id'],
+            'like',
+            'menyukai komentar Anda'
+        );
     }
 
     $likeCount = (int) query(
@@ -453,7 +493,7 @@ if ($action === 'reactions' && $method === 'PUT') {
 
     $u = requireRole($db, 'member');
 
-    article($db, $id);
+    $articleData = article($db, $id);
 
     $type = field(input(), 'reaction_type');
 
@@ -485,6 +525,17 @@ if ($action === 'reactions' && $method === 'PUT') {
              ON DUPLICATE KEY UPDATE reaction_type = ?',
             [$u['id'], $id, $type, $type]
         );
+
+        if ($type === 'like') {
+            addNotification(
+                $db,
+                (int) $articleData['author_id'],
+                (int) $u['id'],
+                $id,
+                'like',
+                'menyukai berita "' . $articleData['title'] . '"'
+            );
+        }
     }
 
     reply(200, [
@@ -546,4 +597,130 @@ if ($action === 'bookmarks') {
             'message' => 'Bookmark dihapus'
         ]);
     }
+}
+
+// ==========================================
+// RIWAYAT BACA PENGGUNA
+// ==========================================
+
+if ($action === 'history' && $method === 'GET') {
+
+    $u = currentUser($db);
+
+    $rows = query($db,
+        "SELECT
+            h.article_id,
+            a.title,
+            COALESCE(a.image_url, '') AS image,
+            c.name AS category_name,
+            h.read_at
+         FROM reading_history h
+         JOIN articles a ON a.id = h.article_id
+         JOIN categories c ON c.id = a.category_id
+         WHERE h.user_id = ?
+         ORDER BY h.read_at DESC",
+        [$u['id']]
+    )->fetchAll();
+
+    foreach ($rows as &$row) {
+        $row['article_id'] = (int)$row['article_id'];
+    }
+    unset($row);
+
+    reply(200, [
+        'data' => $rows
+    ]);
+}
+
+if ($action === 'history_add' && $method === 'POST') {
+
+    $u = currentUser($db);
+    $data = input();
+
+    $articleId = (int)($data['article_id'] ?? $id);
+    if ($articleId < 1) {
+        reply(422, [
+            'message' => 'ID berita wajib'
+        ]);
+    }
+
+    article($db, $articleId);
+
+    query($db,
+        'INSERT INTO reading_history (user_id, article_id, read_at)
+         VALUES (?, ?, CURRENT_TIMESTAMP)
+         ON DUPLICATE KEY UPDATE read_at = CURRENT_TIMESTAMP',
+        [$u['id'], $articleId]
+    );
+
+    reply(200, [
+        'message' => 'Riwayat baca diperbarui'
+    ]);
+}
+
+if ($action === 'history_clear' && $method === 'POST') {
+
+    $u = currentUser($db);
+
+    query($db,
+        'DELETE FROM reading_history WHERE user_id = ?',
+        [$u['id']]
+    );
+
+    reply(200, [
+        'message' => 'Riwayat baca dihapus'
+    ]);
+}
+
+// ==========================================
+// NOTIFIKASI AKTIVITAS PENGGUNA
+// ==========================================
+
+if ($action === 'notifications' && $method === 'GET') {
+
+    $u = currentUser($db);
+
+    $rows = query($db,
+        "SELECT
+            n.id,
+            n.article_id,
+            n.type,
+            n.message,
+            n.is_read,
+            n.created_at,
+            COALESCE(actor.name, 'NewsHub') AS actor_name
+         FROM notifications n
+         LEFT JOIN users actor ON actor.id = n.actor_id
+         WHERE n.user_id = ?
+         ORDER BY n.id DESC
+         LIMIT 50",
+        [$u['id']]
+    )->fetchAll();
+
+    foreach ($rows as &$row) {
+        $row['id'] = (int)$row['id'];
+        $row['article_id'] = $row['article_id'] === null ? null : (int)$row['article_id'];
+        $row['is_read'] = (int)$row['is_read'];
+    }
+    unset($row);
+
+    reply(200, [
+        'data' => $rows
+    ]);
+}
+
+if ($action === 'notifications_read' && $method === 'POST') {
+
+    $u = currentUser($db);
+
+    query($db,
+        'UPDATE notifications
+         SET is_read = 1
+         WHERE user_id = ? AND is_read = 0',
+        [$u['id']]
+    );
+
+    reply(200, [
+        'message' => 'Notifikasi ditandai dibaca'
+    ]);
 }

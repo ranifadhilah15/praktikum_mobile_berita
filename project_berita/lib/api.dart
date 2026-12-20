@@ -20,7 +20,7 @@ class Api {
             ? '10.0.2.2'
             : 'localhost';
 
-    return 'http://$host/praktikum_mobile_berita-main/praktikum_mobile_berita/newshub_modifikasi/backend/newshub_api/index.php';
+    return 'http://$host:8000/newshub_api/index.php';
   }
 
   String? token;
@@ -191,6 +191,43 @@ class Api {
       token = null;
       user = null;
     }
+  }
+
+  // ==========================================
+  // NOTIFIKASI AKTIVITAS
+  // ==========================================
+
+  Future<List<Json>> getNotifications([int? userId]) async {
+    if (token == null) return [];
+    return list('notifications');
+  }
+
+  Future<void> markNotificationsRead([int? userId]) async {
+    if (token == null) return;
+    await request('POST', 'notifications_read', body: {});
+  }
+
+  // ==========================================
+  // RIWAYAT BERITA DIBACA
+  // ==========================================
+
+  Future<List<Json>> getHistory([int? userId]) async {
+    if (token == null) return [];
+    return list('history');
+  }
+
+  Future<void> addHistory(int userId, int articleId) async {
+    if (token == null || userId <= 0 || articleId <= 0) return;
+    await request(
+      'POST',
+      'history_add',
+      body: {'article_id': articleId},
+    );
+  }
+
+  Future<void> clearHistory([int? userId]) async {
+    if (token == null) return;
+    await request('POST', 'history_clear', body: {});
   }
 }
 

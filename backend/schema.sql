@@ -183,7 +183,55 @@ CREATE TABLE IF NOT EXISTS comment_reports (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
--- 12. MEMBUAT USER DATABASE KHUSUS APLIKASI
+-- 12. TABEL READING_HISTORY
+CREATE TABLE IF NOT EXISTS reading_history (
+    user_id INT UNSIGNED NOT NULL,
+    article_id INT UNSIGNED NOT NULL,
+    read_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    PRIMARY KEY(user_id, article_id),
+    INDEX idx_reading_history_user_read (user_id, read_at DESC),
+
+    FOREIGN KEY(user_id)
+    REFERENCES users(id)
+    ON DELETE CASCADE,
+
+    FOREIGN KEY(article_id)
+    REFERENCES articles(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- 13. TABEL NOTIFICATIONS
+CREATE TABLE IF NOT EXISTS notifications (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    actor_id INT UNSIGNED DEFAULT NULL,
+    article_id INT UNSIGNED DEFAULT NULL,
+    type ENUM('like', 'comment', 'reply', 'article')
+        NOT NULL DEFAULT 'comment',
+    message VARCHAR(255) NOT NULL,
+    is_read TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX idx_notifications_user_created (user_id, is_read, id DESC),
+
+    FOREIGN KEY(user_id)
+    REFERENCES users(id)
+    ON DELETE CASCADE,
+
+    FOREIGN KEY(actor_id)
+    REFERENCES users(id)
+    ON DELETE SET NULL,
+
+    FOREIGN KEY(article_id)
+    REFERENCES articles(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- 14. MEMBUAT USER DATABASE KHUSUS APLIKASI
 CREATE USER IF NOT EXISTS
 'newshub_app'@'localhost'
 IDENTIFIED BY 'NewsHubLab_2026!';
@@ -201,7 +249,7 @@ ON newshub_rbac.*
 TO 'newshub_app'@'127.0.0.1';
 
 
--- 13. DATA AWAL KATEGORI
+-- 15. DATA AWAL KATEGORI
 INSERT IGNORE INTO categories(name)
 VALUES
 ('Teknologi'),
@@ -211,7 +259,7 @@ VALUES
 ('Gaya Hidup');
 
 
--- 14. DATA AWAL ADMIN DAN MEMBER
+-- 16. DATA AWAL ADMIN DAN MEMBER
 INSERT IGNORE INTO users
 (name,email,password_hash,role)
 VALUES
@@ -229,7 +277,7 @@ VALUES
 );
 
 
--- 15. DATA AWAL BERITA
+-- 17. DATA AWAL BERITA
 INSERT INTO articles
 (category_id,author_id,title,content,image_url)
 

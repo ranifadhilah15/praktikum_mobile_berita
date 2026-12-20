@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'api.dart';
 import 'ui.dart';
@@ -90,6 +91,22 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
     try {
       await future;
     } catch (_) {}
+  }
+
+  // ==========================================
+  // BAGIKAN BERITA (JUDUL + LINK URL)
+  // ==========================================
+
+  Future<void> shareArticle(Json a) async {
+    final title = str(a['title']);
+    final url = '${Api.base}?action=articles&id=${widget.id}';
+    final text = '$title\n$url';
+
+    await Clipboard.setData(ClipboardData(text: text));
+
+    if (mounted) {
+      notice(context, 'Judul dan link berita berhasil disalin!');
+    }
   }
 
   // ==========================================
@@ -283,7 +300,7 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
   }
 
   // ==========================================
-  // LIKE, DISLIKE DAN BOOKMARK
+  // LIKE, DISLIKE, BOOKMARK DAN BAGIKAN
   // ==========================================
 
   Widget buildInteractions(Json a) {
@@ -301,6 +318,10 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
     final bookmarkColor = isDark
         ? const Color(0xFF6EE7B7)
         : const Color(0xFF047857);
+
+    final shareColor = isDark
+        ? const Color(0xFFC4B5FD)
+        : const Color(0xFF6D28D9);
 
     return Container(
       width: double.infinity,
@@ -325,8 +346,8 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
           const SizedBox(height: 7),
 
           Text(
-            'Berikan reaksi atau simpan berita '
-            'untuk dibaca kembali.',
+            'Berikan reaksi, simpan, atau bagikan '
+            'berita ini.',
             style: TextStyle(
               color: colors.onSurfaceVariant,
               fontSize: 13,
@@ -378,6 +399,14 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
                 accent: bookmarkColor,
                 active: saved,
                 onTap: () => action(saved ? 'DELETE' : 'PUT', 'bookmarks'),
+              ),
+
+              buildActionButton(
+                icon: Icons.share_rounded,
+                label: 'Bagikan',
+                accent: shareColor,
+                active: false,
+                onTap: () => shareArticle(a),
               ),
             ],
           ),
