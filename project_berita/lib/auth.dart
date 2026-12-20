@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
@@ -122,6 +121,7 @@ class _AuthPageState extends State<AuthPage> {
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
+
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
@@ -134,6 +134,7 @@ class _AuthPageState extends State<AuthPage> {
         ),
         borderRadius: BorderRadius.circular(28),
       ),
+
       child: Stack(
         children: [
           Positioned(
@@ -143,7 +144,9 @@ class _AuthPageState extends State<AuthPage> {
               width: 260,
               height: 260,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: Colors.white.withValues(
+                  alpha: 0.08,
+                ),
                 shape: BoxShape.circle,
               ),
             ),
@@ -156,7 +159,9 @@ class _AuthPageState extends State<AuthPage> {
               width: 230,
               height: 230,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
+                color: Colors.white.withValues(
+                  alpha: 0.08,
+                ),
                 shape: BoxShape.circle,
               ),
             ),
@@ -164,21 +169,26 @@ class _AuthPageState extends State<AuthPage> {
 
           Padding(
             padding: EdgeInsets.all(wide ? 38 : 25),
+
             child: Column(
               crossAxisAlignment:
                   CrossAxisAlignment.start,
+
               children: [
                 Row(
                   children: [
                     Container(
                       width: 49,
                       height: 49,
+
                       decoration: BoxDecoration(
-                        color: Colors.white
-                            .withValues(alpha: 0.18),
+                        color: Colors.white.withValues(
+                          alpha: 0.18,
+                        ),
                         borderRadius:
                             BorderRadius.circular(15),
                       ),
+
                       child: const Icon(
                         Icons.newspaper_rounded,
                         color: Colors.white,
@@ -209,16 +219,22 @@ class _AuthPageState extends State<AuthPage> {
                     child: Container(
                       width: 170,
                       height: 170,
+
                       decoration: BoxDecoration(
-                        color: Colors.white
-                            .withValues(alpha: 0.12),
+                        color: Colors.white.withValues(
+                          alpha: 0.12,
+                        ),
+
                         borderRadius:
                             BorderRadius.circular(40),
+
                         border: Border.all(
-                          color: Colors.white
-                              .withValues(alpha: 0.20),
+                          color: Colors.white.withValues(
+                            alpha: 0.20,
+                          ),
                         ),
                       ),
+
                       child: const Icon(
                         Icons.auto_stories_rounded,
                         color: Colors.white,
@@ -304,10 +320,14 @@ class _AuthPageState extends State<AuthPage> {
         Container(
           width: 38,
           height: 38,
+
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.15),
+            color: Colors.white.withValues(
+              alpha: 0.15,
+            ),
             borderRadius: BorderRadius.circular(11),
           ),
+
           child: Icon(
             icon,
             color: Colors.white,
@@ -332,20 +352,24 @@ class _AuthPageState extends State<AuthPage> {
   }
 
   // ==========================================
-  // TOMBOL PILIH LOGIN / REGISTER
+  // TOMBOL LOGIN DAN REGISTER
   // ==========================================
 
   Widget buildModeSelector() {
     return Container(
       padding: const EdgeInsets.all(5),
+
       decoration: BoxDecoration(
         color: Theme.of(context)
             .scaffoldBackgroundColor,
+
         borderRadius: BorderRadius.circular(16),
+
         border: Border.all(
           color: colors.outlineVariant,
         ),
       ),
+
       child: Row(
         children: [
           Expanded(
@@ -384,15 +408,19 @@ class _AuthPageState extends State<AuthPage> {
       color: active
           ? colors.primary
           : Colors.transparent,
+
       borderRadius: BorderRadius.circular(12),
+
       child: InkWell(
         onTap: busy ? null : onTap,
         borderRadius: BorderRadius.circular(12),
+
         child: Padding(
           padding: const EdgeInsets.symmetric(
             vertical: 13,
             horizontal: 5,
           ),
+
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -406,14 +434,16 @@ class _AuthPageState extends State<AuthPage> {
 
               const SizedBox(width: 7),
 
-              Text(
-                text,
-                style: TextStyle(
-                  color: active
-                      ? colors.onPrimary
-                      : colors.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
+              Flexible(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    color: active
+                        ? colors.onPrimary
+                        : colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
                 ),
               ),
             ],
@@ -431,29 +461,37 @@ class _AuthPageState extends State<AuthPage> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(28),
+
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(28),
+
         border: Border.all(
           color: colors.outlineVariant,
         ),
       ),
+
       child: Form(
         key: form,
+
         child: Column(
           crossAxisAlignment:
               CrossAxisAlignment.stretch,
+
           children: [
             Align(
               alignment: Alignment.centerLeft,
+
               child: Container(
                 width: 62,
                 height: 62,
+
                 decoration: BoxDecoration(
                   color: colors.primaryContainer,
                   borderRadius:
                       BorderRadius.circular(20),
                 ),
+
                 child: Icon(
                   register
                       ? Icons.person_add_alt_1_rounded
@@ -470,6 +508,7 @@ class _AuthPageState extends State<AuthPage> {
               register
                   ? 'Buat Akun Baru'
                   : 'Selamat Datang!',
+
               style: TextStyle(
                 color: colors.onSurface,
                 fontSize: 29,
@@ -486,6 +525,7 @@ class _AuthPageState extends State<AuthPage> {
                     'sebagai pembaca NewsHub.'
                   : 'Masuk ke akun Anda untuk menikmati '
                     'seluruh fitur NewsHub.',
+
               style: TextStyle(
                 color: colors.onSurfaceVariant,
                 fontSize: 14,
@@ -507,17 +547,23 @@ class _AuthPageState extends State<AuthPage> {
               TextFormField(
                 controller: name,
                 enabled: !busy,
+
                 textCapitalization:
                     TextCapitalization.words,
+
                 textInputAction: TextInputAction.next,
+
                 style: TextStyle(
                   color: colors.onSurface,
                 ),
+
                 decoration: const InputDecoration(
                   hintText: 'Masukkan nama lengkap',
-                  prefixIcon:
-                      Icon(Icons.person_outline_rounded),
+                  prefixIcon: Icon(
+                    Icons.person_outline_rounded,
+                  ),
                 ),
+
                 validator: (s) =>
                     (s ?? '').trim().length < 2
                         ? 'Masukkan nama lengkap'
@@ -534,17 +580,24 @@ class _AuthPageState extends State<AuthPage> {
             TextFormField(
               controller: email,
               enabled: !busy,
+
               keyboardType: TextInputType.emailAddress,
+
               textInputAction: TextInputAction.next,
+
               autocorrect: false,
+
               style: TextStyle(
                 color: colors.onSurface,
               ),
+
               decoration: const InputDecoration(
                 hintText: 'contoh@email.com',
-                prefixIcon:
-                    Icon(Icons.mail_outline_rounded),
+                prefixIcon: Icon(
+                  Icons.mail_outline_rounded,
+                ),
               ),
+
               validator: (s) {
                 final value = (s ?? '').trim();
 
@@ -576,18 +629,23 @@ class _AuthPageState extends State<AuthPage> {
               onFieldSubmitted: (_) {
                 if (!register && !busy) submit();
               },
+
               style: TextStyle(
                 color: colors.onSurface,
               ),
+
               decoration: InputDecoration(
                 hintText: 'Minimal 8 karakter',
+
                 prefixIcon: const Icon(
                   Icons.lock_outline_rounded,
                 ),
+
                 suffixIcon: IconButton(
                   tooltip: hidden
                       ? 'Tampilkan password'
                       : 'Sembunyikan password',
+
                   onPressed: busy
                       ? null
                       : () {
@@ -595,6 +653,7 @@ class _AuthPageState extends State<AuthPage> {
                             hidden = !hidden;
                           });
                         },
+
                   icon: Icon(
                     hidden
                         ? Icons.visibility_outlined
@@ -603,6 +662,7 @@ class _AuthPageState extends State<AuthPage> {
                   ),
                 ),
               ),
+
               validator: (s) =>
                   (s ?? '').length < 8
                       ? 'Password minimal 8 karakter'
@@ -671,29 +731,35 @@ class _AuthPageState extends State<AuthPage> {
 
             SizedBox(
               height: 54,
+
               child: FilledButton(
                 onPressed: busy ? null : submit,
+
                 child: busy
                     ? Row(
                         mainAxisAlignment:
                             MainAxisAlignment.center,
+
                         children: [
                           SizedBox.square(
                             dimension: 21,
                             child: CircularProgressIndicator(
-                              color: colors.primary,
+                              color: colors.onPrimary,
                               strokeWidth: 2.5,
                             ),
                           ),
 
                           const SizedBox(width: 12),
 
-                          const Text('Memproses...'),
+                          const Flexible(
+                            child: Text('Memproses...'),
+                          ),
                         ],
                       )
                     : Row(
                         mainAxisAlignment:
                             MainAxisAlignment.center,
+
                         children: [
                           Icon(
                             register
@@ -704,13 +770,16 @@ class _AuthPageState extends State<AuthPage> {
 
                           const SizedBox(width: 10),
 
-                          Text(
-                            register
-                                ? 'Daftar Sekarang'
-                                : 'Masuk ke NewsHub',
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
+                          Flexible(
+                            child: Text(
+                              register
+                                  ? 'Daftar Sekarang'
+                                  : 'Masuk ke NewsHub',
+
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                         ],
@@ -722,13 +791,16 @@ class _AuthPageState extends State<AuthPage> {
 
             Wrap(
               alignment: WrapAlignment.center,
+
               crossAxisAlignment:
                   WrapCrossAlignment.center,
+
               children: [
                 Text(
                   register
                       ? 'Sudah punya akun?'
                       : 'Belum punya akun?',
+
                   style: TextStyle(
                     color: colors.onSurfaceVariant,
                     fontSize: 13,
@@ -737,10 +809,12 @@ class _AuthPageState extends State<AuthPage> {
 
                 TextButton(
                   onPressed: busy ? null : switchMode,
+
                   child: Text(
                     register
                         ? 'Masuk'
                         : 'Daftar di sini',
+
                     style: TextStyle(
                       color: colors.primary,
                       fontWeight: FontWeight.w800,
@@ -757,7 +831,9 @@ class _AuthPageState extends State<AuthPage> {
             const SizedBox(height: 12),
 
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment:
+                  MainAxisAlignment.center,
+
               children: [
                 Icon(
                   Icons.lock_outline_rounded,
@@ -771,6 +847,7 @@ class _AuthPageState extends State<AuthPage> {
                   child: Text(
                     'Akses akun dengan autentikasi',
                     textAlign: TextAlign.center,
+
                     style: TextStyle(
                       color: colors.onSurfaceVariant,
                       fontSize: 11,
@@ -806,20 +883,24 @@ class _AuthPageState extends State<AuthPage> {
       appBar: AppBar(
         title: Text(
           register ? 'Daftar Akun' : 'Masuk',
+
           style: TextStyle(
             color: colors.onSurface,
             fontWeight: FontWeight.w800,
           ),
         ),
       ),
+
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
+
             child: ConstrainedBox(
               constraints: const BoxConstraints(
                 maxWidth: 1100,
               ),
+
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final wide =
@@ -831,6 +912,7 @@ class _AuthPageState extends State<AuthPage> {
                         Row(
                           crossAxisAlignment:
                               CrossAxisAlignment.start,
+
                           children: [
                             Expanded(
                               child: buildBranding(true),
@@ -848,6 +930,7 @@ class _AuthPageState extends State<AuthPage> {
                           constraints: const BoxConstraints(
                             maxWidth: 480,
                           ),
+
                           child: Column(
                             children: [
                               buildBranding(false),
@@ -863,6 +946,7 @@ class _AuthPageState extends State<AuthPage> {
 
                       Text(
                         '© 2026 NewsHub',
+
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
                           fontSize: 12,
@@ -873,6 +957,7 @@ class _AuthPageState extends State<AuthPage> {
 
                       Text(
                         'FLUTTER • REST API • MYSQL',
+
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
                           fontSize: 10,
@@ -897,10 +982,12 @@ class _AuthPageState extends State<AuthPage> {
 
 class ProfilePage extends StatefulWidget {
   final VoidCallback changed;
+  final Widget? textSettings;
 
   const ProfilePage({
     super.key,
     required this.changed,
+    this.textSettings,
   });
 
   @override
@@ -914,9 +1001,6 @@ class _ProfilePageState extends State<ProfilePage> {
   ColorScheme get colors =>
       Theme.of(context).colorScheme;
 
-  String get roleName =>
-      api.admin ? 'Administrator' : 'Member';
-
   // ==========================================
   // LOGOUT
   // ==========================================
@@ -926,12 +1010,15 @@ class _ProfilePageState extends State<ProfilePage> {
 
     final approved = await showDialog<bool>(
       context: context,
+
       builder: (d) => AlertDialog(
         title: const Text('Keluar dari akun?'),
+
         content: const Text(
           'Apakah Anda yakin ingin keluar '
           'dari akun NewsHub?',
         ),
+
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(d, false),
@@ -943,7 +1030,9 @@ class _ProfilePageState extends State<ProfilePage> {
               backgroundColor: colors.error,
               foregroundColor: colors.onError,
             ),
+
             onPressed: () => Navigator.pop(d, true),
+
             child: const Text('Keluar'),
           ),
         ],
@@ -979,37 +1068,58 @@ class _ProfilePageState extends State<ProfilePage> {
 
     final value = await showDialog<String>(
       context: context,
+
       builder: (d) => AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
         ),
+
         title: const Text(
           'Edit Nama Profil',
+
           style: TextStyle(
             fontWeight: FontWeight.w800,
           ),
         ),
+
         content: Form(
           key: editForm,
+
           child: TextFormField(
             initialValue: editedName,
             autofocus: true,
+
             textCapitalization:
                 TextCapitalization.words,
+
             decoration: const InputDecoration(
               labelText: 'Nama lengkap',
-              prefixIcon:
-                  Icon(Icons.person_outline_rounded),
+
+              prefixIcon: Icon(
+                Icons.person_outline_rounded,
+              ),
             ),
+
             onChanged: (value) {
               editedName = value;
             },
-            validator: (s) =>
-                (s ?? '').trim().length < 2
-                    ? 'Masukkan nama lengkap'
-                    : null,
+
+            validator: (s) {
+              final value = (s ?? '').trim();
+
+              if (value.length < 2) {
+                return 'Masukkan nama lengkap';
+              }
+
+              if (value.length > 100) {
+                return 'Nama maksimal 100 karakter';
+              }
+
+              return null;
+            },
           ),
         ),
+
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(d),
@@ -1025,6 +1135,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 );
               }
             },
+
             child: const Text('Simpan'),
           ),
         ],
@@ -1047,7 +1158,10 @@ class _ProfilePageState extends State<ProfilePage> {
       );
 
       if (mounted) {
-        notice(context, 'Profil berhasil diperbarui');
+        notice(
+          context,
+          'Profil berhasil diperbarui',
+        );
       }
     } catch (e) {
       if (mounted) notice(context, e);
@@ -1059,7 +1173,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   // ==========================================
-  // HEADER PROFIL
+  // HEADER PROFIL TANPA ROLE
   // ==========================================
 
   Widget buildProfileHeader() {
@@ -1068,6 +1182,7 @@ class _ProfilePageState extends State<ProfilePage> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(30),
+
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
@@ -1075,29 +1190,42 @@ class _ProfilePageState extends State<ProfilePage> {
             Color(0xFF1D4ED8),
             Color(0xFF2563EB),
           ],
+
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
+
         borderRadius: BorderRadius.circular(26),
       ),
+
       child: Column(
         children: [
           Container(
             width: 100,
             height: 100,
+
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
+              color: Colors.white.withValues(
+                alpha: 0.16,
+              ),
+
               shape: BoxShape.circle,
+
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.35),
+                color: Colors.white.withValues(
+                  alpha: 0.35,
+                ),
+
                 width: 3,
               ),
             ),
+
             child: Center(
               child: Text(
                 userName.trim().isEmpty
                     ? 'U'
                     : userName.trim()[0].toUpperCase(),
+
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 43,
@@ -1112,6 +1240,7 @@ class _ProfilePageState extends State<ProfilePage> {
           Text(
             userName,
             textAlign: TextAlign.center,
+
             style: const TextStyle(
               color: Colors.white,
               fontSize: 27,
@@ -1124,45 +1253,10 @@ class _ProfilePageState extends State<ProfilePage> {
           Text(
             str(api.user?['email']),
             textAlign: TextAlign.center,
+
             style: const TextStyle(
               color: Color(0xFFE0EAFF),
               fontSize: 14,
-            ),
-          ),
-
-          const SizedBox(height: 18),
-
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 15,
-              vertical: 9,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(30),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  api.admin
-                      ? Icons.admin_panel_settings_rounded
-                      : Icons.verified_user_rounded,
-                  color: Colors.white,
-                  size: 18,
-                ),
-
-                const SizedBox(width: 7),
-
-                Text(
-                  roleName,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
             ),
           ),
         ],
@@ -1183,15 +1277,18 @@ class _ProfilePageState extends State<ProfilePage> {
       padding: const EdgeInsets.symmetric(
         vertical: 13,
       ),
+
       child: Row(
         children: [
           Container(
             width: 46,
             height: 46,
+
             decoration: BoxDecoration(
               color: colors.primaryContainer,
               borderRadius: BorderRadius.circular(14),
             ),
+
             child: Icon(
               icon,
               color: colors.onPrimaryContainer,
@@ -1205,9 +1302,11 @@ class _ProfilePageState extends State<ProfilePage> {
             child: Column(
               crossAxisAlignment:
                   CrossAxisAlignment.start,
+
               children: [
                 Text(
                   title,
+
                   style: TextStyle(
                     color: colors.onSurfaceVariant,
                     fontSize: 12,
@@ -1218,6 +1317,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
                 Text(
                   value,
+
                   style: TextStyle(
                     color: colors.onSurface,
                     fontSize: 15,
@@ -1236,18 +1336,24 @@ class _ProfilePageState extends State<ProfilePage> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(23),
+
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(24),
+
         border: Border.all(
           color: colors.outlineVariant,
         ),
       ),
+
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
+
         children: [
           Text(
             'Informasi Akun',
+
             style: TextStyle(
               color: colors.onSurface,
               fontSize: 21,
@@ -1259,6 +1365,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
           Text(
             'Informasi pribadi akun NewsHub Anda.',
+
             style: TextStyle(
               color: colors.onSurfaceVariant,
               fontSize: 13,
@@ -1281,24 +1388,21 @@ class _ProfilePageState extends State<ProfilePage> {
             str(api.user?['email']),
           ),
 
-          const Divider(),
-
-          buildInfoTile(
-            Icons.shield_outlined,
-            'Role Pengguna',
-            roleName,
-          ),
-
           const SizedBox(height: 18),
 
           SizedBox(
             width: double.infinity,
+
             child: OutlinedButton.icon(
               onPressed: busy ? null : edit,
+
               icon: const Icon(
                 Icons.edit_outlined,
               ),
-              label: const Text('Edit Nama Profil'),
+
+              label: const Text(
+                'Edit Nama Profil',
+              ),
             ),
           ),
         ],
@@ -1307,132 +1411,73 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   // ==========================================
-  // PENGATURAN AKUN
+  // TOMBOL LOGOUT LANGSUNG
   // ==========================================
 
-  Widget buildSettings() {
-    return Container(
+  Widget buildLogoutButton() {
+    return SizedBox(
       width: double.infinity,
-      padding: const EdgeInsets.all(23),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: colors.outlineVariant,
+
+      child: OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colors.error,
+
+          side: BorderSide(
+            color: colors.error,
+          ),
+
+          padding: const EdgeInsets.symmetric(
+            vertical: 17,
+            horizontal: 16,
+          ),
+
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+
+        onPressed: busy ? null : logout,
+
+        icon: const Icon(
+          Icons.logout_rounded,
+        ),
+
+        label: const Text(
+          'Keluar dari NewsHub',
+
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Pengaturan Akun',
-            style: TextStyle(
-              color: colors.onSurface,
-              fontSize: 21,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          Text(
-            'Kelola sesi akun Anda di NewsHub.',
-            style: TextStyle(
-              color: colors.onSurfaceVariant,
-              fontSize: 13,
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: colors.errorContainer,
-                  borderRadius:
-                      BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  Icons.logout_rounded,
-                  color: colors.onErrorContainer,
-                ),
-              ),
-
-              const SizedBox(width: 14),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Keluar dari Akun',
-                      style: TextStyle(
-                        color: colors.onSurface,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
-                      ),
-                    ),
-
-                    const SizedBox(height: 5),
-
-                    Text(
-                      'Akhiri sesi login Anda.',
-                      style: TextStyle(
-                        color: colors.onSurfaceVariant,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 20),
-
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: colors.error,
-                side: BorderSide(
-                  color: colors.error,
-                ),
-              ),
-              onPressed: busy ? null : logout,
-              icon: const Icon(Icons.logout_rounded),
-              label: const Text('Keluar dari NewsHub'),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
   // ==========================================
-  // TAMPILAN UTAMA PROFIL
+  // TAMPILAN PROFIL DALAM SATU SCROLL
   // ==========================================
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(22),
+
       children: [
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               maxWidth: 850,
             ),
+
             child: Column(
               crossAxisAlignment:
                   CrossAxisAlignment.stretch,
+
               children: [
                 Text(
                   'Profil Saya',
+
                   style: TextStyle(
                     color: colors.onSurface,
                     fontSize: 29,
@@ -1443,7 +1488,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 const SizedBox(height: 8),
 
                 Text(
-                  'Kelola informasi pribadi dan akun Anda.',
+                  'Kelola informasi pribadi dan '
+                  'tampilan aplikasi.',
+
                   style: TextStyle(
                     color: colors.onSurfaceVariant,
                     fontSize: 14,
@@ -1458,7 +1505,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
                 if (busy) ...[
                   const LinearProgressIndicator(),
-
                   const SizedBox(height: 18),
                 ],
 
@@ -1466,13 +1512,23 @@ class _ProfilePageState extends State<ProfilePage> {
 
                 const SizedBox(height: 22),
 
-                buildSettings(),
+                // PENGATURAN UKURAN TEKS
+
+                if (widget.textSettings != null) ...[
+                  widget.textSettings!,
+                  const SizedBox(height: 22),
+                ],
+
+                // TOMBOL KELUAR
+
+                buildLogoutButton(),
 
                 const SizedBox(height: 28),
 
                 Text(
                   '© 2026 NewsHub',
                   textAlign: TextAlign.center,
+
                   style: TextStyle(
                     color: colors.onSurfaceVariant,
                     fontSize: 12,
