@@ -945,6 +945,13 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
 
     final parentName = str(m['parent_name']);
 
+    final liked = m['liked_by_me'] == true;
+    final likeCount = number(m['like_count']);
+
+    final likeColor = isDark
+        ? const Color(0xFF93C5FD)
+        : const Color(0xFF1D4ED8);
+
     return Container(
       width: double.infinity,
       margin: EdgeInsets.zero,
@@ -1049,14 +1056,78 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
                   ),
                 ),
 
-                const SizedBox(height: 7),
+                const SizedBox(height: 12),
 
-                // Tombol balas, hapus dan laporkan.
                 Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
+                  spacing: 8,
+                  runSpacing: 6,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    Tooltip(
+                      message: liked
+                          ? 'Batal suka komentar'
+                          : 'Suka komentar',
+                      child: Material(
+                        color: liked
+                            ? likeColor.withValues(
+                                alpha: isDark ? 0.18 : 0.10,
+                              )
+                            : colors.surface,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          onTap: busy
+                              ? null
+                              : () => action(
+                                    'PUT',
+                                    'comment_likes',
+                                    id: number(m['id']),
+                                  ),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: liked
+                                    ? likeColor.withValues(
+                                        alpha: 0.55,
+                                      )
+                                    : colors.outlineVariant,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  liked
+                                      ? Icons.thumb_up_alt_rounded
+                                      : Icons.thumb_up_alt_outlined,
+                                  size: 16,
+                                  color: liked
+                                      ? likeColor
+                                      : colors.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '$likeCount',
+                                  style: TextStyle(
+                                    color: liked
+                                        ? likeColor
+                                        : colors.onSurfaceVariant,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
                     if (!api.admin)
                       TextButton.icon(
                         onPressed: busy ? null : () => startReply(m),
@@ -1093,6 +1164,7 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
                           size: 20,
                         ),
                       ),
+
                     if (api.member &&
                         replyingTo != null &&
                         number(replyingTo!['id']) == number(m['id'])) ...[

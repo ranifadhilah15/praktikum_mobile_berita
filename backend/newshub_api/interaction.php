@@ -15,11 +15,16 @@ if ($action === 'comments') {
 
         article($db, $id);
 
+        $u = currentUser($db, true);
+        $memberId = ($u && $u['role'] === 'member') ? (int)$u['id'] : 0;
+
         $comments = query($db,
             'SELECT
                 m.*,
                 u.name,
-                pu.name AS parent_name
+                pu.name AS parent_name,
+                (SELECT COUNT(*) FROM comment_likes cl WHERE cl.comment_id = m.id) AS like_count,
+                EXISTS(SELECT 1 FROM comment_likes cl2 WHERE cl2.comment_id = m.id AND cl2.user_id = ?) AS liked_by_me
 
              FROM comments m
 
@@ -36,7 +41,7 @@ if ($action === 'comments') {
              WHERE m.article_id = ?
 
              ORDER BY m.id DESC',
-            [$id]
+            [$memberId, $id]
         )->fetchAll();
 
         foreach ($comments as &$row) {
@@ -50,6 +55,10 @@ if ($action === 'comments') {
             $row['parent_id'] = $row['parent_id'] === null
                 ? null
                 : (int)$row['parent_id'];
+
+            $row['like_count'] = (int)$row['like_count'];
+
+            $row['liked_by_me'] = $memberId > 0 && (bool)$row['liked_by_me'];
         }
 
         unset($row);
@@ -222,6 +231,52 @@ if ($action === 'comments') {
             'message' => 'Komentar berhasil dihapus'
         ]);
     }
+}
+
+// ==========================================
+// LIKE KOMENTAR
+// ==========================================
+
+if ($action === 'comment_likes' && ($method === 'PUT' || $method === 'POST')) {
+    $u = requireRole($db, 'member');
+
+    if ($id < 1 || !query($db, 'SELECT id FROM comments WHERE id = ?', [$id])->fetch()) {
+        reply(404, ['message' => 'Komentar tidak ditemukan']);
+    }
+
+    $exists = query(
+        $db,
+        'SELECT 1 FROM comment_likes WHERE user_id = ? AND comment_id = ?',
+        [$u['id'], $id]
+    )->fetchColumn();
+
+    if ($exists) {
+        query(
+            $db,
+            'DELETE FROM comment_likes WHERE user_id = ? AND comment_id = ?',
+            [$u['id'], $id]
+        );
+        $liked = false;
+    } else {
+        query(
+            $db,
+            'INSERT IGNORE INTO comment_likes(user_id, comment_id) VALUES(?, ?)',
+            [$u['id'], $id]
+        );
+        $liked = true;
+    }
+
+    $likeCount = (int) query(
+        $db,
+        'SELECT COUNT(*) FROM comment_likes WHERE comment_id = ?',
+        [$id]
+    )->fetchColumn();
+
+    reply(200, [
+        'message' => $liked ? 'Komentar disukai' : 'Like komentar dibatalkan',
+        'liked' => $liked,
+        'like_count' => $likeCount,
+    ]);
 }
 
 // ==========================================
@@ -448,14 +503,17 @@ if ($action === 'bookmarks') {
     if ($method === 'GET') {
 
         reply(200, [
-            'data' => query($db,
-                articleSelect() .
-                ' JOIN bookmarks b
-                  ON b.article_id = a.id
-                  WHERE b.user_id = ?
-                  ORDER BY a.id DESC',
-                [$u['id']]
-            )->fetchAll()
+            'data' => attachArticleImages(
+                $db,
+                query($db,
+                    articleSelect() .
+                    ' JOIN bookmarks b
+                      ON b.article_id = a.id
+                      WHERE b.user_id = ?
+                      ORDER BY a.id DESC',
+                    [$u['id']]
+                )->fetchAll()
+            )
         ]);
     }
 

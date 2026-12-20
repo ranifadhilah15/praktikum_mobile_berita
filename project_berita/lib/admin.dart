@@ -1411,9 +1411,7 @@ class _ArticleEditorState extends State<ArticleEditor> {
     text: str(widget.row?['content']),
   );
 
-  late final image = TextEditingController(
-    text: str(widget.row?['image_url']),
-  );
+  final List<TextEditingController> imageCtrls = [];
 
   late Future<List<Json>> cats;
 
@@ -1433,6 +1431,18 @@ class _ArticleEditorState extends State<ArticleEditor> {
         ? null
         : number(widget.row!['category_id']);
 
+    final initialImages = widget.row == null
+        ? <String>[]
+        : parseArticleImages(widget.row!);
+
+    if (initialImages.isEmpty) {
+      imageCtrls.add(TextEditingController());
+    } else {
+      for (final url in initialImages) {
+        imageCtrls.add(TextEditingController(text: url));
+      }
+    }
+
     cats = api.list('categories');
   }
 
@@ -1440,8 +1450,41 @@ class _ArticleEditorState extends State<ArticleEditor> {
   void dispose() {
     title.dispose();
     content.dispose();
-    image.dispose();
+    for (final ctrl in imageCtrls) {
+      ctrl.dispose();
+    }
     super.dispose();
+  }
+
+  List<String> get collectedImages => imageCtrls
+      .map((c) => c.text.trim())
+      .where((u) => u.isNotEmpty)
+      .toList();
+
+  void addImageField() {
+    setState(() {
+      imageCtrls.add(TextEditingController());
+    });
+  }
+
+  void removeImageField(int index) {
+    setState(() {
+      if (imageCtrls.length <= 1) {
+        imageCtrls.first.clear();
+      } else {
+        final ctrl = imageCtrls.removeAt(index);
+        ctrl.dispose();
+      }
+    });
+  }
+
+  void moveImageField(int index, int delta) {
+    final target = index + delta;
+    if (target < 0 || target >= imageCtrls.length) return;
+    setState(() {
+      final item = imageCtrls.removeAt(index);
+      imageCtrls.insert(target, item);
+    });
   }
 
   // ==========================================
@@ -1458,6 +1501,8 @@ class _ArticleEditorState extends State<ArticleEditor> {
     setState(() => busy = true);
 
     try {
+      final images = collectedImages;
+
       await api.request(
         editing ? 'PUT' : 'POST',
         'articles',
@@ -1467,7 +1512,8 @@ class _ArticleEditorState extends State<ArticleEditor> {
         body: {
           'title': title.text.trim(),
           'content': content.text.trim(),
-          'image_url': image.text.trim(),
+          'image_url': images.isEmpty ? '' : images.first,
+          'images': images,
           'category_id': category,
         },
       );
@@ -1689,48 +1735,177 @@ class _ArticleEditorState extends State<ArticleEditor> {
                       : null,
             ),
             const SizedBox(height: 23),
-            buildLabel('URL Gambar Berita'),
-            const SizedBox(height: 9),
-            TextFormField(
-              controller: image,
-              enabled: !busy,
-              keyboardType: TextInputType.url,
-              style: TextStyle(
-                color: colors.onSurface,
-              ),
-              decoration: const InputDecoration(
-                hintText: 'https://contoh.com/gambar.jpg',
-                prefixIcon: Icon(
-                  Icons.image_outlined,
+            Row(
+              children: [
+                Expanded(
+                  child: buildLabel('URL Gambar Berita'),
                 ),
-                helperText: 'Opsional',
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer,
+                    borderRadius:
+                        BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    collectedImages.isEmpty
+                        ? 'Opsional'
+                        : '${collectedImages.length} foto',
+                    style: TextStyle(
+                      color: colors.onPrimaryContainer,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 6),
+
+            Text(
+              'Foto pertama menjadi sampul berita. Tambahkan beberapa URL HTTPS untuk menampilkan slide.',
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 12,
               ),
-              onChanged: (_) => setState(() {}),
-              validator: (value) {
-                final text = (value ?? '').trim();
+            ),
 
-                if (text.isEmpty) return null;
+            const SizedBox(height: 12),
 
-                final uri = Uri.tryParse(text);
+            ...imageCtrls.asMap().entries.map((entry) {
+              final i = entry.key;
+              final ctrl = entry.value;
 
-                if (uri == null ||
-                    uri.scheme != 'https' ||
-                    uri.host.isEmpty) {
-                  return 'Gunakan URL HTTPS yang valid';
-                }
+              return Padding(
+                key: ObjectKey(ctrl),
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: ctrl,
+                        enabled: !busy,
+                        keyboardType: TextInputType.url,
+                        style: TextStyle(
+                          color: colors.onSurface,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: i == 0
+                              ? 'Foto Utama (Sampul)'
+                              : 'Foto Slide ${i + 1}',
+                          hintText:
+                              'https://contoh.com/gambar.jpg',
+                          prefixIcon: const Icon(
+                            Icons.image_outlined,
+                          ),
+                        ),
+                        onChanged: (_) => setState(() {}),
+                        validator: (value) {
+                          final text = (value ?? '').trim();
 
-                return null;
-              },
+                          if (text.isEmpty) return null;
+
+                          if (text.length > 500) {
+                            return 'URL maksimal 500 karakter';
+                          }
+
+                          final uri = Uri.tryParse(text);
+
+                          if (uri == null ||
+                              uri.scheme != 'https' ||
+                              uri.host.isEmpty) {
+                            return 'Gunakan URL HTTPS yang valid';
+                          }
+
+                          return null;
+                        },
+                      ),
+                    ),
+
+                    if (imageCtrls.length > 1) ...[
+                      const SizedBox(width: 4),
+                      Padding(
+                        padding:
+                            const EdgeInsets.only(top: 6),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Geser ke atas',
+                              visualDensity:
+                                  VisualDensity.compact,
+                              onPressed: busy || i == 0
+                                  ? null
+                                  : () =>
+                                      moveImageField(i, -1),
+                              icon: const Icon(
+                                Icons.keyboard_arrow_up_rounded,
+                                size: 20,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Geser ke bawah',
+                              visualDensity:
+                                  VisualDensity.compact,
+                              onPressed: busy ||
+                                      i ==
+                                          imageCtrls.length - 1
+                                  ? null
+                                  : () =>
+                                      moveImageField(i, 1),
+                              icon: const Icon(
+                                Icons
+                                    .keyboard_arrow_down_rounded,
+                                size: 20,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: IconButton(
+                        tooltip: imageCtrls.length > 1
+                            ? 'Hapus URL gambar'
+                            : 'Kosongkan URL',
+                        onPressed: busy
+                            ? null
+                            : () => removeImageField(i),
+                        icon: Icon(
+                          Icons.delete_outline_rounded,
+                          color: colors.error,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: busy ? null : addImageField,
+                icon: const Icon(
+                  Icons.add_photo_alternate_outlined,
+                ),
+                label: const Text('Tambah Foto Slide'),
+              ),
             ),
             const SizedBox(height: 20),
             buildLabel('Preview Gambar'),
             const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: NewsImage(
-                image.text.trim(),
-                height: 220,
-              ),
+            ArticleImageSlider(
+              images: collectedImages,
+              height: 220,
             ),
             const SizedBox(height: 25),
             buildLabel('Isi Berita'),

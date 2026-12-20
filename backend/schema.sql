@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS articles (
     title VARCHAR(180) NOT NULL,
     content TEXT NOT NULL,
     image_url VARCHAR(500),
+    views INT UNSIGNED NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
@@ -72,6 +73,7 @@ CREATE TABLE IF NOT EXISTS comments (
     article_id INT UNSIGNED NOT NULL,
     comment VARCHAR(1000) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    parent_id INT UNSIGNED DEFAULT NULL,
 
     FOREIGN KEY(user_id)
     REFERENCES users(id)
@@ -79,7 +81,12 @@ CREATE TABLE IF NOT EXISTS comments (
 
     FOREIGN KEY(article_id)
     REFERENCES articles(id)
-    ON DELETE CASCADE
+    ON DELETE CASCADE,
+
+    CONSTRAINT fk_comment_parent
+    FOREIGN KEY(parent_id)
+    REFERENCES comments(id)
+    ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 
@@ -118,7 +125,65 @@ CREATE TABLE IF NOT EXISTS bookmarks (
 ) ENGINE=InnoDB;
 
 
--- 9. MEMBUAT USER DATABASE KHUSUS APLIKASI
+-- 9. TABEL COMMENT_LIKES
+CREATE TABLE IF NOT EXISTS comment_likes (
+    user_id INT UNSIGNED NOT NULL,
+    comment_id INT UNSIGNED NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY(user_id, comment_id),
+
+    FOREIGN KEY(user_id)
+    REFERENCES users(id)
+    ON DELETE CASCADE,
+
+    FOREIGN KEY(comment_id)
+    REFERENCES comments(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+
+-- 10. TABEL ARTICLE_IMAGES
+CREATE TABLE IF NOT EXISTS article_images (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    article_id INT UNSIGNED NOT NULL,
+    image_url VARCHAR(500) NOT NULL,
+    sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX idx_article_images_sort (article_id, sort_order, id),
+
+    FOREIGN KEY(article_id)
+    REFERENCES articles(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+
+-- 11. TABEL COMMENT_REPORTS
+CREATE TABLE IF NOT EXISTS comment_reports (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    comment_id INT UNSIGNED NOT NULL,
+    reporter_id INT UNSIGNED NOT NULL,
+    reason VARCHAR(100) NOT NULL,
+    description VARCHAR(500) DEFAULT NULL,
+    status ENUM('pending', 'resolved', 'dismissed')
+        NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at TIMESTAMP NULL DEFAULT NULL,
+
+    UNIQUE KEY unique_report (comment_id, reporter_id),
+
+    FOREIGN KEY(comment_id)
+    REFERENCES comments(id)
+    ON DELETE CASCADE,
+
+    FOREIGN KEY(reporter_id)
+    REFERENCES users(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- 12. MEMBUAT USER DATABASE KHUSUS APLIKASI
 CREATE USER IF NOT EXISTS
 'newshub_app'@'localhost'
 IDENTIFIED BY 'NewsHubLab_2026!';
@@ -136,7 +201,7 @@ ON newshub_rbac.*
 TO 'newshub_app'@'127.0.0.1';
 
 
--- 10. DATA AWAL KATEGORI
+-- 13. DATA AWAL KATEGORI
 INSERT IGNORE INTO categories(name)
 VALUES
 ('Teknologi'),
@@ -146,7 +211,7 @@ VALUES
 ('Gaya Hidup');
 
 
--- 11. DATA AWAL ADMIN DAN MEMBER
+-- 14. DATA AWAL ADMIN DAN MEMBER
 INSERT IGNORE INTO users
 (name,email,password_hash,role)
 VALUES
@@ -164,7 +229,7 @@ VALUES
 );
 
 
--- 12. DATA AWAL BERITA
+-- 15. DATA AWAL BERITA
 INSERT INTO articles
 (category_id,author_id,title,content,image_url)
 
