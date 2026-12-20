@@ -73,7 +73,7 @@ void main() {
     expect(find.byTooltip('Foto berikutnya'), findsNothing);
   });
 
-  testWidgets('AuthPage memvalidasi Konfirmasi Password saat mode Daftar', (
+  testWidgets('AuthPage memvalidasi Konfirmasi Password saat mode Masuk dan Daftar', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -83,7 +83,26 @@ void main() {
       ),
     );
 
-    expect(find.text('Konfirmasi Password'), findsNothing);
+    expect(find.text('Konfirmasi Password'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'contoh@email.com'),
+      'ozi.tester@example.com',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Minimal 8 karakter'),
+      'password123',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Ulangi password Anda'),
+      'berbeda123',
+    );
+
+    await tester.ensureVisible(find.text('Masuk ke NewsHub'));
+    await tester.tap(find.text('Masuk ke NewsHub'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Konfirmasi password tidak cocok'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Daftar'));
     await tester.tap(find.text('Daftar'));
@@ -113,11 +132,5 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Konfirmasi password tidak cocok'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Masuk').first);
-    await tester.tap(find.text('Masuk').first);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Konfirmasi Password'), findsNothing);
   });
 }
