@@ -1,0 +1,4 @@
+USE newshub_rbac;
+
+ALTER TABLE articles
+ADD COLUMN views INT UNSIGNED NOT NULL DEFAULT 0;
