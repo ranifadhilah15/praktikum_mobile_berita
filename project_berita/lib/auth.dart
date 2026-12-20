@@ -78,6 +78,7 @@ class _AuthPageState extends State<AuthPage> {
         await api.login(
           email.text.trim(),
           pass.text,
+          confirmPassword: confirmPass.text,
         );
 
         if (!mounted) return;
@@ -623,12 +624,7 @@ class _AuthPageState extends State<AuthPage> {
               obscureText: hidden,
               autocorrect: false,
               enableSuggestions: false,
-              textInputAction: register
-                  ? TextInputAction.next
-                  : TextInputAction.done,
-              onFieldSubmitted: (_) {
-                if (!register && !busy) submit();
-              },
+              textInputAction: TextInputAction.next,
 
               style: TextStyle(
                 color: colors.onSurface,
@@ -669,63 +665,61 @@ class _AuthPageState extends State<AuthPage> {
                       : null,
             ),
 
-            if (register) ...[
-              const SizedBox(height: 18),
+            const SizedBox(height: 18),
 
-              buildLabel('Konfirmasi Password'),
+            buildLabel('Konfirmasi Password'),
 
-              const SizedBox(height: 9),
+            const SizedBox(height: 9),
 
-              TextFormField(
-                controller: confirmPass,
-                enabled: !busy,
-                obscureText: confirmHidden,
-                autocorrect: false,
-                enableSuggestions: false,
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) {
-                  if (!busy) submit();
-                },
-                style: TextStyle(
-                  color: colors.onSurface,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'Ulangi password Anda',
-                  prefixIcon: const Icon(
-                    Icons.lock_reset_rounded,
-                  ),
-                  suffixIcon: IconButton(
-                    tooltip: confirmHidden
-                        ? 'Tampilkan konfirmasi password'
-                        : 'Sembunyikan konfirmasi password',
-                    onPressed: busy
-                        ? null
-                        : () {
-                            setState(() {
-                              confirmHidden =
-                                  !confirmHidden;
-                            });
-                          },
-                    icon: Icon(
-                      confirmHidden
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                validator: (s) {
-                  final value = s ?? '';
-                  if (value.isEmpty) {
-                    return 'Konfirmasi password wajib diisi';
-                  }
-                  if (value != pass.text) {
-                    return 'Konfirmasi password tidak cocok';
-                  }
-                  return null;
-                },
+            TextFormField(
+              controller: confirmPass,
+              enabled: !busy,
+              obscureText: confirmHidden,
+              autocorrect: false,
+              enableSuggestions: false,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) {
+                if (!busy) submit();
+              },
+              style: TextStyle(
+                color: colors.onSurface,
               ),
-            ],
+              decoration: InputDecoration(
+                hintText: 'Ulangi password Anda',
+                prefixIcon: const Icon(
+                  Icons.lock_reset_rounded,
+                ),
+                suffixIcon: IconButton(
+                  tooltip: confirmHidden
+                      ? 'Tampilkan konfirmasi password'
+                      : 'Sembunyikan konfirmasi password',
+                  onPressed: busy
+                      ? null
+                      : () {
+                          setState(() {
+                            confirmHidden =
+                                !confirmHidden;
+                          });
+                        },
+                  icon: Icon(
+                    confirmHidden
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              validator: (s) {
+                final value = s ?? '';
+                if (value.isEmpty) {
+                  return 'Konfirmasi password wajib diisi';
+                }
+                if (value != pass.text) {
+                  return 'Konfirmasi password tidak cocok';
+                }
+                return null;
+              },
+            ),
 
             const SizedBox(height: 26),
 

@@ -1,4 +1,11 @@
 <?php
+function verifyConfirmPassword(array $b,string $pw): void {
+    if(!array_key_exists('confirm_password',$b)) return;
+    $confirmPw=is_string($b['confirm_password'])?$b['confirm_password']:'';
+    if(!hash_equals($pw,$confirmPw))
+        reply(422,['message'=>'Konfirmasi password tidak cocok']);
+}
+
 if($action==='register' && $method==='POST') {
     $b=input();
     $name=field($b,'name');
@@ -8,11 +15,7 @@ if($action==='register' && $method==='POST') {
     if(mb_strlen($name)<2 || mb_strlen($name)>100 || strlen($email)>190 || !filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($pw)<8 || strlen($pw)>72)
         reply(422,['message'=>'Nama 2–100 karakter, email valid, password 8–72 byte']);
 
-    if(array_key_exists('confirm_password',$b)) {
-        $confirmPw=is_string($b['confirm_password'])?$b['confirm_password']:'';
-        if(!hash_equals($pw,$confirmPw))
-            reply(422,['message'=>'Konfirmasi password tidak cocok']);
-    }
+    verifyConfirmPassword($b,$pw);
 
     try {
         query($db,"INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'member')",
@@ -30,6 +33,8 @@ if($action==='register' && $method==='POST') {
 if($action==='login' && $method==='POST') {
     $b=input();
     $pw=is_string($b['password']??null)?$b['password']:'';
+
+    verifyConfirmPassword($b,$pw);
 
     $u=query($db,'SELECT id,name,email,password_hash,role FROM users WHERE email=?',
     [strtolower(field($b,'email'))])->fetch();

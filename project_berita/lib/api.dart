@@ -151,14 +151,16 @@ class Api {
 
   Future<void> login(
     String email,
-    String password,
-  ) async {
+    String password, {
+    String? confirmPassword,
+  }) async {
     final r = await request(
       'POST',
       'login',
       body: {
         'email': email,
         'password': password,
+        'confirm_password': ?confirmPassword,
       },
     );
 
