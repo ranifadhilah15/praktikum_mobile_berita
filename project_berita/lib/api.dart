@@ -19,7 +19,7 @@ class Api {
             ? '10.0.2.2'
             : 'localhost';
 
-    return 'http://localhost:8000/newshub_api/index.php';
+    return 'http://$host:8000/newshub_api/index.php';
   }
 
   String? token;
@@ -168,8 +168,9 @@ class Api {
   Future<void> register(
     String name,
     String email,
-    String password,
-  ) async {
+    String password, {
+    String? confirmPassword,
+  }) async {
     await request(
       'POST',
       'register',
@@ -177,6 +178,7 @@ class Api {
         'name': name,
         'email': email,
         'password': password,
+        'confirm_password': ?confirmPassword,
       },
     );
   }

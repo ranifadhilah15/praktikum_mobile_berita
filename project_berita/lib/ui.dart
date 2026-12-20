@@ -430,6 +430,438 @@ class NewsImage extends StatelessWidget {
   }
 }
 
+List<String> parseArticleImages(Json article) {
+  final raw = article['images'];
+  if (raw is List) {
+    final list = raw
+        .map((e) => str(e).trim())
+        .where((u) => u.isNotEmpty)
+        .toList();
+    if (list.isNotEmpty) return list;
+  }
+
+  final cover = str(article['image_url']).trim();
+  return cover.isEmpty ? <String>[] : <String>[cover];
+}
+
+// SLIDER MULTI-GAMBAR BERITA
+class ArticleImageSlider extends StatefulWidget {
+  final List<String> images;
+  final double height;
+  final bool allowFullscreen;
+
+  const ArticleImageSlider({
+    super.key,
+    required this.images,
+    this.height = 280,
+    this.allowFullscreen = true,
+  });
+
+  @override
+  State<ArticleImageSlider> createState() =>
+      _ArticleImageSliderState();
+}
+
+class _ArticleImageSliderState
+    extends State<ArticleImageSlider> {
+  late final PageController _controller = PageController();
+  int _index = 0;
+
+  List<String> get _items => widget.images
+      .map((e) => e.trim())
+      .where((e) => e.isNotEmpty)
+      .toList();
+
+  @override
+  void didUpdateWidget(covariant ArticleImageSlider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final count = _items.length;
+    if (count == 0) {
+      _index = 0;
+    } else if (_index >= count) {
+      _index = count - 1;
+      if (_controller.hasClients) {
+        _controller.jumpToPage(_index);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _goTo(int page, int count) {
+    if (page < 0 || page >= count || !_controller.hasClients) {
+      return;
+    }
+    _controller.animateToPage(
+      page,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  Future<void> _openFullscreen(
+    BuildContext context,
+    List<String> items,
+    int initialIndex,
+  ) async {
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.92),
+      builder: (_) => _FullscreenImageViewer(
+        images: items,
+        initialIndex: initialIndex,
+      ),
+    );
+  }
+
+  Widget _arrowButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onPressed,
+  }) {
+    return Material(
+      color: Colors.black.withValues(alpha: 0.48),
+      shape: const CircleBorder(),
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        visualDensity: VisualDensity.compact,
+        icon: Icon(
+          icon,
+          color: Colors.white,
+          size: 24,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _items;
+
+    if (items.isEmpty) {
+      return NewsImage('', height: widget.height);
+    }
+
+    if (items.length == 1) {
+      final image = NewsImage(
+        items.first,
+        height: widget.height,
+      );
+
+      if (!widget.allowFullscreen) return image;
+
+      return GestureDetector(
+        onTap: () => _openFullscreen(context, items, 0),
+        child: image,
+      );
+    }
+
+    final colors = Theme.of(context).colorScheme;
+    final current = _index.clamp(0, items.length - 1);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: SizedBox(
+            height: widget.height,
+            width: double.infinity,
+            child: Stack(
+              children: [
+                PageView.builder(
+                  controller: _controller,
+                  itemCount: items.length,
+                  onPageChanged: (i) {
+                    setState(() => _index = i);
+                  },
+                  itemBuilder: (context, i) {
+                    final img = NewsImage(
+                      items[i],
+                      height: widget.height,
+                    );
+
+                    if (!widget.allowFullscreen) return img;
+
+                    return GestureDetector(
+                      onTap: () => _openFullscreen(
+                        context,
+                        items,
+                        i,
+                      ),
+                      child: img,
+                    );
+                  },
+                ),
+
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color:
+                          Colors.black.withValues(alpha: 0.58),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${current + 1} / ${items.length}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+
+                if (current > 0)
+                  Positioned(
+                    left: 10,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: _arrowButton(
+                        icon: Icons.chevron_left_rounded,
+                        tooltip: 'Foto sebelumnya',
+                        onPressed: () =>
+                            _goTo(current - 1, items.length),
+                      ),
+                    ),
+                  ),
+
+                if (current < items.length - 1)
+                  Positioned(
+                    right: 10,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: _arrowButton(
+                        icon: Icons.chevron_right_rounded,
+                        tooltip: 'Foto berikutnya',
+                        onPressed: () =>
+                            _goTo(current + 1, items.length),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 10),
+
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(items.length, (i) {
+            final active = i == current;
+            return GestureDetector(
+              onTap: () => _goTo(i, items.length),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                margin: const EdgeInsets.symmetric(
+                  horizontal: 4,
+                ),
+                width: active ? 22 : 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: active
+                      ? colors.primary
+                      : colors.outlineVariant,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
+  }
+}
+
+class _FullscreenImageViewer extends StatefulWidget {
+  final List<String> images;
+  final int initialIndex;
+
+  const _FullscreenImageViewer({
+    required this.images,
+    required this.initialIndex,
+  });
+
+  @override
+  State<_FullscreenImageViewer> createState() =>
+      _FullscreenImageViewerState();
+}
+
+class _FullscreenImageViewerState
+    extends State<_FullscreenImageViewer> {
+  late final PageController _controller = PageController(
+    initialPage: widget.initialIndex,
+  );
+  late int _index = widget.initialIndex;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _goTo(int page) {
+    if (page < 0 ||
+        page >= widget.images.length ||
+        !_controller.hasClients) {
+      return;
+    }
+    _controller.animateToPage(
+      page,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog.fullscreen(
+      backgroundColor: Colors.transparent,
+      child: Stack(
+        children: [
+          PageView.builder(
+            controller: _controller,
+            itemCount: widget.images.length,
+            onPageChanged: (i) {
+              setState(() => _index = i);
+            },
+            itemBuilder: (context, i) {
+              return InteractiveViewer(
+                minScale: 0.8,
+                maxScale: 4.0,
+                child: Center(
+                  child: Image.network(
+                    widget.images[i],
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, error, stack) =>
+                        const Icon(
+                      Icons.broken_image_outlined,
+                      color: Colors.white70,
+                      size: 56,
+                    ),
+                    loadingBuilder: (_, child, progress) {
+                      if (progress == null) return child;
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              );
+            },
+          ),
+
+          Positioned(
+            top: 16,
+            left: 16,
+            right: 16,
+            child: SafeArea(
+              child: Row(
+                children: [
+                  if (widget.images.length > 1)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black
+                            .withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '${_index + 1} / ${widget.images.length}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  const Spacer(),
+                  Material(
+                    color:
+                        Colors.black.withValues(alpha: 0.6),
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      tooltip: 'Tutup',
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          if (widget.images.length > 1 && _index > 0)
+            Positioned(
+              left: 16,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.6),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: 'Foto sebelumnya',
+                    onPressed: () => _goTo(_index - 1),
+                    icon: const Icon(
+                      Icons.chevron_left_rounded,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+          if (widget.images.length > 1 &&
+              _index < widget.images.length - 1)
+            Positioned(
+              right: 16,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.6),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: 'Foto berikutnya',
+                    onPressed: () => _goTo(_index + 1),
+                    icon: const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 // LABEL KATEGORI BERWARNA
 class CategoryBadge extends StatelessWidget {
   final String name;

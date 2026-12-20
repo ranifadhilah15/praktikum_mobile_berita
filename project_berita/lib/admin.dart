@@ -1,8 +1,8 @@
-
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
 import 'reader.dart';
+import 'statistics.dart';
 
 // ==========================================
 // DASHBOARD ADMIN
@@ -18,8 +18,7 @@ class Dashboard extends StatefulWidget {
 class _DashboardState extends State<Dashboard> {
   late Future<Json> future;
 
-  ColorScheme get colors =>
-      Theme.of(context).colorScheme;
+  ColorScheme get colors => Theme.of(context).colorScheme;
 
   bool get isDark =>
       Theme.of(context).brightness == Brightness.dark;
@@ -76,7 +75,6 @@ class _DashboardState extends State<Dashboard> {
               ),
             ),
           ),
-
           Padding(
             padding: const EdgeInsets.all(28),
             child: Column(
@@ -99,9 +97,7 @@ class _DashboardState extends State<Dashboard> {
                         color: Colors.white,
                         size: 18,
                       ),
-
                       SizedBox(width: 8),
-
                       Text(
                         'ADMIN CONTROL CENTER',
                         style: TextStyle(
@@ -114,9 +110,7 @@ class _DashboardState extends State<Dashboard> {
                     ],
                   ),
                 ),
-
                 const SizedBox(height: 24),
-
                 Text(
                   'Halo, ${str(api.user?['name'])}!',
                   style: const TextStyle(
@@ -126,9 +120,7 @@ class _DashboardState extends State<Dashboard> {
                     letterSpacing: -0.8,
                   ),
                 ),
-
                 const SizedBox(height: 10),
-
                 const Text(
                   'Kelola berita, kategori, dan komunitas '
                   'NewsHub dalam satu dashboard.',
@@ -138,9 +130,7 @@ class _DashboardState extends State<Dashboard> {
                     height: 1.6,
                   ),
                 ),
-
                 const SizedBox(height: 22),
-
                 const Row(
                   children: [
                     Icon(
@@ -148,9 +138,7 @@ class _DashboardState extends State<Dashboard> {
                       color: Color(0xFF86EFAC),
                       size: 19,
                     ),
-
                     SizedBox(width: 8),
-
                     Text(
                       'Administrator',
                       style: TextStyle(
@@ -210,9 +198,7 @@ class _DashboardState extends State<Dashboard> {
               size: 26,
             ),
           ),
-
           const Spacer(),
-
           Text(
             '${value ?? 0}',
             maxLines: 1,
@@ -223,9 +209,7 @@ class _DashboardState extends State<Dashboard> {
               fontWeight: FontWeight.w900,
             ),
           ),
-
           const SizedBox(height: 5),
-
           Text(
             label,
             style: TextStyle(
@@ -299,7 +283,9 @@ class _DashboardState extends State<Dashboard> {
                 appBar: AppBar(
                   title: Text(title),
                 ),
-                body: ManagePage(type),
+                body: type == 'article_stats' ? const NewsStatisticsPage() : type == 'admin_comment_reports'
+                    ? const CommentReportsPage()
+                    : ManagePage(type),
               ),
             ),
           );
@@ -350,9 +336,7 @@ class _DashboardState extends State<Dashboard> {
                         CrossAxisAlignment.stretch,
                     children: [
                       buildHeader(),
-
                       const SizedBox(height: 28),
-
                       Row(
                         children: [
                           Expanded(
@@ -365,7 +349,6 @@ class _DashboardState extends State<Dashboard> {
                               ),
                             ),
                           ),
-
                           IconButton(
                             tooltip: 'Perbarui data',
                             onPressed: refresh,
@@ -376,9 +359,7 @@ class _DashboardState extends State<Dashboard> {
                           ),
                         ],
                       ),
-
                       const SizedBox(height: 7),
-
                       Text(
                         'Statistik konten dan aktivitas NewsHub.',
                         style: TextStyle(
@@ -386,9 +367,7 @@ class _DashboardState extends State<Dashboard> {
                           fontSize: 13,
                         ),
                       ),
-
                       const SizedBox(height: 18),
-
                       LayoutBuilder(
                         builder: (context, constraints) {
                           final width = constraints.maxWidth;
@@ -416,28 +395,24 @@ class _DashboardState extends State<Dashboard> {
                                 icon: Icons.newspaper_rounded,
                                 accent: const Color(0xFF2563EB),
                               ),
-
                               buildStatCard(
                                 label: 'Kategori',
                                 value: data['categories'],
                                 icon: Icons.category_rounded,
                                 accent: const Color(0xFF7C3AED),
                               ),
-
                               buildStatCard(
                                 label: 'Member',
                                 value: data['members'],
                                 icon: Icons.people_alt_rounded,
                                 accent: const Color(0xFF047857),
                               ),
-
                               buildStatCard(
                                 label: 'Komentar',
                                 value: data['comments'],
                                 icon: Icons.forum_rounded,
                                 accent: const Color(0xFFC2410C),
                               ),
-
                               buildStatCard(
                                 label: 'Reaksi',
                                 value: data['reactions'],
@@ -448,9 +423,7 @@ class _DashboardState extends State<Dashboard> {
                           );
                         },
                       ),
-
                       const SizedBox(height: 30),
-
                       Text(
                         'Akses Cepat',
                         style: TextStyle(
@@ -459,9 +432,7 @@ class _DashboardState extends State<Dashboard> {
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-
                       const SizedBox(height: 8),
-
                       Text(
                         'Pilih menu pengelolaan portal berita.',
                         style: TextStyle(
@@ -469,23 +440,19 @@ class _DashboardState extends State<Dashboard> {
                           fontSize: 13,
                         ),
                       ),
-
                       const SizedBox(height: 18),
-
                       buildQuickMenu(
                         'Kelola Berita',
                         'Tambah, edit, dan hapus artikel.',
                         'articles',
                         Icons.article_outlined,
                       ),
-
                       buildQuickMenu(
                         'Kelola Kategori',
                         'Atur kategori berita NewsHub.',
                         'categories',
                         Icons.category_outlined,
                       ),
-
                       buildQuickMenu(
                         'Moderasi Komentar',
                         'Pantau diskusi para pembaca.',
@@ -494,16 +461,30 @@ class _DashboardState extends State<Dashboard> {
                       ),
 
                       buildQuickMenu(
+                        'Statistik Berita',
+                        'Pantau tayangan dan performa berita.',
+                        'article_stats',
+                        Icons.analytics_outlined,
+                      ),
+
+// MENU BARU LAPORAN KOMENTAR
+
+                      buildQuickMenu(
+                        'Laporan Komentar',
+                        'Tinjau laporan dari member.',
+                        'admin_comment_reports',
+                        Icons.flag_outlined,
+                      ),
+
+                      buildQuickMenu(
                         'Kelola Member',
                         'Lihat dan kelola akun member.',
                         'members',
                         Icons.people_outline_rounded,
                       ),
-
                       const SizedBox(height: 25),
-
                       Text(
-                        '© 2026 NewsHub • Admin Panel',
+                        'Â© 2026 NewsHub â€¢ Admin Panel',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
@@ -535,8 +516,7 @@ class ManagePage extends StatefulWidget {
   });
 
   @override
-  State<ManagePage> createState() =>
-      _ManagePageState();
+  State<ManagePage> createState() => _ManagePageState();
 }
 
 class _ManagePageState extends State<ManagePage> {
@@ -548,8 +528,7 @@ class _ManagePageState extends State<ManagePage> {
 
   bool busy = false;
 
-  ColorScheme get colors =>
-      Theme.of(context).colorScheme;
+  ColorScheme get colors => Theme.of(context).colorScheme;
 
   bool get news => widget.type == 'articles';
 
@@ -647,9 +626,7 @@ class _ManagePageState extends State<ManagePage> {
       await api.request(
         row == null ? 'POST' : 'PUT',
         'categories',
-        id: row == null
-            ? null
-            : number(row['id']),
+        id: row == null ? null : number(row['id']),
         body: {
           'name': value.trim(),
         },
@@ -773,9 +750,7 @@ class _ManagePageState extends State<ManagePage> {
                   size: 29,
                 ),
               ),
-
               const SizedBox(width: 13),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment:
@@ -789,9 +764,7 @@ class _ManagePageState extends State<ManagePage> {
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-
                     const SizedBox(height: 5),
-
                     Text(
                       description,
                       style: TextStyle(
@@ -805,34 +778,25 @@ class _ManagePageState extends State<ManagePage> {
               ),
             ],
           ),
-
           const SizedBox(height: 20),
-
           Wrap(
             spacing: 10,
             runSpacing: 10,
             children: [
               if (news || cats)
                 FilledButton.icon(
-                  onPressed: busy
-                      ? null
-                      : () => edit(),
+                  onPressed: busy ? null : () => edit(),
                   icon: const Icon(Icons.add_rounded),
                   label: Text('Tambah $label'),
                 ),
-
               OutlinedButton.icon(
                 onPressed: busy ? null : refresh,
-                icon: const Icon(
-                  Icons.refresh_rounded,
-                ),
+                icon: const Icon(Icons.refresh_rounded),
                 label: const Text('Perbarui'),
               ),
             ],
           ),
-
           const SizedBox(height: 18),
-
           TextField(
             controller: searchController,
             onChanged: (value) {
@@ -863,10 +827,8 @@ class _ManagePageState extends State<ManagePage> {
                   : null,
             ),
           ),
-
           if (busy) ...[
             const SizedBox(height: 15),
-
             const LinearProgressIndicator(),
           ],
         ],
@@ -934,9 +896,7 @@ class _ManagePageState extends State<ManagePage> {
       radius: 26,
       backgroundColor: colors.primaryContainer,
       child: Text(
-        name.isEmpty
-            ? 'U'
-            : name[0].toUpperCase(),
+        name.isEmpty ? 'U' : name[0].toUpperCase(),
         style: TextStyle(
           color: colors.onPrimaryContainer,
           fontSize: 22,
@@ -970,9 +930,7 @@ class _ManagePageState extends State<ManagePage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             buildLeading(row),
-
             const SizedBox(width: 14),
-
             Expanded(
               child: Column(
                 crossAxisAlignment:
@@ -982,14 +940,10 @@ class _ManagePageState extends State<ManagePage> {
                     CategoryBadge(
                       str(row['category']),
                     ),
-
                     const SizedBox(height: 8),
                   ],
-
                   Text(
-                    title.isEmpty
-                        ? 'Tanpa nama'
-                        : title,
+                    title.isEmpty ? 'Tanpa nama' : title,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -998,9 +952,7 @@ class _ManagePageState extends State<ManagePage> {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-
                   const SizedBox(height: 7),
-
                   if (news)
                     Text(
                       str(row['created_at']),
@@ -1028,9 +980,7 @@ class _ManagePageState extends State<ManagePage> {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-
                     const SizedBox(height: 7),
-
                     Text(
                       str(row['comment']),
                       style: TextStyle(
@@ -1039,9 +989,7 @@ class _ManagePageState extends State<ManagePage> {
                         height: 1.5,
                       ),
                     ),
-
                     const SizedBox(height: 7),
-
                     Text(
                       str(row['created_at']),
                       style: TextStyle(
@@ -1057,10 +1005,8 @@ class _ManagePageState extends State<ManagePage> {
                         fontSize: 13,
                       ),
                     ),
-
                   if (news) ...[
                     const SizedBox(height: 10),
-
                     Wrap(
                       spacing: 10,
                       runSpacing: 5,
@@ -1073,9 +1019,7 @@ class _ManagePageState extends State<ManagePage> {
                               color: colors.onSurfaceVariant,
                               size: 15,
                             ),
-
                             const SizedBox(width: 5),
-
                             Text(
                               '${number(row['likes'])}',
                               style: TextStyle(
@@ -1085,7 +1029,6 @@ class _ManagePageState extends State<ManagePage> {
                             ),
                           ],
                         ),
-
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -1094,9 +1037,7 @@ class _ManagePageState extends State<ManagePage> {
                               color: colors.onSurfaceVariant,
                               size: 15,
                             ),
-
                             const SizedBox(width: 5),
-
                             Text(
                               '${number(row['dislikes'])}',
                               style: TextStyle(
@@ -1109,9 +1050,7 @@ class _ManagePageState extends State<ManagePage> {
                       ],
                     ),
                   ],
-
                   const SizedBox(height: 12),
-
                   Wrap(
                     spacing: 7,
                     runSpacing: 7,
@@ -1137,7 +1076,6 @@ class _ManagePageState extends State<ManagePage> {
                           ),
                           label: const Text('Lihat'),
                         ),
-
                       if (news || cats)
                         OutlinedButton.icon(
                           onPressed: busy
@@ -1149,7 +1087,6 @@ class _ManagePageState extends State<ManagePage> {
                           ),
                           label: const Text('Edit'),
                         ),
-
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: colors.error,
@@ -1203,9 +1140,7 @@ class _ManagePageState extends State<ManagePage> {
               size: 42,
             ),
           ),
-
           const SizedBox(height: 20),
-
           Text(
             search.isEmpty
                 ? 'Belum Ada Data'
@@ -1217,13 +1152,11 @@ class _ManagePageState extends State<ManagePage> {
               fontWeight: FontWeight.w800,
             ),
           ),
-
           const SizedBox(height: 8),
-
           Text(
             search.isEmpty
                 ? 'Belum ada ${label.toLowerCase()} '
-                  'yang tersedia.'
+                    'yang tersedia.'
                 : 'Coba gunakan kata kunci yang berbeda.',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -1279,9 +1212,7 @@ class _ManagePageState extends State<ManagePage> {
                         CrossAxisAlignment.stretch,
                     children: [
                       buildHeader(),
-
                       const SizedBox(height: 23),
-
                       Row(
                         children: [
                           Expanded(
@@ -1294,7 +1225,6 @@ class _ManagePageState extends State<ManagePage> {
                               ),
                             ),
                           ),
-
                           Container(
                             padding:
                                 const EdgeInsets.symmetric(
@@ -1318,18 +1248,14 @@ class _ManagePageState extends State<ManagePage> {
                           ),
                         ],
                       ),
-
                       const SizedBox(height: 16),
-
                       if (rows.isEmpty)
                         buildEmpty()
                       else
                         ...rows.map(buildDataCard),
-
                       const SizedBox(height: 25),
-
                       Text(
-                        '© 2026 NewsHub • Admin Panel',
+                        'Â© 2026 NewsHub â€¢ Admin Panel',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
@@ -1363,8 +1289,7 @@ class NameDialog extends StatefulWidget {
   });
 
   @override
-  State<NameDialog> createState() =>
-      _NameDialogState();
+  State<NameDialog> createState() => _NameDialogState();
 }
 
 class _NameDialogState extends State<NameDialog> {
@@ -1448,7 +1373,6 @@ class _NameDialogState extends State<NameDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Batal'),
         ),
-
         FilledButton.icon(
           onPressed: save,
           icon: const Icon(Icons.check_rounded),
@@ -1476,8 +1400,7 @@ class ArticleEditor extends StatefulWidget {
       _ArticleEditorState();
 }
 
-class _ArticleEditorState
-    extends State<ArticleEditor> {
+class _ArticleEditorState extends State<ArticleEditor> {
   final form = GlobalKey<FormState>();
 
   late final title = TextEditingController(
@@ -1488,9 +1411,7 @@ class _ArticleEditorState
     text: str(widget.row?['content']),
   );
 
-  late final image = TextEditingController(
-    text: str(widget.row?['image_url']),
-  );
+  final List<TextEditingController> imageCtrls = [];
 
   late Future<List<Json>> cats;
 
@@ -1498,8 +1419,7 @@ class _ArticleEditorState
 
   bool busy = false;
 
-  ColorScheme get colors =>
-      Theme.of(context).colorScheme;
+  ColorScheme get colors => Theme.of(context).colorScheme;
 
   bool get editing => widget.row != null;
 
@@ -1511,6 +1431,18 @@ class _ArticleEditorState
         ? null
         : number(widget.row!['category_id']);
 
+    final initialImages = widget.row == null
+        ? <String>[]
+        : parseArticleImages(widget.row!);
+
+    if (initialImages.isEmpty) {
+      imageCtrls.add(TextEditingController());
+    } else {
+      for (final url in initialImages) {
+        imageCtrls.add(TextEditingController(text: url));
+      }
+    }
+
     cats = api.list('categories');
   }
 
@@ -1518,8 +1450,41 @@ class _ArticleEditorState
   void dispose() {
     title.dispose();
     content.dispose();
-    image.dispose();
+    for (final ctrl in imageCtrls) {
+      ctrl.dispose();
+    }
     super.dispose();
+  }
+
+  List<String> get collectedImages => imageCtrls
+      .map((c) => c.text.trim())
+      .where((u) => u.isNotEmpty)
+      .toList();
+
+  void addImageField() {
+    setState(() {
+      imageCtrls.add(TextEditingController());
+    });
+  }
+
+  void removeImageField(int index) {
+    setState(() {
+      if (imageCtrls.length <= 1) {
+        imageCtrls.first.clear();
+      } else {
+        final ctrl = imageCtrls.removeAt(index);
+        ctrl.dispose();
+      }
+    });
+  }
+
+  void moveImageField(int index, int delta) {
+    final target = index + delta;
+    if (target < 0 || target >= imageCtrls.length) return;
+    setState(() {
+      final item = imageCtrls.removeAt(index);
+      imageCtrls.insert(target, item);
+    });
   }
 
   // ==========================================
@@ -1536,6 +1501,8 @@ class _ArticleEditorState
     setState(() => busy = true);
 
     try {
+      final images = collectedImages;
+
       await api.request(
         editing ? 'PUT' : 'POST',
         'articles',
@@ -1545,7 +1512,8 @@ class _ArticleEditorState
         body: {
           'title': title.text.trim(),
           'content': content.text.trim(),
-          'image_url': image.text.trim(),
+          'image_url': images.isEmpty ? '' : images.first,
+          'images': images,
           'category_id': category,
         },
       );
@@ -1621,9 +1589,7 @@ class _ArticleEditorState
               size: 32,
             ),
           ),
-
           const SizedBox(height: 20),
-
           Text(
             editing
                 ? 'Edit Berita'
@@ -1634,9 +1600,7 @@ class _ArticleEditorState
               fontWeight: FontWeight.w900,
             ),
           ),
-
           const SizedBox(height: 9),
-
           const Text(
             'Ruang redaksi untuk membuat dan '
             'menerbitkan informasi di NewsHub.',
@@ -1686,9 +1650,7 @@ class _ArticleEditorState
                 fontWeight: FontWeight.w900,
               ),
             ),
-
             const SizedBox(height: 8),
-
             Text(
               'Lengkapi informasi sebelum berita diterbitkan.',
               style: TextStyle(
@@ -1696,13 +1658,9 @@ class _ArticleEditorState
                 fontSize: 13,
               ),
             ),
-
             const SizedBox(height: 25),
-
             buildLabel('Judul Berita'),
-
             const SizedBox(height: 9),
-
             TextFormField(
               controller: title,
               enabled: !busy,
@@ -1721,13 +1679,9 @@ class _ArticleEditorState
                       ? 'Minimal 5 karakter'
                       : null,
             ),
-
             const SizedBox(height: 15),
-
             buildLabel('Kategori Berita'),
-
             const SizedBox(height: 9),
-
             DropdownButtonFormField<int>(
               initialValue: selected,
               isExpanded: true,
@@ -1757,9 +1711,7 @@ class _ArticleEditorState
                         ),
                         size: 20,
                       ),
-
                       const SizedBox(width: 10),
-
                       Expanded(
                         child: Text(
                           name,
@@ -1782,65 +1734,182 @@ class _ArticleEditorState
                       ? 'Pilih kategori berita'
                       : null,
             ),
-
             const SizedBox(height: 23),
-
-            buildLabel('URL Gambar Berita'),
-
-            const SizedBox(height: 9),
-
-            TextFormField(
-              controller: image,
-              enabled: !busy,
-              keyboardType: TextInputType.url,
-              style: TextStyle(
-                color: colors.onSurface,
-              ),
-              decoration: const InputDecoration(
-                hintText: 'https://contoh.com/gambar.jpg',
-                prefixIcon: Icon(
-                  Icons.image_outlined,
+            Row(
+              children: [
+                Expanded(
+                  child: buildLabel('URL Gambar Berita'),
                 ),
-                helperText: 'Opsional',
-              ),
-              onChanged: (_) => setState(() {}),
-              validator: (value) {
-                final text = (value ?? '').trim();
-
-                if (text.isEmpty) return null;
-
-                final uri = Uri.tryParse(text);
-
-                if (uri == null ||
-                    uri.scheme != 'https' ||
-                    uri.host.isEmpty) {
-                  return 'Gunakan URL HTTPS yang valid';
-                }
-
-                return null;
-              },
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer,
+                    borderRadius:
+                        BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    collectedImages.isEmpty
+                        ? 'Opsional'
+                        : '${collectedImages.length} foto',
+                    style: TextStyle(
+                      color: colors.onPrimaryContainer,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
             ),
 
+            const SizedBox(height: 6),
+
+            Text(
+              'Foto pertama menjadi sampul berita. Tambahkan beberapa URL HTTPS untuk menampilkan slide.',
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 12,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            ...imageCtrls.asMap().entries.map((entry) {
+              final i = entry.key;
+              final ctrl = entry.value;
+
+              return Padding(
+                key: ObjectKey(ctrl),
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: ctrl,
+                        enabled: !busy,
+                        keyboardType: TextInputType.url,
+                        style: TextStyle(
+                          color: colors.onSurface,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: i == 0
+                              ? 'Foto Utama (Sampul)'
+                              : 'Foto Slide ${i + 1}',
+                          hintText:
+                              'https://contoh.com/gambar.jpg',
+                          prefixIcon: const Icon(
+                            Icons.image_outlined,
+                          ),
+                        ),
+                        onChanged: (_) => setState(() {}),
+                        validator: (value) {
+                          final text = (value ?? '').trim();
+
+                          if (text.isEmpty) return null;
+
+                          if (text.length > 500) {
+                            return 'URL maksimal 500 karakter';
+                          }
+
+                          final uri = Uri.tryParse(text);
+
+                          if (uri == null ||
+                              uri.scheme != 'https' ||
+                              uri.host.isEmpty) {
+                            return 'Gunakan URL HTTPS yang valid';
+                          }
+
+                          return null;
+                        },
+                      ),
+                    ),
+
+                    if (imageCtrls.length > 1) ...[
+                      const SizedBox(width: 4),
+                      Padding(
+                        padding:
+                            const EdgeInsets.only(top: 6),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Geser ke atas',
+                              visualDensity:
+                                  VisualDensity.compact,
+                              onPressed: busy || i == 0
+                                  ? null
+                                  : () =>
+                                      moveImageField(i, -1),
+                              icon: const Icon(
+                                Icons.keyboard_arrow_up_rounded,
+                                size: 20,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Geser ke bawah',
+                              visualDensity:
+                                  VisualDensity.compact,
+                              onPressed: busy ||
+                                      i ==
+                                          imageCtrls.length - 1
+                                  ? null
+                                  : () =>
+                                      moveImageField(i, 1),
+                              icon: const Icon(
+                                Icons
+                                    .keyboard_arrow_down_rounded,
+                                size: 20,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: IconButton(
+                        tooltip: imageCtrls.length > 1
+                            ? 'Hapus URL gambar'
+                            : 'Kosongkan URL',
+                        onPressed: busy
+                            ? null
+                            : () => removeImageField(i),
+                        icon: Icon(
+                          Icons.delete_outline_rounded,
+                          color: colors.error,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: busy ? null : addImageField,
+                icon: const Icon(
+                  Icons.add_photo_alternate_outlined,
+                ),
+                label: const Text('Tambah Foto Slide'),
+              ),
+            ),
             const SizedBox(height: 20),
-
             buildLabel('Preview Gambar'),
-
             const SizedBox(height: 10),
-
-            ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: NewsImage(
-                image.text.trim(),
-                height: 220,
-              ),
+            ArticleImageSlider(
+              images: collectedImages,
+              height: 220,
             ),
-
             const SizedBox(height: 25),
-
             buildLabel('Isi Berita'),
-
             const SizedBox(height: 9),
-
             TextFormField(
               controller: content,
               enabled: !busy,
@@ -1864,9 +1933,7 @@ class _ArticleEditorState
                       ? 'Minimal 20 karakter'
                       : null,
             ),
-
             const SizedBox(height: 25),
-
             SizedBox(
               height: 54,
               child: FilledButton.icon(
@@ -1897,9 +1964,7 @@ class _ArticleEditorState
                 ),
               ),
             ),
-
             const SizedBox(height: 12),
-
             OutlinedButton(
               onPressed: busy
                   ? null
@@ -1922,9 +1987,7 @@ class _ArticleEditorState
       appBar: AppBar(
         toolbarHeight: 70,
         title: Text(
-          editing
-              ? 'Edit Berita'
-              : 'Tambah Berita',
+          editing ? 'Edit Berita' : 'Tambah Berita',
           style: TextStyle(
             color: colors.onSurface,
             fontWeight: FontWeight.w800,
@@ -1964,15 +2027,11 @@ class _ArticleEditorState
                         CrossAxisAlignment.stretch,
                     children: [
                       buildHeader(),
-
                       const SizedBox(height: 22),
-
                       buildEditorForm(rows),
-
                       const SizedBox(height: 25),
-
                       Text(
-                        '© 2026 NewsHub • Ruang Redaksi',
+                        'Â© 2026 NewsHub â€¢ Ruang Redaksi',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
@@ -1987,6 +2046,601 @@ class _ArticleEditorState
           );
         },
       ),
+    );
+  }
+}
+
+// ==========================================
+// FITUR BARU: LAPORAN KOMENTAR ADMIN
+// ==========================================
+
+class CommentReportsPage extends StatefulWidget {
+  const CommentReportsPage({super.key});
+
+  @override
+  State<CommentReportsPage> createState() =>
+      _CommentReportsPageState();
+}
+
+class _CommentReportsPageState
+    extends State<CommentReportsPage> {
+  late Future<List<Json>> future;
+
+  final searchController = TextEditingController();
+
+  String search = '';
+
+  String status = 'all';
+
+  bool busy = false;
+
+  ColorScheme get colors =>
+      Theme.of(context).colorScheme;
+
+  @override
+  void initState() {
+    super.initState();
+    reload();
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  // ==========================================
+  // MEMUAT LAPORAN DARI DATABASE
+  // ==========================================
+
+  void reload() {
+    future = api.list('admin_comment_reports');
+  }
+
+  Future<void> refresh() async {
+    setState(reload);
+
+    try {
+      await future;
+    } catch (_) {}
+  }
+
+  // ==========================================
+  // STATUS LAPORAN
+  // ==========================================
+
+  String statusLabel(String value) {
+    switch (value) {
+      case 'pending':
+        return 'Menunggu';
+
+      case 'resolved':
+        return 'Selesai';
+
+      case 'dismissed':
+        return 'Diabaikan';
+
+      default:
+        return 'Semua';
+    }
+  }
+
+  // ==========================================
+  // MENANGANI LAPORAN
+  // ==========================================
+
+  Future<void> handle(
+    Json row,
+    String decision,
+  ) async {
+    if (busy) return;
+
+    final deleting = decision == 'delete_comment';
+
+    final title = deleting
+        ? 'Hapus komentar?'
+        : decision == 'resolve'
+            ? 'Tandai selesai?'
+            : 'Abaikan laporan?';
+
+    final approved = await confirm(
+      context,
+      title,
+      deleting
+          ? 'Komentar dan seluruh laporan terkait '
+              'akan dihapus permanen.'
+          : 'Komentar tetap tersedia. Status laporan '
+              'akan diperbarui.',
+    );
+
+    if (!approved || !mounted || busy) return;
+
+    setState(() => busy = true);
+
+    try {
+      final result = await api.request(
+        'PUT',
+        'admin_comment_reports',
+        id: number(row['id']),
+        body: {
+          'decision': decision,
+        },
+      );
+
+      if (!mounted) return;
+
+      notice(
+        context,
+        result['message'] ??
+            'Laporan berhasil ditangani.',
+      );
+
+      await refresh();
+    } catch (e) {
+      if (mounted) {
+        notice(context, e);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => busy = false);
+      }
+    }
+  }
+
+  // ==========================================
+  // KARTU STATISTIK LAPORAN
+  // ==========================================
+
+  Widget stat(
+    String label,
+    int count,
+    IconData icon,
+  ) {
+    return Card(
+      elevation: 0,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
+          children: [
+            Icon(
+              icon,
+              color: colors.primary,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '$count',
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            Text(label),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ==========================================
+  // CARD LAPORAN KOMENTAR
+  // ==========================================
+
+  Widget reportCard(Json row) {
+    final pending = row['status'] == 'pending';
+
+    return Card(
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: colors.outlineVariant,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment:
+                  WrapCrossAlignment.center,
+              children: [
+                Text(
+                  "Laporan #${row['id']}",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 17,
+                  ),
+                ),
+                Chip(
+                  label: Text(
+                    statusLabel(
+                      str(row['status']),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            Text(
+              str(row['article_title']),
+              style: TextStyle(
+                color: colors.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            Text(
+              "Penulis komentar: "
+              "${str(row['comment_author'])}",
+            ),
+
+            const SizedBox(height: 6),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest,
+                borderRadius:
+                    BorderRadius.circular(12),
+              ),
+              child: SelectableText(
+                str(row['comment']),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            Text(
+              "Pelapor: ${str(row['reporter_name'])}",
+            ),
+
+            Text(
+              "Alasan: ${str(row['reason'])}",
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+
+            if (str(row['description'])
+                .trim()
+                .isNotEmpty)
+              Text(
+                "Keterangan: "
+                "${str(row['description'])}",
+              ),
+
+            Text(
+              "Dilaporkan: ${str(row['created_at'])}",
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+
+            if (str(row['reviewed_at']).isNotEmpty)
+              Text(
+                "Ditinjau: "
+                "${str(row['reviewed_at'])}",
+              ),
+
+            // Tindakan hanya untuk laporan pending.
+
+            if (pending) ...[
+              const Divider(height: 28),
+
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilledButton.icon(
+                    onPressed: busy
+                        ? null
+                        : () => handle(
+                              row,
+                              'resolve',
+                            ),
+                    icon: const Icon(
+                      Icons.check_rounded,
+                    ),
+                    label: const Text(
+                      'Tandai Selesai',
+                    ),
+                  ),
+
+                  OutlinedButton(
+                    onPressed: busy
+                        ? null
+                        : () => handle(
+                              row,
+                              'dismiss',
+                            ),
+                    child: const Text(
+                      'Abaikan',
+                    ),
+                  ),
+
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: colors.error,
+                    ),
+                    onPressed: busy
+                        ? null
+                        : () => handle(
+                              row,
+                              'delete_comment',
+                            ),
+                    icon: const Icon(
+                      Icons.delete_outline,
+                    ),
+                    label: const Text(
+                      'Hapus Komentar',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ==========================================
+  // TAMPILAN UTAMA LAPORAN KOMENTAR
+  // ==========================================
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Json>>(
+      future: future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState !=
+            ConnectionState.done) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
+
+        if (snapshot.hasError) {
+          return LoadError(
+            snapshot.error!,
+            () => setState(reload),
+          );
+        }
+
+        final all = snapshot.data ?? <Json>[];
+
+        final keyword =
+            search.trim().toLowerCase();
+
+        // Filter berdasarkan status dan pencarian.
+
+        final rows = all.where((r) {
+          final matchStatus =
+              status == 'all' ||
+              r['status'] == status;
+
+          final matchSearch = [
+            'article_title',
+            'comment_author',
+            'reporter_name',
+            'comment',
+            'reason',
+            'description',
+          ].any(
+            (key) => str(r[key])
+                .toLowerCase()
+                .contains(keyword),
+          );
+
+          return matchStatus && matchSearch;
+        }).toList();
+
+        int count(String value) {
+          return all.where(
+            (r) => r['status'] == value,
+          ).length;
+        }
+
+        return RefreshIndicator(
+          onRefresh: refresh,
+          child: ListView(
+            physics:
+                const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(20),
+            children: [
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: 1100,
+                  ),
+                  child: Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Laporan Komentar',
+                        style: TextStyle(
+                          color: colors.onSurface,
+                          fontSize: 25,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      const Text(
+                        'Tinjau laporan dan jaga '
+                        'diskusi pembaca tetap nyaman.',
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Statistik laporan komentar.
+
+                      LayoutBuilder(
+                        builder: (
+                          context,
+                          constraints,
+                        ) {
+                          return GridView.count(
+                            crossAxisCount:
+                                constraints.maxWidth >= 700
+                                    ? 4
+                                    : constraints.maxWidth >= 300
+                                        ? 2
+                                        : 1,
+                            shrinkWrap: true,
+                            physics:
+                                const NeverScrollableScrollPhysics(),
+                            mainAxisExtent: 155,
+                            children: [
+                              stat(
+                                'Total Laporan',
+                                all.length,
+                                Icons.flag_outlined,
+                              ),
+                              stat(
+                                'Menunggu',
+                                count('pending'),
+                                Icons.schedule,
+                              ),
+                              stat(
+                                'Selesai',
+                                count('resolved'),
+                                Icons.check_circle_outline,
+                              ),
+                              stat(
+                                'Diabaikan',
+                                count('dismissed'),
+                                Icons.cancel_outlined,
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Pencarian laporan komentar.
+
+                      TextField(
+                        controller: searchController,
+                        onChanged: (value) {
+                          setState(() {
+                            search = value;
+                          });
+                        },
+                        decoration: InputDecoration(
+                          prefixIcon: const Icon(
+                            Icons.search,
+                          ),
+                          hintText: 'Cari laporan...',
+                          suffixIcon: search.isNotEmpty
+                              ? IconButton(
+                                  onPressed: () {
+                                    searchController.clear();
+
+                                    setState(() {
+                                      search = '';
+                                    });
+                                  },
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                  ),
+                                )
+                              : null,
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      // Filter status laporan.
+
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final value in [
+                            'all',
+                            'pending',
+                            'resolved',
+                            'dismissed',
+                          ])
+                            ChoiceChip(
+                              label: Text(
+                                statusLabel(value),
+                              ),
+                              selected: status == value,
+                              onSelected: (_) {
+                                setState(() {
+                                  status = value;
+                                });
+                              },
+                            ),
+
+                          OutlinedButton.icon(
+                            onPressed: busy
+                                ? null
+                                : refresh,
+                            icon: const Icon(
+                              Icons.refresh,
+                            ),
+                            label: const Text(
+                              'Perbarui',
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      if (busy) ...[
+                        const SizedBox(height: 12),
+                        const LinearProgressIndicator(),
+                      ],
+
+                      const SizedBox(height: 20),
+
+                      // Daftar laporan komentar.
+
+                      if (rows.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Center(
+                            child: Text(
+                              'Tidak ada laporan yang sesuai.',
+                            ),
+                          ),
+                        )
+                      else
+                        ...rows.map(reportCard),
+
+                      const SizedBox(height: 25),
+
+                      Text(
+                        'Â© 2026 NewsHub â€¢ Admin Panel',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
