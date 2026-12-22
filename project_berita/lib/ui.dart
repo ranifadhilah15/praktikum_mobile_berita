@@ -5,6 +5,175 @@ import 'api.dart';
 const ink = Color(0xFF0F172A);
 const blue = Color(0xFF2563EB);
 const paper = Color(0xFFF0F5FC);
+const double kNewsCardImageHeight = 200;
+
+class AvatarPreset {
+  final String id;
+  final String label;
+  final List<Color> colors;
+  final IconData icon;
+
+  const AvatarPreset({
+    required this.id,
+    required this.label,
+    required this.colors,
+    required this.icon,
+  });
+}
+
+const List<AvatarPreset> avatarPresets = [
+  AvatarPreset(
+    id: 'preset:ocean',
+    label: 'Samudra',
+    colors: [Color(0xFF1D4ED8), Color(0xFF0EA5E9)],
+    icon: Icons.person_rounded,
+  ),
+  AvatarPreset(
+    id: 'preset:royal',
+    label: 'Biru Tua',
+    colors: [Color(0xFF312E81), Color(0xFF4F46E5)],
+    icon: Icons.shield_rounded,
+  ),
+  AvatarPreset(
+    id: 'preset:forest',
+    label: 'Zamrud',
+    colors: [Color(0xFF047857), Color(0xFF10B981)],
+    icon: Icons.eco_rounded,
+  ),
+  AvatarPreset(
+    id: 'preset:sunset',
+    label: 'Senja',
+    colors: [Color(0xFFC2410C), Color(0xFFF59E0B)],
+    icon: Icons.wb_sunny_rounded,
+  ),
+  AvatarPreset(
+    id: 'preset:berry',
+    label: 'Beri',
+    colors: [Color(0xFF9D174D), Color(0xFFEC4899)],
+    icon: Icons.auto_awesome_rounded,
+  ),
+  AvatarPreset(
+    id: 'preset:gold',
+    label: 'Emas',
+    colors: [Color(0xFF92400E), Color(0xFFEAB308)],
+    icon: Icons.star_rounded,
+  ),
+];
+
+AvatarPreset? findAvatarPreset(String url) {
+  final clean = url.trim();
+  for (final preset in avatarPresets) {
+    if (preset.id == clean) return preset;
+  }
+  return null;
+}
+
+class UserAvatar extends StatelessWidget {
+  final String name;
+  final String avatarUrl;
+  final double size;
+  final Color? borderColor;
+  final double borderWidth;
+
+  const UserAvatar({
+    super.key,
+    required this.name,
+    this.avatarUrl = '',
+    this.size = 44,
+    this.borderColor,
+    this.borderWidth = 0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final cleanUrl = avatarUrl.trim();
+    final preset = findAvatarPreset(cleanUrl);
+    final initial = name.trim().isEmpty ? 'U' : name.trim()[0].toUpperCase();
+
+    Widget fallback() {
+      return Container(
+        width: size,
+        height: size,
+        color: colors.primaryContainer,
+        child: Center(
+          child: Text(
+            initial,
+            style: TextStyle(
+              color: colors.onPrimaryContainer,
+              fontSize: size * 0.42,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      );
+    }
+
+    Widget content;
+    if (preset != null) {
+      content = Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: preset.colors,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Icon(
+          preset.icon,
+          color: Colors.white,
+          size: size * 0.52,
+        ),
+      );
+    } else if (cleanUrl.startsWith('https://') ||
+        cleanUrl.startsWith('http://')) {
+      content = Image.network(
+        cleanUrl,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, error, stack) => fallback(),
+        loadingBuilder: (_, child, progress) {
+          if (progress == null) return child;
+          return Container(
+            width: size,
+            height: size,
+            color: colors.primaryContainer,
+            child: Center(
+              child: SizedBox(
+                width: size * 0.35,
+                height: size * 0.35,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: colors.primary,
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    } else {
+      content = fallback();
+    }
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: borderWidth > 0
+            ? Border.all(
+                color: borderColor ?? colors.outlineVariant,
+                width: borderWidth,
+              )
+            : null,
+      ),
+      child: ClipOval(child: content),
+    );
+  }
+}
 
 const _indonesianMonths = [
   'Januari',
@@ -1045,82 +1214,55 @@ class NewsCard extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(15),
-          child: featured
-              ? Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                  children: [
-                    Stack(
-                      children: [
-                        NewsImage(
-                          str(article['image_url']),
-                          height: 240,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Stack(
+                children: [
+                  NewsImage(
+                    str(article['image_url']),
+                    height: kNewsCardImageHeight,
+                  ),
+                  if (featured)
+                    Positioned(
+                      top: 13,
+                      left: 13,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
                         ),
-
-                        Positioned(
-                          top: 13,
-                          left: 13,
-                          child: Container(
-                            padding:
-                                const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: blue,
-                              borderRadius:
-                                  BorderRadius.circular(10),
-                            ),
-                            child: const Row(
-                              mainAxisSize:
-                                  MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.local_fire_department,
-                                  color: Colors.white,
-                                  size: 17,
-                                ),
-                                SizedBox(width: 6),
-                                Text(
-                                  'TOP STORY',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight:
-                                        FontWeight.w800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                        decoration: BoxDecoration(
+                          color: blue,
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 18),
-
-                    info(context),
-                  ],
-                )
-              : Row(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 105,
-                      child: NewsImage(
-                        str(article['image_url']),
-                        height: 125,
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.local_fire_department,
+                              color: Colors.white,
+                              size: 17,
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              'TOP STORY',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-
-                    const SizedBox(width: 14),
-
-                    Expanded(
-                      child: info(context),
-                    ),
-                  ],
-                ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              info(context),
+            ],
+          ),
         ),
       ),
     );

@@ -321,10 +321,13 @@ class _HubState extends State<Hub> {
   // ==========================================
 
   Widget buildRoleBadge() {
+    final userName = str(api.user?['name']);
+    final avatarUrl = str(api.user?['avatar_url']);
+
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 13,
-        vertical: 10,
+      padding: EdgeInsets.symmetric(
+        horizontal: api.user != null ? 10 : 13,
+        vertical: api.user != null ? 7 : 10,
       ),
       decoration: BoxDecoration(
         color: colors.primaryContainer,
@@ -333,15 +336,18 @@ class _HubState extends State<Hub> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            api.admin
-                ? Icons.admin_panel_settings_rounded
-                : api.member
-                    ? Icons.verified_user_rounded
-                    : Icons.person_outline_rounded,
-            color: colors.onPrimaryContainer,
-            size: 18,
-          ),
+          if (api.user != null)
+            UserAvatar(
+              name: userName,
+              avatarUrl: avatarUrl,
+              size: 24,
+            )
+          else
+            Icon(
+              Icons.person_outline_rounded,
+              color: colors.onPrimaryContainer,
+              size: 18,
+            ),
 
           const SizedBox(width: 7),
 
@@ -725,6 +731,9 @@ class _HubState extends State<Hub> {
   Widget buildProfileWithTextSettings() {
     return ProfilePage(
       changed: changed,
+      profileUpdated: () {
+        if (mounted) setState(() {});
+      },
       textSettings: buildTextSettings(),
     );
   }

@@ -427,26 +427,15 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
   // AVATAR PENGGUNA
   // ==========================================
 
-  Widget buildAvatar(String name, {double size = 44}) {
-    final initial = name.trim().isEmpty ? 'U' : name.trim()[0].toUpperCase();
-
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: colors.primaryContainer,
-        borderRadius: BorderRadius.circular(size / 2),
-      ),
-      child: Center(
-        child: Text(
-          initial,
-          style: TextStyle(
-            color: colors.onPrimaryContainer,
-            fontSize: size * 0.42,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
+  Widget buildAvatar(
+    String name, {
+    String avatarUrl = '',
+    double size = 44,
+  }) {
+    return UserAvatar(
+      name: name,
+      avatarUrl: avatarUrl,
+      size: size,
     );
   }
 
@@ -966,7 +955,11 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          buildAvatar(userName, size: isReply ? 34 : 44),
+          buildAvatar(
+            userName,
+            avatarUrl: str(m['user_avatar']),
+            size: isReply ? 34 : 44,
+          ),
 
           const SizedBox(width: 12),
 

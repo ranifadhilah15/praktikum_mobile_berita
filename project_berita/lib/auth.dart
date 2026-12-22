@@ -976,11 +976,13 @@ class _AuthPageState extends State<AuthPage> {
 
 class ProfilePage extends StatefulWidget {
   final VoidCallback changed;
+  final VoidCallback? profileUpdated;
   final Widget? textSettings;
 
   const ProfilePage({
     super.key,
     required this.changed,
+    this.profileUpdated,
     this.textSettings,
   });
 
@@ -1151,10 +1153,61 @@ class _ProfilePageState extends State<ProfilePage> {
         r['data'] as Map,
       );
 
+      widget.profileUpdated?.call();
+
       if (mounted) {
         notice(
           context,
           'Profil berhasil diperbarui',
+        );
+      }
+    } catch (e) {
+      if (mounted) notice(context, e);
+    } finally {
+      if (mounted) {
+        setState(() => busy = false);
+      }
+    }
+  }
+
+  // ==========================================
+  // EDIT FOTO PROFIL
+  // ==========================================
+
+  Future<void> editAvatar() async {
+    if (busy) return;
+
+    final result = await showDialog<String>(
+      context: context,
+      builder: (_) => _AvatarPickerDialog(
+        userName: str(api.user?['name']),
+        initialAvatar: str(api.user?['avatar_url']).trim(),
+      ),
+    );
+
+    if (result == null || !mounted) return;
+
+    setState(() => busy = true);
+
+    try {
+      final r = await api.request(
+        'PUT',
+        'profile',
+        body: {'avatar_url': result},
+      );
+
+      api.user = Map<String, dynamic>.from(
+        r['data'] as Map,
+      );
+
+      widget.profileUpdated?.call();
+
+      if (mounted) {
+        notice(
+          context,
+          result.isEmpty
+              ? 'Foto profil dihapus'
+              : 'Foto profil berhasil diperbarui',
         );
       }
     } catch (e) {
@@ -1172,6 +1225,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Widget buildProfileHeader() {
     final userName = str(api.user?['name']);
+    final avatarUrl = str(api.user?['avatar_url']);
 
     return Container(
       width: double.infinity,
@@ -1194,39 +1248,37 @@ class _ProfilePageState extends State<ProfilePage> {
 
       child: Column(
         children: [
-          Container(
-            width: 100,
-            height: 100,
-
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(
-                alpha: 0.16,
+          Stack(
+            children: [
+              UserAvatar(
+                name: userName,
+                avatarUrl: avatarUrl,
+                size: 104,
+                borderColor: Colors.white.withValues(alpha: 0.4),
+                borderWidth: 3,
               ),
-
-              shape: BoxShape.circle,
-
-              border: Border.all(
-                color: Colors.white.withValues(
-                  alpha: 0.35,
-                ),
-
-                width: 3,
-              ),
-            ),
-
-            child: Center(
-              child: Text(
-                userName.trim().isEmpty
-                    ? 'U'
-                    : userName.trim()[0].toUpperCase(),
-
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 43,
-                  fontWeight: FontWeight.w900,
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Material(
+                  color: colors.surface,
+                  shape: const CircleBorder(),
+                  elevation: 2,
+                  child: InkWell(
+                    onTap: busy ? null : editAvatar,
+                    customBorder: const CircleBorder(),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Icon(
+                        Icons.camera_alt_rounded,
+                        size: 18,
+                        color: colors.primary,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
 
           const SizedBox(height: 20),
@@ -1399,6 +1451,24 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
           ),
+
+          const SizedBox(height: 10),
+
+          SizedBox(
+            width: double.infinity,
+
+            child: FilledButton.tonalIcon(
+              onPressed: busy ? null : editAvatar,
+
+              icon: const Icon(
+                Icons.photo_camera_outlined,
+              ),
+
+              label: const Text(
+                'Ubah Foto Profil',
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -1531,6 +1601,184 @@ class _ProfilePageState extends State<ProfilePage> {
               ],
             ),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Dialog pemilih foto profil yang mengelola siklus hidup controller secara aman.
+class _AvatarPickerDialog extends StatefulWidget {
+  final String userName;
+  final String initialAvatar;
+
+  const _AvatarPickerDialog({
+    required this.userName,
+    required this.initialAvatar,
+  });
+
+  @override
+  State<_AvatarPickerDialog> createState() => _AvatarPickerDialogState();
+}
+
+class _AvatarPickerDialogState extends State<_AvatarPickerDialog> {
+  final _avatarForm = GlobalKey<FormState>();
+  late final TextEditingController _urlController;
+  late String _selectedAvatar;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedAvatar = widget.initialAvatar;
+    _urlController = TextEditingController(
+      text: widget.initialAvatar.startsWith('preset:')
+          ? ''
+          : widget.initialAvatar,
+    );
+  }
+
+  @override
+  void dispose() {
+    _urlController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_avatarForm.currentState!.validate()) return;
+    final url = _urlController.text.trim();
+    final next = url.isNotEmpty
+        ? url
+        : _selectedAvatar.startsWith('preset:')
+            ? _selectedAvatar
+            : '';
+    Navigator.pop(context, next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+      ),
+      title: const Text(
+        'Ubah Foto Profil',
+        style: TextStyle(fontWeight: FontWeight.w800),
+      ),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _avatarForm,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: UserAvatar(
+                  name: widget.userName,
+                  avatarUrl: _selectedAvatar,
+                  size: 88,
+                  borderWidth: 2,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _urlController,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(
+                  labelText: 'URL Foto Profil (HTTPS)',
+                  hintText: 'https://contoh.com/foto.jpg',
+                  prefixIcon: Icon(Icons.link_rounded),
+                ),
+                onChanged: (value) {
+                  setState(() {
+                    final trimmed = value.trim();
+                    if (trimmed.isNotEmpty) {
+                      _selectedAvatar = trimmed;
+                    } else if (!_selectedAvatar.startsWith('preset:')) {
+                      _selectedAvatar = '';
+                    }
+                  });
+                },
+                validator: (s) {
+                  final text = (s ?? '').trim();
+                  if (text.isEmpty) return null;
+                  final uri = Uri.tryParse(text);
+                  if (uri == null ||
+                      uri.scheme != 'https' ||
+                      uri.host.isEmpty ||
+                      text.length > 500) {
+                    return 'Gunakan URL HTTPS yang valid (maks. 500 karakter)';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Atau pilih avatar bawaan:',
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                alignment: WrapAlignment.center,
+                children: avatarPresets.map((preset) {
+                  final active = _selectedAvatar == preset.id;
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(30),
+                    onTap: () {
+                      setState(() {
+                        _selectedAvatar = preset.id;
+                        _urlController.clear();
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: active ? colors.primary : Colors.transparent,
+                          width: 2.5,
+                        ),
+                      ),
+                      child: Tooltip(
+                        message: preset.label,
+                        child: UserAvatar(
+                          name: widget.userName,
+                          avatarUrl: preset.id,
+                          size: 42,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            setState(() {
+              _selectedAvatar = '';
+              _urlController.clear();
+            });
+          },
+          child: const Text('Hapus Foto'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: const Text('Simpan'),
         ),
       ],
     );
