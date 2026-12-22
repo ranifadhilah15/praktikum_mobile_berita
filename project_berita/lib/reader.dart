@@ -873,9 +873,7 @@ class _ReaderPageState extends State<ReaderPage> {
                         const SizedBox(height: 4),
 
                         Text(
-                          str(a['created_at'])
-                              .split(' ')
-                              .first,
+                          formatIndonesianDate(a['created_at']),
                           style: TextStyle(
                             color: colors.onSurfaceVariant,
                             fontSize: 11,
@@ -1857,7 +1855,10 @@ class ArticleBody extends StatelessWidget {
                   const SizedBox(height: 4),
 
                   Text(
-                    str(a['created_at']),
+                    formatIndonesianDate(
+                      a['created_at'],
+                      withTime: true,
+                    ),
                     style: TextStyle(
                       color: colors.onSurfaceVariant,
                       fontSize: 12,

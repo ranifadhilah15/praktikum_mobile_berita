@@ -237,7 +237,7 @@ class _HistoryPageState extends State<HistoryPage> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Dibaca: ${str(h['read_at'])}',
+                      'Dibaca: ${formatIndonesianDate(h['read_at'], withTime: true)}',
                       style: TextStyle(
                         color: colors.onSurfaceVariant,
                         fontSize: 12,

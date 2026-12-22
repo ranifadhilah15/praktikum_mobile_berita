@@ -955,7 +955,10 @@ class _ManagePageState extends State<ManagePage> {
                   const SizedBox(height: 7),
                   if (news)
                     Text(
-                      str(row['created_at']),
+                      formatIndonesianDate(
+                        row['created_at'],
+                        withTime: true,
+                      ),
                       style: TextStyle(
                         color: colors.onSurfaceVariant,
                         fontSize: 12,
@@ -991,7 +994,10 @@ class _ManagePageState extends State<ManagePage> {
                     ),
                     const SizedBox(height: 7),
                     Text(
-                      str(row['created_at']),
+                      formatIndonesianDate(
+                        row['created_at'],
+                        withTime: true,
+                      ),
                       style: TextStyle(
                         color: colors.onSurfaceVariant,
                         fontSize: 11,
@@ -2320,7 +2326,7 @@ class _CommentReportsPageState
               ),
 
             Text(
-              "Dilaporkan: ${str(row['created_at'])}",
+              "Dilaporkan: ${formatIndonesianDate(row['created_at'], withTime: true)}",
               style: TextStyle(
                 color: colors.onSurfaceVariant,
               ),
@@ -2329,7 +2335,7 @@ class _CommentReportsPageState
             if (str(row['reviewed_at']).isNotEmpty)
               Text(
                 "Ditinjau: "
-                "${str(row['reviewed_at'])}",
+                "${formatIndonesianDate(row['reviewed_at'], withTime: true)}",
               ),
 
             // Tindakan hanya untuk laporan pending.

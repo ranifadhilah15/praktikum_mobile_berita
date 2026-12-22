@@ -9,6 +9,20 @@ void main() {
     expect(newsDarkTheme.brightness, Brightness.dark);
   });
 
+  test('formatIndonesianDate memformat tanggal ke format Indonesia', () {
+    expect(
+      formatIndonesianDate('2026-12-14 09:05:30'),
+      '14 Desember 2026',
+    );
+    expect(
+      formatIndonesianDate('2026-12-14 09:05:30', withTime: true),
+      '14 Desember 2026 • 09:05',
+    );
+    expect(formatIndonesianDate('2026-01-05'), '5 Januari 2026');
+    expect(formatIndonesianDate(''), '');
+    expect(formatIndonesianDate(null), '');
+  });
+
   testWidgets('Beranda menampilkan sapaan sesuai nama member yang login', (
     tester,
   ) async {

@@ -6,6 +6,38 @@ const ink = Color(0xFF0F172A);
 const blue = Color(0xFF2563EB);
 const paper = Color(0xFFF0F5FC);
 
+const _indonesianMonths = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+/// Formats a timestamp or ISO date string into Indonesian display format.
+String formatIndonesianDate(Object? value, {bool withTime = false}) {
+  final raw = str(value).trim();
+  if (raw.isEmpty) return '';
+
+  final date = DateTime.tryParse(raw);
+  if (date == null) return raw;
+
+  final base =
+      '${date.day} ${_indonesianMonths[date.month - 1]} ${date.year}';
+  if (!withTime) return base;
+
+  final hour = date.hour.toString().padLeft(2, '0');
+  final minute = date.minute.toString().padLeft(2, '0');
+  return '$base • $hour:$minute';
+}
+
 // WARNA SETIAP KATEGORI
 Color categoryColor(String name) {
   final category = name.toLowerCase().trim();
@@ -1138,7 +1170,7 @@ class NewsCard extends StatelessWidget {
 
         Text(
           '${article['author']} • '
-          '${str(article['created_at']).split(' ').first}',
+          '${formatIndonesianDate(article['created_at'])}',
           style: TextStyle(
             color: colors.onSurfaceVariant,
             fontSize: 12,

@@ -455,33 +455,7 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
   // ==========================================
 
   String formatDate(Object? value) {
-    final raw = str(value);
-    final date = DateTime.tryParse(raw);
-
-    if (date == null) return raw;
-
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'Mei',
-      'Jun',
-      'Jul',
-      'Agu',
-      'Sep',
-      'Okt',
-      'Nov',
-      'Des',
-    ];
-
-    final hour = date.hour.toString().padLeft(2, '0');
-
-    final minute = date.minute.toString().padLeft(2, '0');
-
-    return '${date.day} '
-        '${months[date.month - 1]} '
-        '${date.year} â€¢ $hour:$minute';
+    return formatIndonesianDate(value, withTime: true);
   }
 
   // ==========================================

@@ -257,7 +257,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      str(n['created_at']),
+                      formatIndonesianDate(
+                        n['created_at'],
+                        withTime: true,
+                      ),
                       style: TextStyle(
                         color: colors.onSurfaceVariant,
                         fontSize: 12,
