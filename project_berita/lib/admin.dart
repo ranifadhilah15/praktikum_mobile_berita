@@ -953,14 +953,28 @@ class _ManagePageState extends State<ManagePage> {
                     ),
                   ),
                   const SizedBox(height: 7),
-                  if (news)
+                  if (news) ...[
+                    Text(
+                      str(row['summary']).trim().isNotEmpty
+                          ? str(row['summary'])
+                          : str(row['content']),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
                     Text(
                       str(row['created_at']),
                       style: TextStyle(
                         color: colors.onSurfaceVariant,
                         fontSize: 12,
                       ),
-                    )
+                    ),
+                  ]
                   else if (cats)
                     Text(
                       'Kategori berita',
