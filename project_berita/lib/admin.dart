@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+
 import 'api.dart';
 import 'ui.dart';
 import 'reader.dart';
@@ -20,8 +21,7 @@ class _DashboardState extends State<Dashboard> {
 
   ColorScheme get colors => Theme.of(context).colorScheme;
 
-  bool get isDark =>
-      Theme.of(context).brightness == Brightness.dark;
+  bool get isDark => Theme.of(context).brightness == Brightness.dark;
 
   @override
   void initState() {
@@ -51,11 +51,7 @@ class _DashboardState extends State<Dashboard> {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF172554),
-            Color(0xFF1D4ED8),
-            Color(0xFF2563EB),
-          ],
+          colors: [Color(0xFF172554), Color(0xFF1D4ED8), Color(0xFF2563EB)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -176,9 +172,7 @@ class _DashboardState extends State<Dashboard> {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: colors.outlineVariant,
-        ),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,16 +181,10 @@ class _DashboardState extends State<Dashboard> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: accent.withValues(
-                alpha: isDark ? 0.23 : 0.10,
-              ),
+              color: accent.withValues(alpha: isDark ? 0.23 : 0.10),
               borderRadius: BorderRadius.circular(15),
             ),
-            child: Icon(
-              icon,
-              color: foreground,
-              size: 26,
-            ),
+            child: Icon(icon, color: foreground, size: 26),
           ),
           const Spacer(),
           Text(
@@ -239,9 +227,7 @@ class _DashboardState extends State<Dashboard> {
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: colors.outlineVariant,
-        ),
+        side: BorderSide(color: colors.outlineVariant),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.all(16),
@@ -252,10 +238,7 @@ class _DashboardState extends State<Dashboard> {
             color: colors.primaryContainer,
             borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(
-            icon,
-            color: colors.onPrimaryContainer,
-          ),
+          child: Icon(icon, color: colors.onPrimaryContainer),
         ),
         title: Text(
           title,
@@ -266,24 +249,18 @@ class _DashboardState extends State<Dashboard> {
         ),
         subtitle: Text(
           description,
-          style: TextStyle(
-            color: colors.onSurfaceVariant,
-            fontSize: 12,
-          ),
+          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
         ),
-        trailing: Icon(
-          Icons.chevron_right_rounded,
-          color: colors.primary,
-        ),
+        trailing: Icon(Icons.chevron_right_rounded, color: colors.primary),
         onTap: () async {
           await Navigator.push(
             context,
             MaterialPageRoute(
               builder: (_) => Scaffold(
-                appBar: AppBar(
-                  title: Text(title),
-                ),
-                body: type == 'article_stats' ? const NewsStatisticsPage() : type == 'admin_comment_reports'
+                appBar: AppBar(title: Text(title)),
+                body: type == 'article_stats'
+                    ? const NewsStatisticsPage()
+                    : type == 'admin_comment_reports'
                     ? const CommentReportsPage()
                     : ManagePage(type),
               ),
@@ -306,16 +283,11 @@ class _DashboardState extends State<Dashboard> {
       future: future,
       builder: (c, s) {
         if (s.connectionState != ConnectionState.done) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (s.hasError) {
-          return LoadError(
-            s.error!,
-            () => setState(reload),
-          );
+          return LoadError(s.error!, () => setState(reload));
         }
 
         final data = s.data!['data'] as Map;
@@ -328,12 +300,9 @@ class _DashboardState extends State<Dashboard> {
             children: [
               Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 1200,
-                  ),
+                  constraints: const BoxConstraints(maxWidth: 1200),
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       buildHeader(),
                       const SizedBox(height: 28),
@@ -375,16 +344,15 @@ class _DashboardState extends State<Dashboard> {
                           final columns = width >= 950
                               ? 5
                               : width >= 650
-                                  ? 3
-                                  : width >= 280
-                                      ? 2
-                                      : 1;
+                              ? 3
+                              : width >= 280
+                              ? 2
+                              : 1;
 
                           return GridView.count(
                             crossAxisCount: columns,
                             shrinkWrap: true,
-                            physics:
-                                const NeverScrollableScrollPhysics(),
+                            physics: const NeverScrollableScrollPhysics(),
                             mainAxisExtent: 165,
                             crossAxisSpacing: 12,
                             mainAxisSpacing: 12,
@@ -467,8 +435,7 @@ class _DashboardState extends State<Dashboard> {
                         Icons.analytics_outlined,
                       ),
 
-// MENU BARU LAPORAN KOMENTAR
-
+                      // MENU BARU LAPORAN KOMENTAR
                       buildQuickMenu(
                         'Laporan Komentar',
                         'Tinjau laporan dari member.',
@@ -484,7 +451,7 @@ class _DashboardState extends State<Dashboard> {
                       ),
                       const SizedBox(height: 25),
                       Text(
-                        'Â© 2026 NewsHub â€¢ Admin Panel',
+                        '© 2026 NewsHub • Admin Panel',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
@@ -510,10 +477,7 @@ class _DashboardState extends State<Dashboard> {
 class ManagePage extends StatefulWidget {
   final String type;
 
-  const ManagePage(
-    this.type, {
-    super.key,
-  });
+  const ManagePage(this.type, {super.key});
 
   @override
   State<ManagePage> createState() => _ManagePageState();
@@ -539,26 +503,26 @@ class _ManagePageState extends State<ManagePage> {
   String get label => news
       ? 'Berita'
       : cats
-          ? 'Kategori'
-          : moderation
-              ? 'Komentar'
-              : 'Member';
+      ? 'Kategori'
+      : moderation
+      ? 'Komentar'
+      : 'Member';
 
   IconData get pageIcon => news
       ? Icons.newspaper_rounded
       : cats
-          ? Icons.category_rounded
-          : moderation
-              ? Icons.forum_rounded
-              : Icons.people_alt_rounded;
+      ? Icons.category_rounded
+      : moderation
+      ? Icons.forum_rounded
+      : Icons.people_alt_rounded;
 
   String get description => news
       ? 'Kelola seluruh artikel yang diterbitkan.'
       : cats
-          ? 'Atur kategori untuk mengelompokkan berita.'
-          : moderation
-              ? 'Pantau dan moderasi komentar pembaca.'
-              : 'Kelola akun member NewsHub.';
+      ? 'Atur kategori untuk mengelompokkan berita.'
+      : moderation
+      ? 'Pantau dan moderasi komentar pembaca.'
+      : 'Kelola akun member NewsHub.';
 
   @override
   void initState() {
@@ -594,9 +558,7 @@ class _ManagePageState extends State<ManagePage> {
     if (news) {
       final changed = await Navigator.push<bool>(
         context,
-        MaterialPageRoute(
-          builder: (_) => ArticleEditor(row: row),
-        ),
+        MaterialPageRoute(builder: (_) => ArticleEditor(row: row)),
       );
 
       if (changed == true && mounted) {
@@ -608,16 +570,153 @@ class _ManagePageState extends State<ManagePage> {
 
     if (!cats) return;
 
+        String selectedIcon = getCategoryIconOption(
+      str(row?['name']),
+      str(row?['icon']),
+    ).key;
+
+    String categoryName = str(row?['name']);
+    final categoryForm = GlobalKey<FormState>();
+
     final value = await showDialog<String>(
       context: context,
-      builder: (_) => NameDialog(
-        initial: str(row?['name']),
-        title: row == null
-            ? 'Tambah Kategori'
-            : 'Edit Kategori',
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, updateDialog) {
+          final option = getCategoryIconOption(
+            categoryName,
+            selectedIcon,
+          );
+
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+            title: Text(
+              row == null
+                  ? 'Tambah Kategori'
+                  : 'Edit Kategori',
+            ),
+            content: SizedBox(
+              width: 600,
+              child: SingleChildScrollView(
+                child: Form(
+                  key: categoryForm,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment:
+                        CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        initialValue: categoryName,
+                        maxLength: 60,
+                        textCapitalization:
+                            TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          labelText: 'Nama kategori',
+                          hintText: 'Masukkan nama kategori',
+                          prefixIcon: Icon(
+                            Icons.label_outline_rounded,
+                          ),
+                        ),
+                        onChanged: (value) {
+                          updateDialog(() {
+                            categoryName = value;
+                          });
+                        },
+                        validator: (value) {
+                          final name = (value ?? '').trim();
+
+                          if (name.length < 2) {
+                            return 'Minimal 2 karakter';
+                          }
+
+                          if (name.length > 60) {
+                            return 'Maksimal 60 karakter';
+                          }
+
+                          return null;
+                        },
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      CategoryIconPicker(
+                        selected: selectedIcon,
+                        onChanged: (value) {
+                          updateDialog(() {
+                            selectedIcon = value;
+                          });
+                        },
+                      ),
+
+                      const SizedBox(height: 18),
+
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: option.color.withValues(
+                            alpha: 0.12,
+                          ),
+                          borderRadius:
+                              BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              option.icon,
+                              color: option.color,
+                              size: 32,
+                            ),
+
+                            const SizedBox(width: 14),
+
+                            Expanded(
+                              child: Text(
+                                categoryName.trim().isEmpty
+                                    ? 'Nama Kategori'
+                                    : categoryName.trim(),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                },
+                child: const Text('Batal'),
+              ),
+
+              FilledButton.icon(
+                onPressed: () {
+                  if (!categoryForm.currentState!.validate()) {
+                    return;
+                  }
+
+                  Navigator.pop(
+                    dialogContext,
+                    categoryName.trim(),
+                  );
+                },
+                icon: const Icon(Icons.check_rounded),
+                label: const Text('Simpan'),
+              ),
+            ],
+          );
+        },
       ),
     );
-
     if (value == null || !mounted) return;
 
     setState(() => busy = true);
@@ -627,16 +726,11 @@ class _ManagePageState extends State<ManagePage> {
         row == null ? 'POST' : 'PUT',
         'categories',
         id: row == null ? null : number(row['id']),
-        body: {
-          'name': value.trim(),
-        },
+        body: {'name': value.trim(), 'icon': selectedIcon},
       );
 
       if (mounted) {
-        notice(
-          context,
-          'Kategori berhasil disimpan.',
-        );
+        notice(context, 'Kategori berhasil disimpan.');
 
         setState(reload);
       }
@@ -660,7 +754,7 @@ class _ManagePageState extends State<ManagePage> {
       context,
       'Hapus $label?',
       'Data terkait dapat ikut terhapus. '
-      'Apakah Anda yakin ingin melanjutkan?',
+          'Apakah Anda yakin ingin melanjutkan?',
     );
 
     if (!approved || !mounted) return;
@@ -675,10 +769,7 @@ class _ManagePageState extends State<ManagePage> {
       );
 
       if (mounted) {
-        notice(
-          context,
-          '$label berhasil dihapus.',
-        );
+        notice(context, '$label berhasil dihapus.');
 
         setState(reload);
       }
@@ -709,11 +800,7 @@ class _ManagePageState extends State<ManagePage> {
         row['comment'],
       ];
 
-      return values.any(
-        (value) => str(value)
-            .toLowerCase()
-            .contains(keyword),
-      );
+      return values.any((value) => str(value).toLowerCase().contains(keyword));
     }).toList();
   }
 
@@ -727,9 +814,7 @@ class _ManagePageState extends State<ManagePage> {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(23),
-        border: Border.all(
-          color: colors.outlineVariant,
-        ),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -753,8 +838,7 @@ class _ManagePageState extends State<ManagePage> {
               const SizedBox(width: 13),
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Kelola $label',
@@ -802,15 +886,10 @@ class _ManagePageState extends State<ManagePage> {
             onChanged: (value) {
               setState(() => search = value);
             },
-            style: TextStyle(
-              color: colors.onSurface,
-            ),
+            style: TextStyle(color: colors.onSurface),
             decoration: InputDecoration(
               hintText: 'Cari ${label.toLowerCase()}...',
-              prefixIcon: Icon(
-                Icons.search_rounded,
-                color: colors.primary,
-              ),
+              prefixIcon: Icon(Icons.search_rounded, color: colors.primary),
               suffixIcon: search.isNotEmpty
                   ? IconButton(
                       onPressed: () {
@@ -820,9 +899,7 @@ class _ManagePageState extends State<ManagePage> {
                           search = '';
                         });
                       },
-                      icon: const Icon(
-                        Icons.close_rounded,
-                      ),
+                      icon: const Icon(Icons.close_rounded),
                     )
                   : null,
             ),
@@ -847,10 +924,7 @@ class _ManagePageState extends State<ManagePage> {
         height: 85,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(13),
-          child: NewsImage(
-            str(row['image_url']),
-            height: 85,
-          ),
+          child: NewsImage(str(row['image_url']), height: 85),
         ),
       );
     }
@@ -858,7 +932,7 @@ class _ManagePageState extends State<ManagePage> {
     if (cats) {
       final name = str(row['name']);
 
-      final accent = categoryColor(name);
+      final accent = categoryColor(name, str(row['icon']));
 
       return Container(
         width: 55,
@@ -868,8 +942,8 @@ class _ManagePageState extends State<ManagePage> {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Icon(
-          categoryIcon(name),
-          color: categoryTextColor(context, name),
+          categoryIcon(name, str(row['icon'])),
+          color: categoryTextColor(context, name, str(row['icon'])),
           size: 28,
         ),
       );
@@ -911,18 +985,14 @@ class _ManagePageState extends State<ManagePage> {
   // ==========================================
 
   Widget buildDataCard(Json row) {
-    final title = str(
-      news ? row['title'] : row['name'],
-    );
+    final title = str(news ? row['title'] : row['name']);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 13),
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: colors.outlineVariant,
-        ),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.all(15),
@@ -933,12 +1003,12 @@ class _ManagePageState extends State<ManagePage> {
             const SizedBox(width: 14),
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (news) ...[
                     CategoryBadge(
                       str(row['category']),
+                      iconKey: str(row['category_icon']),
                     ),
                     const SizedBox(height: 8),
                   ],
@@ -1064,39 +1134,25 @@ class _ManagePageState extends State<ManagePage> {
                                     context,
                                     MaterialPageRoute(
                                       builder: (_) =>
-                                          BasicDetail(
-                                        number(row['id']),
-                                      ),
+                                          BasicDetail(number(row['id'])),
                                     ),
                                   );
                                 },
-                          icon: const Icon(
-                            Icons.visibility_outlined,
-                            size: 17,
-                          ),
+                          icon: const Icon(Icons.visibility_outlined, size: 17),
                           label: const Text('Lihat'),
                         ),
                       if (news || cats)
                         OutlinedButton.icon(
-                          onPressed: busy
-                              ? null
-                              : () => edit(row),
-                          icon: const Icon(
-                            Icons.edit_outlined,
-                            size: 17,
-                          ),
+                          onPressed: busy ? null : () => edit(row),
+                          icon: const Icon(Icons.edit_outlined, size: 17),
                           label: const Text('Edit'),
                         ),
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: colors.error,
-                          side: BorderSide(
-                            color: colors.error,
-                          ),
+                          side: BorderSide(color: colors.error),
                         ),
-                        onPressed: busy
-                            ? null
-                            : () => remove(row),
+                        onPressed: busy ? null : () => remove(row),
                         icon: const Icon(
                           Icons.delete_outline_rounded,
                           size: 17,
@@ -1120,9 +1176,7 @@ class _ManagePageState extends State<ManagePage> {
 
   Widget buildEmpty() {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        vertical: 45,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 45),
       child: Column(
         children: [
           Container(
@@ -1133,18 +1187,14 @@ class _ManagePageState extends State<ManagePage> {
               borderRadius: BorderRadius.circular(26),
             ),
             child: Icon(
-              search.isEmpty
-                  ? Icons.inbox_outlined
-                  : Icons.search_off_rounded,
+              search.isEmpty ? Icons.inbox_outlined : Icons.search_off_rounded,
               color: colors.onPrimaryContainer,
               size: 42,
             ),
           ),
           const SizedBox(height: 20),
           Text(
-            search.isEmpty
-                ? 'Belum Ada Data'
-                : 'Data Tidak Ditemukan',
+            search.isEmpty ? 'Belum Ada Data' : 'Data Tidak Ditemukan',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: colors.onSurface,
@@ -1156,13 +1206,10 @@ class _ManagePageState extends State<ManagePage> {
           Text(
             search.isEmpty
                 ? 'Belum ada ${label.toLowerCase()} '
-                    'yang tersedia.'
+                      'yang tersedia.'
                 : 'Coba gunakan kata kunci yang berbeda.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: colors.onSurfaceVariant,
-              fontSize: 13,
-            ),
+            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
           ),
         ],
       ),
@@ -1179,16 +1226,11 @@ class _ManagePageState extends State<ManagePage> {
       future: future,
       builder: (c, s) {
         if (s.connectionState != ConnectionState.done) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (s.hasError) {
-          return LoadError(
-            s.error!,
-            () => setState(reload),
-          );
+          return LoadError(s.error!, () => setState(reload));
         }
 
         final allRows = s.data ?? <Json>[];
@@ -1198,18 +1240,14 @@ class _ManagePageState extends State<ManagePage> {
         return RefreshIndicator(
           onRefresh: refresh,
           child: ListView(
-            physics:
-                const AlwaysScrollableScrollPhysics(),
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(20),
             children: [
               Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 1100,
-                  ),
+                  constraints: const BoxConstraints(maxWidth: 1100),
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       buildHeader(),
                       const SizedBox(height: 23),
@@ -1226,21 +1264,18 @@ class _ManagePageState extends State<ManagePage> {
                             ),
                           ),
                           Container(
-                            padding:
-                                const EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: 13,
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
                               color: colors.primaryContainer,
-                              borderRadius:
-                                  BorderRadius.circular(30),
+                              borderRadius: BorderRadius.circular(30),
                             ),
                             child: Text(
                               '${rows.length} data',
                               style: TextStyle(
-                                color:
-                                    colors.onPrimaryContainer,
+                                color: colors.onPrimaryContainer,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -1255,7 +1290,7 @@ class _ManagePageState extends State<ManagePage> {
                         ...rows.map(buildDataCard),
                       const SizedBox(height: 25),
                       Text(
-                        'Â© 2026 NewsHub â€¢ Admin Panel',
+                        '© 2026 NewsHub • Admin Panel',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
@@ -1282,11 +1317,7 @@ class NameDialog extends StatefulWidget {
   final String initial;
   final String title;
 
-  const NameDialog({
-    super.key,
-    required this.initial,
-    required this.title,
-  });
+  const NameDialog({super.key, required this.initial, required this.title});
 
   @override
   State<NameDialog> createState() => _NameDialogState();
@@ -1295,9 +1326,7 @@ class NameDialog extends StatefulWidget {
 class _NameDialogState extends State<NameDialog> {
   final form = GlobalKey<FormState>();
 
-  late final ctrl = TextEditingController(
-    text: widget.initial,
-  );
+  late final ctrl = TextEditingController(text: widget.initial);
 
   @override
   void dispose() {
@@ -1308,10 +1337,7 @@ class _NameDialogState extends State<NameDialog> {
   void save() {
     if (!form.currentState!.validate()) return;
 
-    Navigator.pop(
-      context,
-      ctrl.text.trim(),
-    );
+    Navigator.pop(context, ctrl.text.trim());
   }
 
   @override
@@ -1319,21 +1345,12 @@ class _NameDialogState extends State<NameDialog> {
     final colors = Theme.of(context).colorScheme;
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(25),
-      ),
-      icon: Icon(
-        Icons.category_rounded,
-        color: colors.primary,
-        size: 38,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+      icon: Icon(Icons.category_rounded, color: colors.primary, size: 38),
       title: Text(
         widget.title,
         textAlign: TextAlign.center,
-        style: TextStyle(
-          color: colors.onSurface,
-          fontWeight: FontWeight.w800,
-        ),
+        style: TextStyle(color: colors.onSurface, fontWeight: FontWeight.w800),
       ),
       content: Form(
         key: form,
@@ -1341,16 +1358,11 @@ class _NameDialogState extends State<NameDialog> {
           controller: ctrl,
           autofocus: true,
           maxLength: 60,
-          textCapitalization:
-              TextCapitalization.words,
-          style: TextStyle(
-            color: colors.onSurface,
-          ),
+          textCapitalization: TextCapitalization.words,
+          style: TextStyle(color: colors.onSurface),
           decoration: const InputDecoration(
             labelText: 'Nama kategori',
-            prefixIcon: Icon(
-              Icons.label_outline_rounded,
-            ),
+            prefixIcon: Icon(Icons.label_outline_rounded),
           ),
           validator: (value) {
             final name = (value ?? '').trim();
@@ -1390,26 +1402,18 @@ class _NameDialogState extends State<NameDialog> {
 class ArticleEditor extends StatefulWidget {
   final Json? row;
 
-  const ArticleEditor({
-    super.key,
-    this.row,
-  });
+  const ArticleEditor({super.key, this.row});
 
   @override
-  State<ArticleEditor> createState() =>
-      _ArticleEditorState();
+  State<ArticleEditor> createState() => _ArticleEditorState();
 }
 
 class _ArticleEditorState extends State<ArticleEditor> {
   final form = GlobalKey<FormState>();
 
-  late final title = TextEditingController(
-    text: str(widget.row?['title']),
-  );
+  late final title = TextEditingController(text: str(widget.row?['title']));
 
-  late final content = TextEditingController(
-    text: str(widget.row?['content']),
-  );
+  late final content = TextEditingController(text: str(widget.row?['content']));
 
   final List<TextEditingController> imageCtrls = [];
 
@@ -1427,9 +1431,7 @@ class _ArticleEditorState extends State<ArticleEditor> {
   void initState() {
     super.initState();
 
-    category = widget.row == null
-        ? null
-        : number(widget.row!['category_id']);
+    category = widget.row == null ? null : number(widget.row!['category_id']);
 
     final initialImages = widget.row == null
         ? <String>[]
@@ -1456,10 +1458,8 @@ class _ArticleEditorState extends State<ArticleEditor> {
     super.dispose();
   }
 
-  List<String> get collectedImages => imageCtrls
-      .map((c) => c.text.trim())
-      .where((u) => u.isNotEmpty)
-      .toList();
+  List<String> get collectedImages =>
+      imageCtrls.map((c) => c.text.trim()).where((u) => u.isNotEmpty).toList();
 
   void addImageField() {
     setState(() {
@@ -1506,9 +1506,7 @@ class _ArticleEditorState extends State<ArticleEditor> {
       await api.request(
         editing ? 'PUT' : 'POST',
         'articles',
-        id: editing
-            ? number(widget.row!['id'])
-            : null,
+        id: editing ? number(widget.row!['id']) : null,
         body: {
           'title': title.text.trim(),
           'content': content.text.trim(),
@@ -1562,10 +1560,7 @@ class _ArticleEditorState extends State<ArticleEditor> {
       padding: const EdgeInsets.all(25),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF172554),
-            Color(0xFF2563EB),
-          ],
+          colors: [Color(0xFF172554), Color(0xFF2563EB)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -1582,18 +1577,14 @@ class _ArticleEditorState extends State<ArticleEditor> {
               borderRadius: BorderRadius.circular(17),
             ),
             child: Icon(
-              editing
-                  ? Icons.edit_note_rounded
-                  : Icons.post_add_rounded,
+              editing ? Icons.edit_note_rounded : Icons.post_add_rounded,
               color: Colors.white,
               size: 32,
             ),
           ),
           const SizedBox(height: 20),
           Text(
-            editing
-                ? 'Edit Berita'
-                : 'Tulis Berita Baru',
+            editing ? 'Edit Berita' : 'Tulis Berita Baru',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 29,
@@ -1620,9 +1611,7 @@ class _ArticleEditorState extends State<ArticleEditor> {
   // ==========================================
 
   Widget buildEditorForm(List<Json> rows) {
-    final selected = rows.any(
-      (r) => number(r['id']) == category,
-    )
+    final selected = rows.any((r) => number(r['id']) == category)
         ? category
         : null;
 
@@ -1632,15 +1621,12 @@ class _ArticleEditorState extends State<ArticleEditor> {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: colors.outlineVariant,
-        ),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Form(
         key: form,
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               'Informasi Berita',
@@ -1653,10 +1639,7 @@ class _ArticleEditorState extends State<ArticleEditor> {
             const SizedBox(height: 8),
             Text(
               'Lengkapi informasi sebelum berita diterbitkan.',
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-                fontSize: 13,
-              ),
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
             ),
             const SizedBox(height: 25),
             buildLabel('Judul Berita'),
@@ -1665,19 +1648,13 @@ class _ArticleEditorState extends State<ArticleEditor> {
               controller: title,
               enabled: !busy,
               maxLength: 180,
-              style: TextStyle(
-                color: colors.onSurface,
-              ),
+              style: TextStyle(color: colors.onSurface),
               decoration: const InputDecoration(
                 hintText: 'Masukkan judul berita',
-                prefixIcon: Icon(
-                  Icons.title_rounded,
-                ),
+                prefixIcon: Icon(Icons.title_rounded),
               ),
               validator: (value) =>
-                  (value ?? '').trim().length < 5
-                      ? 'Minimal 5 karakter'
-                      : null,
+                  (value ?? '').trim().length < 5 ? 'Minimal 5 karakter' : null,
             ),
             const SizedBox(height: 15),
             buildLabel('Kategori Berita'),
@@ -1686,15 +1663,10 @@ class _ArticleEditorState extends State<ArticleEditor> {
               initialValue: selected,
               isExpanded: true,
               dropdownColor: colors.surface,
-              style: TextStyle(
-                color: colors.onSurface,
-                fontSize: 14,
-              ),
+              style: TextStyle(color: colors.onSurface, fontSize: 14),
               decoration: const InputDecoration(
                 hintText: 'Pilih kategori',
-                prefixIcon: Icon(
-                  Icons.category_outlined,
-                ),
+                prefixIcon: Icon(Icons.category_outlined),
               ),
               items: rows.map((r) {
                 final name = str(r['name']);
@@ -1704,19 +1676,13 @@ class _ArticleEditorState extends State<ArticleEditor> {
                   child: Row(
                     children: [
                       Icon(
-                        categoryIcon(name),
-                        color: categoryTextColor(
-                          context,
-                          name,
-                        ),
+                        categoryIcon(name, str(r['icon'])),
+                        color: categoryTextColor(context, name, str(r['icon'])),
                         size: 20,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(
-                          name,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        child: Text(name, overflow: TextOverflow.ellipsis),
                       ),
                     ],
                   ),
@@ -1730,16 +1696,12 @@ class _ArticleEditorState extends State<ArticleEditor> {
                       });
                     },
               validator: (value) =>
-                  value == null
-                      ? 'Pilih kategori berita'
-                      : null,
+                  value == null ? 'Pilih kategori berita' : null,
             ),
             const SizedBox(height: 23),
             Row(
               children: [
-                Expanded(
-                  child: buildLabel('URL Gambar Berita'),
-                ),
+                Expanded(child: buildLabel('URL Gambar Berita')),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -1747,8 +1709,7 @@ class _ArticleEditorState extends State<ArticleEditor> {
                   ),
                   decoration: BoxDecoration(
                     color: colors.primaryContainer,
-                    borderRadius:
-                        BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     collectedImages.isEmpty
@@ -1768,10 +1729,7 @@ class _ArticleEditorState extends State<ArticleEditor> {
 
             Text(
               'Foto pertama menjadi sampul berita. Tambahkan beberapa URL HTTPS untuk menampilkan slide.',
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
             ),
 
             const SizedBox(height: 12),
@@ -1784,26 +1742,20 @@ class _ArticleEditorState extends State<ArticleEditor> {
                 key: ObjectKey(ctrl),
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Row(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: TextFormField(
                         controller: ctrl,
                         enabled: !busy,
                         keyboardType: TextInputType.url,
-                        style: TextStyle(
-                          color: colors.onSurface,
-                        ),
+                        style: TextStyle(color: colors.onSurface),
                         decoration: InputDecoration(
                           labelText: i == 0
                               ? 'Foto Utama (Sampul)'
                               : 'Foto Slide ${i + 1}',
-                          hintText:
-                              'https://contoh.com/gambar.jpg',
-                          prefixIcon: const Icon(
-                            Icons.image_outlined,
-                          ),
+                          hintText: 'https://contoh.com/gambar.jpg',
+                          prefixIcon: const Icon(Icons.image_outlined),
                         ),
                         onChanged: (_) => setState(() {}),
                         validator: (value) {
@@ -1831,19 +1783,16 @@ class _ArticleEditorState extends State<ArticleEditor> {
                     if (imageCtrls.length > 1) ...[
                       const SizedBox(width: 4),
                       Padding(
-                        padding:
-                            const EdgeInsets.only(top: 6),
+                        padding: const EdgeInsets.only(top: 6),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
                               tooltip: 'Geser ke atas',
-                              visualDensity:
-                                  VisualDensity.compact,
+                              visualDensity: VisualDensity.compact,
                               onPressed: busy || i == 0
                                   ? null
-                                  : () =>
-                                      moveImageField(i, -1),
+                                  : () => moveImageField(i, -1),
                               icon: const Icon(
                                 Icons.keyboard_arrow_up_rounded,
                                 size: 20,
@@ -1851,17 +1800,12 @@ class _ArticleEditorState extends State<ArticleEditor> {
                             ),
                             IconButton(
                               tooltip: 'Geser ke bawah',
-                              visualDensity:
-                                  VisualDensity.compact,
-                              onPressed: busy ||
-                                      i ==
-                                          imageCtrls.length - 1
+                              visualDensity: VisualDensity.compact,
+                              onPressed: busy || i == imageCtrls.length - 1
                                   ? null
-                                  : () =>
-                                      moveImageField(i, 1),
+                                  : () => moveImageField(i, 1),
                               icon: const Icon(
-                                Icons
-                                    .keyboard_arrow_down_rounded,
+                                Icons.keyboard_arrow_down_rounded,
                                 size: 20,
                               ),
                             ),
@@ -1876,9 +1820,7 @@ class _ArticleEditorState extends State<ArticleEditor> {
                         tooltip: imageCtrls.length > 1
                             ? 'Hapus URL gambar'
                             : 'Kosongkan URL',
-                        onPressed: busy
-                            ? null
-                            : () => removeImageField(i),
+                        onPressed: busy ? null : () => removeImageField(i),
                         icon: Icon(
                           Icons.delete_outline_rounded,
                           color: colors.error,
@@ -1894,19 +1836,14 @@ class _ArticleEditorState extends State<ArticleEditor> {
               alignment: Alignment.centerLeft,
               child: OutlinedButton.icon(
                 onPressed: busy ? null : addImageField,
-                icon: const Icon(
-                  Icons.add_photo_alternate_outlined,
-                ),
+                icon: const Icon(Icons.add_photo_alternate_outlined),
                 label: const Text('Tambah Foto Slide'),
               ),
             ),
             const SizedBox(height: 20),
             buildLabel('Preview Gambar'),
             const SizedBox(height: 10),
-            ArticleImageSlider(
-              images: collectedImages,
-              height: 220,
-            ),
+            ArticleImageSlider(images: collectedImages, height: 220),
             const SizedBox(height: 25),
             buildLabel('Isi Berita'),
             const SizedBox(height: 9),
@@ -1917,8 +1854,7 @@ class _ArticleEditorState extends State<ArticleEditor> {
               maxLines: 15,
               maxLength: 20000,
               keyboardType: TextInputType.multiline,
-              textCapitalization:
-                  TextCapitalization.sentences,
+              textCapitalization: TextCapitalization.sentences,
               style: TextStyle(
                 color: colors.onSurface,
                 fontSize: 14,
@@ -1928,10 +1864,9 @@ class _ArticleEditorState extends State<ArticleEditor> {
                 hintText: 'Tuliskan isi berita di sini...',
                 alignLabelWithHint: true,
               ),
-              validator: (value) =>
-                  (value ?? '').trim().length < 20
-                      ? 'Minimal 20 karakter'
-                      : null,
+              validator: (value) => (value ?? '').trim().length < 20
+                  ? 'Minimal 20 karakter'
+                  : null,
             ),
             const SizedBox(height: 25),
             SizedBox(
@@ -1947,16 +1882,14 @@ class _ArticleEditorState extends State<ArticleEditor> {
                         ),
                       )
                     : Icon(
-                        editing
-                            ? Icons.save_outlined
-                            : Icons.publish_rounded,
+                        editing ? Icons.save_outlined : Icons.publish_rounded,
                       ),
                 label: Text(
                   busy
                       ? 'Menyimpan...'
                       : editing
-                          ? 'Simpan Perubahan'
-                          : 'Simpan dan Terbitkan',
+                      ? 'Simpan Perubahan'
+                      : 'Simpan dan Terbitkan',
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
@@ -1966,9 +1899,7 @@ class _ArticleEditorState extends State<ArticleEditor> {
             ),
             const SizedBox(height: 12),
             OutlinedButton(
-              onPressed: busy
-                  ? null
-                  : () => Navigator.pop(context),
+              onPressed: busy ? null : () => Navigator.pop(context),
               child: const Text('Batal'),
             ),
           ],
@@ -1998,17 +1929,13 @@ class _ArticleEditorState extends State<ArticleEditor> {
         future: cats,
         builder: (c, s) {
           if (s.connectionState != ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (s.hasError) {
             return LoadError(
               s.error!,
-              () => setState(
-                () => cats = api.list('categories'),
-              ),
+              () => setState(() => cats = api.list('categories')),
             );
           }
 
@@ -2019,19 +1946,16 @@ class _ArticleEditorState extends State<ArticleEditor> {
             children: [
               Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 850,
-                  ),
+                  constraints: const BoxConstraints(maxWidth: 850),
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       buildHeader(),
                       const SizedBox(height: 22),
                       buildEditorForm(rows),
                       const SizedBox(height: 25),
                       Text(
-                        'Â© 2026 NewsHub â€¢ Ruang Redaksi',
+                        '© 2026 NewsHub • Ruang Redaksi',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
@@ -2058,12 +1982,10 @@ class CommentReportsPage extends StatefulWidget {
   const CommentReportsPage({super.key});
 
   @override
-  State<CommentReportsPage> createState() =>
-      _CommentReportsPageState();
+  State<CommentReportsPage> createState() => _CommentReportsPageState();
 }
 
-class _CommentReportsPageState
-    extends State<CommentReportsPage> {
+class _CommentReportsPageState extends State<CommentReportsPage> {
   late Future<List<Json>> future;
 
   final searchController = TextEditingController();
@@ -2074,8 +1996,7 @@ class _CommentReportsPageState
 
   bool busy = false;
 
-  ColorScheme get colors =>
-      Theme.of(context).colorScheme;
+  ColorScheme get colors => Theme.of(context).colorScheme;
 
   @override
   void initState() {
@@ -2129,10 +2050,7 @@ class _CommentReportsPageState
   // MENANGANI LAPORAN
   // ==========================================
 
-  Future<void> handle(
-    Json row,
-    String decision,
-  ) async {
+  Future<void> handle(Json row, String decision) async {
     if (busy) return;
 
     final deleting = decision == 'delete_comment';
@@ -2140,17 +2058,17 @@ class _CommentReportsPageState
     final title = deleting
         ? 'Hapus komentar?'
         : decision == 'resolve'
-            ? 'Tandai selesai?'
-            : 'Abaikan laporan?';
+        ? 'Tandai selesai?'
+        : 'Abaikan laporan?';
 
     final approved = await confirm(
       context,
       title,
       deleting
           ? 'Komentar dan seluruh laporan terkait '
-              'akan dihapus permanen.'
+                'akan dihapus permanen.'
           : 'Komentar tetap tersedia. Status laporan '
-              'akan diperbarui.',
+                'akan diperbarui.',
     );
 
     if (!approved || !mounted || busy) return;
@@ -2162,18 +2080,12 @@ class _CommentReportsPageState
         'PUT',
         'admin_comment_reports',
         id: number(row['id']),
-        body: {
-          'decision': decision,
-        },
+        body: {'decision': decision},
       );
 
       if (!mounted) return;
 
-      notice(
-        context,
-        result['message'] ??
-            'Laporan berhasil ditangani.',
-      );
+      notice(context, result['message'] ?? 'Laporan berhasil ditangani.');
 
       await refresh();
     } catch (e) {
@@ -2191,30 +2103,19 @@ class _CommentReportsPageState
   // KARTU STATISTIK LAPORAN
   // ==========================================
 
-  Widget stat(
-    String label,
-    int count,
-    IconData icon,
-  ) {
+  Widget stat(String label, int count, IconData icon) {
     return Card(
       elevation: 0,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              icon,
-              color: colors.primary,
-            ),
+            Icon(icon, color: colors.primary),
             const SizedBox(height: 8),
             Text(
               '$count',
-              style: const TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w900,
-              ),
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
             ),
             Text(label),
           ],
@@ -2235,21 +2136,17 @@ class _CommentReportsPageState
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: colors.outlineVariant,
-        ),
+        side: BorderSide(color: colors.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Wrap(
               spacing: 12,
               runSpacing: 8,
-              crossAxisAlignment:
-                  WrapCrossAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   "Laporan #${row['id']}",
@@ -2258,13 +2155,7 @@ class _CommentReportsPageState
                     fontSize: 17,
                   ),
                 ),
-                Chip(
-                  label: Text(
-                    statusLabel(
-                      str(row['status']),
-                    ),
-                  ),
-                ),
+                Chip(label: Text(statusLabel(str(row['status'])))),
               ],
             ),
 
@@ -2290,30 +2181,21 @@ class _CommentReportsPageState
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: colors.surfaceContainerHighest,
-                borderRadius:
-                    BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: SelectableText(
-                str(row['comment']),
-              ),
+              child: SelectableText(str(row['comment'])),
             ),
 
             const SizedBox(height: 12),
 
-            Text(
-              "Pelapor: ${str(row['reporter_name'])}",
-            ),
+            Text("Pelapor: ${str(row['reporter_name'])}"),
 
             Text(
               "Alasan: ${str(row['reason'])}",
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
 
-            if (str(row['description'])
-                .trim()
-                .isNotEmpty)
+            if (str(row['description']).trim().isNotEmpty)
               Text(
                 "Keterangan: "
                 "${str(row['description'])}",
@@ -2321,9 +2203,7 @@ class _CommentReportsPageState
 
             Text(
               "Dilaporkan: ${str(row['created_at'])}",
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-              ),
+              style: TextStyle(color: colors.onSurfaceVariant),
             ),
 
             if (str(row['reviewed_at']).isNotEmpty)
@@ -2333,7 +2213,6 @@ class _CommentReportsPageState
               ),
 
             // Tindakan hanya untuk laporan pending.
-
             if (pending) ...[
               const Divider(height: 28),
 
@@ -2342,30 +2221,14 @@ class _CommentReportsPageState
                 runSpacing: 8,
                 children: [
                   FilledButton.icon(
-                    onPressed: busy
-                        ? null
-                        : () => handle(
-                              row,
-                              'resolve',
-                            ),
-                    icon: const Icon(
-                      Icons.check_rounded,
-                    ),
-                    label: const Text(
-                      'Tandai Selesai',
-                    ),
+                    onPressed: busy ? null : () => handle(row, 'resolve'),
+                    icon: const Icon(Icons.check_rounded),
+                    label: const Text('Tandai Selesai'),
                   ),
 
                   OutlinedButton(
-                    onPressed: busy
-                        ? null
-                        : () => handle(
-                              row,
-                              'dismiss',
-                            ),
-                    child: const Text(
-                      'Abaikan',
-                    ),
+                    onPressed: busy ? null : () => handle(row, 'dismiss'),
+                    child: const Text('Abaikan'),
                   ),
 
                   OutlinedButton.icon(
@@ -2374,16 +2237,9 @@ class _CommentReportsPageState
                     ),
                     onPressed: busy
                         ? null
-                        : () => handle(
-                              row,
-                              'delete_comment',
-                            ),
-                    icon: const Icon(
-                      Icons.delete_outline,
-                    ),
-                    label: const Text(
-                      'Hapus Komentar',
-                    ),
+                        : () => handle(row, 'delete_comment'),
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Hapus Komentar'),
                   ),
                 ],
               ),
@@ -2403,31 +2259,22 @@ class _CommentReportsPageState
     return FutureBuilder<List<Json>>(
       future: future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState !=
-            ConnectionState.done) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (snapshot.hasError) {
-          return LoadError(
-            snapshot.error!,
-            () => setState(reload),
-          );
+          return LoadError(snapshot.error!, () => setState(reload));
         }
 
         final all = snapshot.data ?? <Json>[];
 
-        final keyword =
-            search.trim().toLowerCase();
+        final keyword = search.trim().toLowerCase();
 
         // Filter berdasarkan status dan pencarian.
 
         final rows = all.where((r) {
-          final matchStatus =
-              status == 'all' ||
-              r['status'] == status;
+          final matchStatus = status == 'all' || r['status'] == status;
 
           final matchSearch = [
             'article_title',
@@ -2436,36 +2283,26 @@ class _CommentReportsPageState
             'comment',
             'reason',
             'description',
-          ].any(
-            (key) => str(r[key])
-                .toLowerCase()
-                .contains(keyword),
-          );
+          ].any((key) => str(r[key]).toLowerCase().contains(keyword));
 
           return matchStatus && matchSearch;
         }).toList();
 
         int count(String value) {
-          return all.where(
-            (r) => r['status'] == value,
-          ).length;
+          return all.where((r) => r['status'] == value).length;
         }
 
         return RefreshIndicator(
           onRefresh: refresh,
           child: ListView(
-            physics:
-                const AlwaysScrollableScrollPhysics(),
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(20),
             children: [
               Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 1100,
-                  ),
+                  constraints: const BoxConstraints(maxWidth: 1100),
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
                         'Laporan Komentar',
@@ -2486,22 +2323,16 @@ class _CommentReportsPageState
                       const SizedBox(height: 16),
 
                       // Statistik laporan komentar.
-
                       LayoutBuilder(
-                        builder: (
-                          context,
-                          constraints,
-                        ) {
+                        builder: (context, constraints) {
                           return GridView.count(
-                            crossAxisCount:
-                                constraints.maxWidth >= 700
-                                    ? 4
-                                    : constraints.maxWidth >= 300
-                                        ? 2
-                                        : 1,
+                            crossAxisCount: constraints.maxWidth >= 700
+                                ? 4
+                                : constraints.maxWidth >= 300
+                                ? 2
+                                : 1,
                             shrinkWrap: true,
-                            physics:
-                                const NeverScrollableScrollPhysics(),
+                            physics: const NeverScrollableScrollPhysics(),
                             mainAxisExtent: 155,
                             children: [
                               stat(
@@ -2532,7 +2363,6 @@ class _CommentReportsPageState
                       const SizedBox(height: 16),
 
                       // Pencarian laporan komentar.
-
                       TextField(
                         controller: searchController,
                         onChanged: (value) {
@@ -2541,9 +2371,7 @@ class _CommentReportsPageState
                           });
                         },
                         decoration: InputDecoration(
-                          prefixIcon: const Icon(
-                            Icons.search,
-                          ),
+                          prefixIcon: const Icon(Icons.search),
                           hintText: 'Cari laporan...',
                           suffixIcon: search.isNotEmpty
                               ? IconButton(
@@ -2554,9 +2382,7 @@ class _CommentReportsPageState
                                       search = '';
                                     });
                                   },
-                                  icon: const Icon(
-                                    Icons.close_rounded,
-                                  ),
+                                  icon: const Icon(Icons.close_rounded),
                                 )
                               : null,
                         ),
@@ -2565,7 +2391,6 @@ class _CommentReportsPageState
                       const SizedBox(height: 12),
 
                       // Filter status laporan.
-
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
@@ -2577,9 +2402,7 @@ class _CommentReportsPageState
                             'dismissed',
                           ])
                             ChoiceChip(
-                              label: Text(
-                                statusLabel(value),
-                              ),
+                              label: Text(statusLabel(value)),
                               selected: status == value,
                               onSelected: (_) {
                                 setState(() {
@@ -2589,15 +2412,9 @@ class _CommentReportsPageState
                             ),
 
                           OutlinedButton.icon(
-                            onPressed: busy
-                                ? null
-                                : refresh,
-                            icon: const Icon(
-                              Icons.refresh,
-                            ),
-                            label: const Text(
-                              'Perbarui',
-                            ),
+                            onPressed: busy ? null : refresh,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Perbarui'),
                           ),
                         ],
                       ),
@@ -2610,14 +2427,11 @@ class _CommentReportsPageState
                       const SizedBox(height: 20),
 
                       // Daftar laporan komentar.
-
                       if (rows.isEmpty)
                         const Padding(
                           padding: EdgeInsets.all(24),
                           child: Center(
-                            child: Text(
-                              'Tidak ada laporan yang sesuai.',
-                            ),
+                            child: Text('Tidak ada laporan yang sesuai.'),
                           ),
                         )
                       else
@@ -2626,7 +2440,7 @@ class _CommentReportsPageState
                       const SizedBox(height: 25),
 
                       Text(
-                        'Â© 2026 NewsHub â€¢ Admin Panel',
+                        '© 2026 NewsHub • Admin Panel',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,

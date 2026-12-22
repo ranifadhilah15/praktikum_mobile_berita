@@ -1,114 +1,435 @@
-
 import 'package:flutter/material.dart';
+
 import 'api.dart';
 
 const ink = Color(0xFF0F172A);
 const blue = Color(0xFF2563EB);
 const paper = Color(0xFFF0F5FC);
 
-// WARNA SETIAP KATEGORI
-Color categoryColor(String name) {
-  final category = name.toLowerCase().trim();
+// DAFTAR PILIHAN IKON KATEGORI
+class CategoryIconOption {
+  final String key;
+  final String label;
+  final IconData icon;
+  final Color color;
 
-  switch (category) {
+  const CategoryIconOption(this.key, this.label, this.icon, this.color);
+}
+
+const categoryIconOptions = <CategoryIconOption>[
+  CategoryIconOption(
+    'technology',
+    'Teknologi',
+    Icons.memory_rounded,
+    Color(0xFF4F46E5),
+  ),
+  CategoryIconOption(
+    'education',
+    'Pendidikan',
+    Icons.school_rounded,
+    Color(0xFF0E7490),
+  ),
+  CategoryIconOption(
+    'health',
+    'Kesehatan',
+    Icons.favorite_rounded,
+    Color(0xFF047857),
+  ),
+  CategoryIconOption(
+    'sports',
+    'Olahraga',
+    Icons.emoji_events_rounded,
+    Color(0xFFC2410C),
+  ),
+  CategoryIconOption(
+    'business',
+    'Bisnis',
+    Icons.trending_up_rounded,
+    Color(0xFFB45309),
+  ),
+  CategoryIconOption(
+    'lifestyle',
+    'Gaya Hidup',
+    Icons.auto_awesome_rounded,
+    Color(0xFFBE185D),
+  ),
+  CategoryIconOption(
+    'politics',
+    'Politik',
+    Icons.account_balance_rounded,
+    Color(0xFF475569),
+  ),
+  CategoryIconOption('world', 'Dunia', Icons.public_rounded, Color(0xFF2563EB)),
+  CategoryIconOption(
+    'entertainment',
+    'Hiburan',
+    Icons.movie_rounded,
+    Color(0xFF9333EA),
+  ),
+  CategoryIconOption(
+    'music',
+    'Musik',
+    Icons.music_note_rounded,
+    Color(0xFFDB2777),
+  ),
+  CategoryIconOption(
+    'food',
+    'Kuliner',
+    Icons.restaurant_rounded,
+    Color(0xFFEA580C),
+  ),
+  CategoryIconOption(
+    'travel',
+    'Wisata',
+    Icons.flight_rounded,
+    Color(0xFF0891B2),
+  ),
+  CategoryIconOption(
+    'environment',
+    'Lingkungan',
+    Icons.eco_rounded,
+    Color(0xFF16A34A),
+  ),
+  CategoryIconOption(
+    'science',
+    'Sains',
+    Icons.science_rounded,
+    Color(0xFF7C3AED),
+  ),
+  CategoryIconOption(
+    'automotive',
+    'Otomotif',
+    Icons.directions_car_rounded,
+    Color(0xFF64748B),
+  ),
+  CategoryIconOption(
+    'finance',
+    'Keuangan',
+    Icons.account_balance_wallet_rounded,
+    Color(0xFF15803D),
+  ),
+  CategoryIconOption(
+    'shopping',
+    'Belanja',
+    Icons.shopping_bag_rounded,
+    Color(0xFFC026D3),
+  ),
+  CategoryIconOption(
+    'fashion',
+    'Fashion',
+    Icons.checkroom_rounded,
+    Color(0xFFE11D48),
+  ),
+  CategoryIconOption(
+    'gaming',
+    'Game',
+    Icons.sports_esports_rounded,
+    Color(0xFF4338CA),
+  ),
+  CategoryIconOption(
+    'photography',
+    'Fotografi',
+    Icons.camera_alt_rounded,
+    Color(0xFF0369A1),
+  ),
+  CategoryIconOption('art', 'Seni', Icons.palette_rounded, Color(0xFFD97706)),
+  CategoryIconOption(
+    'social',
+    'Sosial',
+    Icons.groups_rounded,
+    Color(0xFF0D9488),
+  ),
+  CategoryIconOption(
+    'news',
+    'Berita',
+    Icons.newspaper_rounded,
+    Color(0xFF1D4ED8),
+  ),
+  CategoryIconOption(
+    'general',
+    'Umum',
+    Icons.grid_view_rounded,
+    Color(0xFF64748B),
+  ),
+];
+
+// IKON DEFAULT BERDASARKAN NAMA KATEGORI
+String defaultCategoryIcon(String name) {
+  switch (name.toLowerCase().trim()) {
     case 'teknologi':
-      return const Color(0xFF4F46E5);
+      return 'technology';
     case 'pendidikan':
-      return const Color(0xFF0E7490);
+      return 'education';
     case 'kesehatan':
-      return const Color(0xFF047857);
+      return 'health';
     case 'olahraga':
-      return const Color(0xFFC2410C);
+      return 'sports';
     case 'bisnis dan ekonomi':
-      return const Color(0xFFB45309);
+    case 'bisnis':
+      return 'business';
     case 'gaya hidup':
-      return const Color(0xFFBE185D);
+      return 'lifestyle';
+    case 'politik':
+      return 'politics';
+    case 'dunia':
+      return 'world';
+    case 'hiburan':
+      return 'entertainment';
+    case 'musik':
+      return 'music';
+    case 'kuliner':
+      return 'food';
+    case 'wisata':
+      return 'travel';
+    case 'lingkungan':
+      return 'environment';
+    case 'sains':
+      return 'science';
+    case 'otomotif':
+      return 'automotive';
+    case 'keuangan':
+      return 'finance';
+    case 'belanja':
+      return 'shopping';
+    case 'fashion':
+      return 'fashion';
+    case 'game':
+      return 'gaming';
+    case 'fotografi':
+      return 'photography';
+    case 'seni':
+      return 'art';
+    case 'sosial':
+      return 'social';
+    case 'berita':
+      return 'news';
     default:
-      return blue;
+      return 'general';
   }
+}
+
+// MENCARI DATA IKON
+CategoryIconOption getCategoryIconOption(String name, [String? iconKey]) {
+  final key = iconKey?.trim().toLowerCase() ?? '';
+
+  for (final option in categoryIconOptions) {
+    if (option.key == key) {
+      return option;
+    }
+  }
+
+  final defaultKey = defaultCategoryIcon(name);
+
+  return categoryIconOptions.firstWhere(
+    (option) => option.key == defaultKey,
+    orElse: () => categoryIconOptions.last,
+  );
+}
+
+// WARNA SETIAP KATEGORI
+Color categoryColor(String name, [String? iconKey]) {
+  return getCategoryIconOption(name, iconKey).color;
 }
 
 // IKON SETIAP KATEGORI
-IconData categoryIcon(String name) {
-  switch (name.toLowerCase().trim()) {
-    case 'teknologi':
-      return Icons.memory_rounded;
-    case 'pendidikan':
-      return Icons.school_rounded;
-    case 'kesehatan':
-      return Icons.favorite_rounded;
-    case 'olahraga':
-      return Icons.emoji_events_rounded;
-    case 'bisnis dan ekonomi':
-      return Icons.trending_up_rounded;
-    case 'gaya hidup':
-      return Icons.auto_awesome_rounded;
-    default:
-      return Icons.grid_view_rounded;
-  }
+IconData categoryIcon(String name, [String? iconKey]) {
+  return getCategoryIconOption(name, iconKey).icon;
 }
 
 // WARNA LABEL KATEGORI
-Color categoryTextColor(
-  BuildContext context,
-  String name,
-) {
-  final dark =
-      Theme.of(context).brightness == Brightness.dark;
+Color categoryTextColor(BuildContext context, String name, [String? iconKey]) {
+  final dark = Theme.of(context).brightness == Brightness.dark;
 
-  final color = categoryColor(name);
+  final color = categoryColor(name, iconKey);
 
-  return dark
-      ? Color.lerp(color, Colors.white, 0.65)!
-      : color;
+  return dark ? Color.lerp(color, Colors.white, 0.65)! : color;
+}
+
+// WIDGET PEMILIH IKON KATEGORI
+class CategoryIconPicker extends StatelessWidget {
+  final String selected;
+  final ValueChanged<String> onChanged;
+
+  const CategoryIconPicker({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final dark =
+        Theme.of(context).brightness == Brightness.dark;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Pilih Ikon',
+          style: TextStyle(
+            color: colors.onSurface,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 480
+                ? 6
+                : constraints.maxWidth >= 320
+                    ? 4
+                    : 3;
+
+            return GridView.builder(
+              shrinkWrap: true,
+              physics:
+                  const NeverScrollableScrollPhysics(),
+              itemCount: categoryIconOptions.length,
+
+              gridDelegate:
+                  SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                mainAxisExtent: 66,
+              ),
+
+              itemBuilder: (context, index) {
+                final option = categoryIconOptions[index];
+                final active = selected == option.key;
+
+                final color = dark
+                    ? Color.lerp(
+                        option.color,
+                        Colors.white,
+                        0.55,
+                      )!
+                    : option.color;
+
+                return Semantics(
+                  label: option.label,
+                  button: true,
+                  selected: active,
+                  child: Material(
+                    color: Colors.transparent,
+
+                    child: InkWell(
+                      borderRadius:
+                          BorderRadius.circular(13),
+
+                      onTap: () => onChanged(option.key),
+
+                      child: AnimatedContainer(
+                        duration:
+                            const Duration(milliseconds: 180),
+
+                        decoration: BoxDecoration(
+                          color: active
+                              ? colors.primary.withValues(
+                                  alpha: 0.10,
+                                )
+                              : colors.surface,
+
+                          borderRadius:
+                              BorderRadius.circular(13),
+
+                          border: Border.all(
+                            color: active
+                                ? colors.primary
+                                : colors.outlineVariant,
+
+                            width: active ? 2 : 1,
+                          ),
+                        ),
+
+                        child: Stack(
+                          children: [
+                            Center(
+                              child: Container(
+                                width: 40,
+                                height: 40,
+
+                                decoration: BoxDecoration(
+                                  color: color.withValues(
+                                    alpha: 0.14,
+                                  ),
+
+                                  borderRadius:
+                                      BorderRadius.circular(11),
+                                ),
+
+                                child: Icon(
+                                  option.icon,
+                                  color: color,
+                                  size: 25,
+                                ),
+                              ),
+                            ),
+
+                            if (active)
+                              Positioned(
+                                top: 4,
+                                right: 4,
+
+                                child: Icon(
+                                  Icons.check_circle_rounded,
+                                  color: colors.primary,
+                                  size: 15,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+
+        const SizedBox(height: 8),
+      ],
+    );
+  }
 }
 
 // TEMA GLOBAL
 ThemeData buildNewsTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
 
-  final background = dark
-      ? const Color(0xFF0B1120)
-      : const Color(0xFFF0F5FC);
+  final background = dark ? const Color(0xFF0B1120) : const Color(0xFFF0F5FC);
 
-  final surface = dark
-      ? const Color(0xFF182338)
-      : Colors.white;
+  final surface = dark ? const Color(0xFF182338) : Colors.white;
 
-  final foreground = dark
-      ? const Color(0xFFF8FAFC)
-      : const Color(0xFF0F172A);
+  final foreground = dark ? const Color(0xFFF8FAFC) : const Color(0xFF0F172A);
 
   final secondaryText = dark
       ? const Color(0xFFCBD5E1)
       : const Color(0xFF475569);
 
-  final primary = dark
-      ? const Color(0xFF93C5FD)
-      : const Color(0xFF1D4ED8);
+  final primary = dark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8);
 
-  final border = dark
-      ? const Color(0xFF334155)
-      : const Color(0xFFCBD5E1);
+  final border = dark ? const Color(0xFF334155) : const Color(0xFFCBD5E1);
 
-  final scheme = ColorScheme.fromSeed(
-    seedColor: blue,
-    brightness: brightness,
-  ).copyWith(
-    primary: primary,
-    onPrimary: dark
-        ? const Color(0xFF0F172A)
-        : Colors.white,
-    surface: surface,
-    onSurface: foreground,
-    onSurfaceVariant: secondaryText,
-    primaryContainer: dark
-        ? const Color(0xFF1E3A5F)
-        : const Color(0xFFDBEAFE),
-    onPrimaryContainer: primary,
-    outline: border,
-    outlineVariant: border,
-  );
+  final scheme = ColorScheme.fromSeed(seedColor: blue, brightness: brightness)
+      .copyWith(
+        primary: primary,
+        onPrimary: dark ? const Color(0xFF0F172A) : Colors.white,
+        surface: surface,
+        onSurface: foreground,
+        onSurfaceVariant: secondaryText,
+        primaryContainer: dark
+            ? const Color(0xFF1E3A5F)
+            : const Color(0xFFDBEAFE),
+        onPrimaryContainer: primary,
+        outline: border,
+        outlineVariant: border,
+      );
 
   final base = ThemeData(
     useMaterial3: true,
@@ -142,48 +463,33 @@ ThemeData buildNewsTheme(Brightness brightness) {
       elevation: 0,
       height: 76,
 
-      labelTextStyle:
-          WidgetStateProperty.resolveWith<TextStyle>(
-        (states) {
-          final selected =
-              states.contains(WidgetState.selected);
+      labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((states) {
+        final selected = states.contains(WidgetState.selected);
 
-          return TextStyle(
-            color: selected ? primary : secondaryText,
-            fontSize: 12,
-            fontWeight: selected
-                ? FontWeight.w800
-                : FontWeight.w500,
-          );
-        },
-      ),
+        return TextStyle(
+          color: selected ? primary : secondaryText,
+          fontSize: 12,
+          fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+        );
+      }),
 
-      iconTheme:
-          WidgetStateProperty.resolveWith<IconThemeData>(
-        (states) {
-          final selected =
-              states.contains(WidgetState.selected);
+      iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
+        final selected = states.contains(WidgetState.selected);
 
-          return IconThemeData(
-            color: selected ? primary : secondaryText,
-            size: 25,
-          );
-        },
-      ),
+        return IconThemeData(
+          color: selected ? primary : secondaryText,
+          size: 25,
+        );
+      }),
     ),
 
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: background,
 
-      hintStyle: TextStyle(
-        color: secondaryText,
-        fontSize: 14,
-      ),
+      hintStyle: TextStyle(color: secondaryText, fontSize: 14),
 
-      labelStyle: TextStyle(
-        color: secondaryText,
-      ),
+      labelStyle: TextStyle(color: secondaryText),
 
       floatingLabelStyle: TextStyle(
         color: primary,
@@ -193,10 +499,7 @@ ThemeData buildNewsTheme(Brightness brightness) {
       prefixIconColor: primary,
       suffixIconColor: secondaryText,
 
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: 18,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
 
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -210,10 +513,7 @@ ThemeData buildNewsTheme(Brightness brightness) {
 
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(
-          color: primary,
-          width: 2,
-        ),
+        borderSide: BorderSide(color: primary, width: 2),
       ),
     ),
 
@@ -222,17 +522,9 @@ ThemeData buildNewsTheme(Brightness brightness) {
         backgroundColor: primary,
         foregroundColor: scheme.onPrimary,
         minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 14,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
-        textStyle: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
       ),
     ),
 
@@ -241,18 +533,14 @@ ThemeData buildNewsTheme(Brightness brightness) {
         foregroundColor: primary,
         minimumSize: const Size(0, 46),
         side: BorderSide(color: border),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
 
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: primary,
-        textStyle: const TextStyle(
-          fontWeight: FontWeight.w700,
-        ),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
       ),
     ),
 
@@ -261,32 +549,18 @@ ThemeData buildNewsTheme(Brightness brightness) {
       selectedColor: scheme.primaryContainer,
       checkmarkColor: primary,
       side: BorderSide(color: border),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(30),
-      ),
-      labelStyle: TextStyle(
-        color: foreground,
-        fontWeight: FontWeight.w600,
-      ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 8,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      labelStyle: TextStyle(color: foreground, fontWeight: FontWeight.w600),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
     ),
 
-    iconTheme: IconThemeData(
-      color: foreground,
-    ),
+    iconTheme: IconThemeData(color: foreground),
   );
 }
 
-final newsTheme = buildNewsTheme(
-  Brightness.light,
-);
+final newsTheme = buildNewsTheme(Brightness.light);
 
-final newsDarkTheme = buildNewsTheme(
-  Brightness.dark,
-);
+final newsDarkTheme = buildNewsTheme(Brightness.dark);
 
 // NOTIFIKASI
 void notice(BuildContext c, Object x) {
@@ -296,25 +570,17 @@ void notice(BuildContext c, Object x) {
     SnackBar(
       behavior: SnackBarBehavior.floating,
       backgroundColor: colors.inverseSurface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       content: Text(
         '$x'.replaceFirst('Exception: ', ''),
-        style: TextStyle(
-          color: colors.onInverseSurface,
-        ),
+        style: TextStyle(color: colors.onInverseSurface),
       ),
     ),
   );
 }
 
 // DIALOG KONFIRMASI
-Future<bool> confirm(
-  BuildContext c,
-  String title,
-  String text,
-) async =>
+Future<bool> confirm(BuildContext c, String title, String text) async =>
     await showDialog<bool>(
       context: c,
       builder: (d) {
@@ -332,12 +598,7 @@ Future<bool> confirm(
               fontWeight: FontWeight.bold,
             ),
           ),
-          content: Text(
-            text,
-            style: TextStyle(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
+          content: Text(text, style: TextStyle(color: colors.onSurfaceVariant)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(d, false),
@@ -362,11 +623,7 @@ class NewsImage extends StatelessWidget {
   final String url;
   final double height;
 
-  const NewsImage(
-    this.url, {
-    super.key,
-    this.height = 180,
-  });
+  const NewsImage(this.url, {super.key, this.height = 180});
 
   @override
   Widget build(BuildContext context) {
@@ -378,18 +635,11 @@ class NewsImage extends StatelessWidget {
         height: height,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              colors.primaryContainer,
-              colors.surface,
-            ],
+            colors: [colors.primaryContainer, colors.surface],
           ),
         ),
         child: Center(
-          child: Icon(
-            Icons.newspaper_rounded,
-            color: colors.primary,
-            size: 45,
-          ),
+          child: Icon(Icons.newspaper_rounded, color: colors.primary, size: 45),
         ),
       );
     }
@@ -406,11 +656,7 @@ class NewsImage extends StatelessWidget {
               errorBuilder: (_, error, stack) {
                 return placeholder();
               },
-              loadingBuilder: (
-                context,
-                child,
-                progress,
-              ) {
+              loadingBuilder: (context, child, progress) {
                 if (progress == null) return child;
 
                 return Container(
@@ -458,19 +704,15 @@ class ArticleImageSlider extends StatefulWidget {
   });
 
   @override
-  State<ArticleImageSlider> createState() =>
-      _ArticleImageSliderState();
+  State<ArticleImageSlider> createState() => _ArticleImageSliderState();
 }
 
-class _ArticleImageSliderState
-    extends State<ArticleImageSlider> {
+class _ArticleImageSliderState extends State<ArticleImageSlider> {
   late final PageController _controller = PageController();
   int _index = 0;
 
-  List<String> get _items => widget.images
-      .map((e) => e.trim())
-      .where((e) => e.isNotEmpty)
-      .toList();
+  List<String> get _items =>
+      widget.images.map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 
   @override
   void didUpdateWidget(covariant ArticleImageSlider oldWidget) {
@@ -511,10 +753,8 @@ class _ArticleImageSliderState
     await showDialog<void>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.92),
-      builder: (_) => _FullscreenImageViewer(
-        images: items,
-        initialIndex: initialIndex,
-      ),
+      builder: (_) =>
+          _FullscreenImageViewer(images: items, initialIndex: initialIndex),
     );
   }
 
@@ -530,11 +770,7 @@ class _ArticleImageSliderState
         tooltip: tooltip,
         onPressed: onPressed,
         visualDensity: VisualDensity.compact,
-        icon: Icon(
-          icon,
-          color: Colors.white,
-          size: 24,
-        ),
+        icon: Icon(icon, color: Colors.white, size: 24),
       ),
     );
   }
@@ -548,10 +784,7 @@ class _ArticleImageSliderState
     }
 
     if (items.length == 1) {
-      final image = NewsImage(
-        items.first,
-        height: widget.height,
-      );
+      final image = NewsImage(items.first, height: widget.height);
 
       if (!widget.allowFullscreen) return image;
 
@@ -581,19 +814,12 @@ class _ArticleImageSliderState
                     setState(() => _index = i);
                   },
                   itemBuilder: (context, i) {
-                    final img = NewsImage(
-                      items[i],
-                      height: widget.height,
-                    );
+                    final img = NewsImage(items[i], height: widget.height);
 
                     if (!widget.allowFullscreen) return img;
 
                     return GestureDetector(
-                      onTap: () => _openFullscreen(
-                        context,
-                        items,
-                        i,
-                      ),
+                      onTap: () => _openFullscreen(context, items, i),
                       child: img,
                     );
                   },
@@ -608,8 +834,7 @@ class _ArticleImageSliderState
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color:
-                          Colors.black.withValues(alpha: 0.58),
+                      color: Colors.black.withValues(alpha: 0.58),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -632,8 +857,7 @@ class _ArticleImageSliderState
                       child: _arrowButton(
                         icon: Icons.chevron_left_rounded,
                         tooltip: 'Foto sebelumnya',
-                        onPressed: () =>
-                            _goTo(current - 1, items.length),
+                        onPressed: () => _goTo(current - 1, items.length),
                       ),
                     ),
                   ),
@@ -647,8 +871,7 @@ class _ArticleImageSliderState
                       child: _arrowButton(
                         icon: Icons.chevron_right_rounded,
                         tooltip: 'Foto berikutnya',
-                        onPressed: () =>
-                            _goTo(current + 1, items.length),
+                        onPressed: () => _goTo(current + 1, items.length),
                       ),
                     ),
                   ),
@@ -667,15 +890,11 @@ class _ArticleImageSliderState
               onTap: () => _goTo(i, items.length),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
-                margin: const EdgeInsets.symmetric(
-                  horizontal: 4,
-                ),
+                margin: const EdgeInsets.symmetric(horizontal: 4),
                 width: active ? 22 : 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: active
-                      ? colors.primary
-                      : colors.outlineVariant,
+                  color: active ? colors.primary : colors.outlineVariant,
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
@@ -697,12 +916,10 @@ class _FullscreenImageViewer extends StatefulWidget {
   });
 
   @override
-  State<_FullscreenImageViewer> createState() =>
-      _FullscreenImageViewerState();
+  State<_FullscreenImageViewer> createState() => _FullscreenImageViewerState();
 }
 
-class _FullscreenImageViewerState
-    extends State<_FullscreenImageViewer> {
+class _FullscreenImageViewerState extends State<_FullscreenImageViewer> {
   late final PageController _controller = PageController(
     initialPage: widget.initialIndex,
   );
@@ -715,9 +932,7 @@ class _FullscreenImageViewerState
   }
 
   void _goTo(int page) {
-    if (page < 0 ||
-        page >= widget.images.length ||
-        !_controller.hasClients) {
+    if (page < 0 || page >= widget.images.length || !_controller.hasClients) {
       return;
     }
     _controller.animateToPage(
@@ -747,8 +962,7 @@ class _FullscreenImageViewerState
                   child: Image.network(
                     widget.images[i],
                     fit: BoxFit.contain,
-                    errorBuilder: (_, error, stack) =>
-                        const Icon(
+                    errorBuilder: (_, error, stack) => const Icon(
                       Icons.broken_image_outlined,
                       color: Colors.white70,
                       size: 56,
@@ -756,9 +970,7 @@ class _FullscreenImageViewerState
                     loadingBuilder: (_, child, progress) {
                       if (progress == null) return child;
                       return const Center(
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                        ),
+                        child: CircularProgressIndicator(color: Colors.white),
                       );
                     },
                   ),
@@ -781,8 +993,7 @@ class _FullscreenImageViewerState
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black
-                            .withValues(alpha: 0.6),
+                        color: Colors.black.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -795,8 +1006,7 @@ class _FullscreenImageViewerState
                     ),
                   const Spacer(),
                   Material(
-                    color:
-                        Colors.black.withValues(alpha: 0.6),
+                    color: Colors.black.withValues(alpha: 0.6),
                     shape: const CircleBorder(),
                     child: IconButton(
                       tooltip: 'Tutup',
@@ -834,8 +1044,7 @@ class _FullscreenImageViewerState
               ),
             ),
 
-          if (widget.images.length > 1 &&
-              _index < widget.images.length - 1)
+          if (widget.images.length > 1 && _index < widget.images.length - 1)
             Positioned(
               right: 16,
               top: 0,
@@ -865,21 +1074,16 @@ class _FullscreenImageViewerState
 // LABEL KATEGORI BERWARNA
 class CategoryBadge extends StatelessWidget {
   final String name;
+  final String? iconKey;
 
-  const CategoryBadge(
-    this.name, {
-    super.key,
-  });
+  const CategoryBadge(this.name, {super.key, this.iconKey});
 
   @override
   Widget build(BuildContext context) {
-    final color = categoryTextColor(context, name);
+    final color = categoryTextColor(context, name, iconKey);
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 11,
-        vertical: 7,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(10),
@@ -887,11 +1091,7 @@ class CategoryBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            categoryIcon(name),
-            color: color,
-            size: 15,
-          ),
+          Icon(categoryIcon(name, iconKey), color: color, size: 15),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
@@ -915,11 +1115,7 @@ class LoadError extends StatelessWidget {
   final Object error;
   final VoidCallback retry;
 
-  const LoadError(
-    this.error,
-    this.retry, {
-    super.key,
-  });
+  const LoadError(this.error, this.retry, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -957,9 +1153,7 @@ class LoadError extends StatelessWidget {
             Text(
               '$error'.replaceFirst('Exception: ', ''),
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-              ),
+              style: TextStyle(color: colors.onSurfaceVariant),
             ),
 
             const SizedBox(height: 20),
@@ -982,18 +1176,12 @@ class NewsCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool featured;
 
-  const NewsCard(
-    this.article,
-    this.onTap, {
-    super.key,
-    this.featured = false,
-  });
+  const NewsCard(this.article, this.onTap, {super.key, this.featured = false});
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final dark =
-        Theme.of(context).brightness == Brightness.dark;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     return Card(
       elevation: dark ? 0 : 2,
@@ -1004,9 +1192,7 @@ class NewsCard extends StatelessWidget {
 
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: BorderSide(
-          color: colors.outlineVariant,
-        ),
+        side: BorderSide(color: colors.outlineVariant),
       ),
 
       child: InkWell(
@@ -1015,33 +1201,26 @@ class NewsCard extends StatelessWidget {
           padding: const EdgeInsets.all(15),
           child: featured
               ? Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Stack(
                       children: [
-                        NewsImage(
-                          str(article['image_url']),
-                          height: 240,
-                        ),
+                        NewsImage(str(article['image_url']), height: 240),
 
                         Positioned(
                           top: 13,
                           left: 13,
                           child: Container(
-                            padding:
-                                const EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
                               color: blue,
-                              borderRadius:
-                                  BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Row(
-                              mainAxisSize:
-                                  MainAxisSize.min,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
                                   Icons.local_fire_department,
@@ -1054,8 +1233,7 @@ class NewsCard extends StatelessWidget {
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 11,
-                                    fontWeight:
-                                        FontWeight.w800,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
                               ],
@@ -1071,22 +1249,16 @@ class NewsCard extends StatelessWidget {
                   ],
                 )
               : Row(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
                       width: 105,
-                      child: NewsImage(
-                        str(article['image_url']),
-                        height: 125,
-                      ),
+                      child: NewsImage(str(article['image_url']), height: 125),
                     ),
 
                     const SizedBox(width: 14),
 
-                    Expanded(
-                      child: info(context),
-                    ),
+                    Expanded(child: info(context)),
                   ],
                 ),
         ),
@@ -1102,6 +1274,7 @@ class NewsCard extends StatelessWidget {
       children: [
         CategoryBadge(
           str(article['category']),
+          iconKey: str(article['category_icon']),
         ),
 
         const SizedBox(height: 12),
@@ -1155,8 +1328,7 @@ class NewsCard extends StatelessWidget {
         Wrap(
           spacing: 15,
           runSpacing: 10,
-          crossAxisAlignment:
-              WrapCrossAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -1209,11 +1381,7 @@ class NewsCard extends StatelessWidget {
               ),
             ),
 
-            Icon(
-              Icons.arrow_forward_rounded,
-              color: colors.primary,
-              size: 18,
-            ),
+            Icon(Icons.arrow_forward_rounded, color: colors.primary, size: 18),
           ],
         ),
       ],

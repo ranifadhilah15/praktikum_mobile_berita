@@ -1,7 +1,7 @@
 <?php
 
 // ==========================================
-// FITUR BARU - PENCATATAN TAYANGAN BERITA
+// PENCATATAN TAYANGAN BERITA
 // ==========================================
 
 if ($action === 'article_view' && $method === 'POST') {
@@ -54,6 +54,7 @@ if ($action === 'articles') {
 
         // Detail berita
         if ($id > 0) {
+
             $a = article($db, $id);
             $u = currentUser($db, true);
 
@@ -68,6 +69,7 @@ if ($action === 'articles') {
             $a['bookmarked'] = false;
 
             if ($u && $u['role'] === 'member') {
+
                 $a['my_reaction'] = query(
                     $db,
                     'SELECT reaction_type FROM reactions
@@ -86,18 +88,22 @@ if ($action === 'articles') {
             reply(200, ['data' => $a]);
         }
 
-        // TAHAP 1 - SEARCH BERITA
+        // SEARCH BERITA
         $search = trim($_GET['search'] ?? '');
 
-        // TAHAP 2 - FILTER KATEGORI
+        // FILTER KATEGORI
         $categoryId = (int) ($_GET['category_id'] ?? 0);
 
-        // TAHAP 3 - SORTING BERITA
+        // SORTING BERITA
         $sort = $_GET['sort'] ?? 'newest';
 
-        // TAHAP 4 - PAGINATION
+        // PAGINATION
         $page = max(1, (int) ($_GET['page'] ?? 1));
-        $limit = max(1, min(100, (int) ($_GET['limit'] ?? 2)));
+
+        $limit = max(
+            1,
+            min(100, (int) ($_GET['limit'] ?? 2))
+        );
 
         $usePagination =
             isset($_GET['page']) || isset($_GET['limit']);
@@ -139,8 +145,11 @@ if ($action === 'articles') {
         $sql = articleSelect() . $whereSql;
 
         if ($sort === 'oldest') {
+
             $sql .= ' ORDER BY a.created_at ASC, a.id ASC';
+
         } else {
+
             $sql .= ' ORDER BY a.created_at DESC, a.id DESC';
         }
 
@@ -149,6 +158,7 @@ if ($action === 'articles') {
             $sql .= " LIMIT $limit OFFSET $offset";
         }
 
+        // Menampilkan multi-gambar berita
         $articles = attachArticleImages(
             $db,
             query(
@@ -180,36 +190,68 @@ if ($action === 'articles') {
     $u = requireRole($db, 'admin');
 
     if ($method === 'POST') {
-        [$cat, $title, $content, $coverImage, $imagesProvided, $images] = articleFields($db, input());
+
+        [
+            $cat,
+            $title,
+            $content,
+            $coverImage,
+            $imagesProvided,
+            $images
+        ] = articleFields($db, input());
 
         $db->beginTransaction();
+
         try {
+
             query(
                 $db,
                 'INSERT INTO articles
                  (category_id, title, content, image_url, author_id)
                  VALUES (?, ?, ?, ?, ?)',
-                [$cat, $title, $content, $coverImage, $u['id']]
+                [
+                    $cat,
+                    $title,
+                    $content,
+                    $coverImage,
+                    $u['id']
+                ]
             );
 
             $newId = (int) $db->lastInsertId();
 
             if ($imagesProvided) {
+
                 syncArticleImages($db, $newId, $images);
+
             } elseif ($coverImage !== null) {
-                syncArticleImages($db, $newId, [$coverImage]);
+
+                syncArticleImages(
+                    $db,
+                    $newId,
+                    [$coverImage]
+                );
             }
 
             $db->commit();
+
         } catch (Throwable $e) {
+
             if ($db->inTransaction()) {
                 $db->rollBack();
             }
+
             throw $e;
         }
 
-        $memberIds = query($db, "SELECT id FROM users WHERE role = 'member'")->fetchAll(PDO::FETCH_COLUMN);
+        // Notifikasi berita baru kepada member
+        $memberIds = query(
+            $db,
+            "SELECT id FROM users WHERE role = 'member'"
+        )->fetchAll(PDO::FETCH_COLUMN);
+
         foreach ($memberIds as $memberId) {
+
             addNotification(
                 $db,
                 (int) $memberId,
@@ -234,34 +276,71 @@ if ($action === 'articles') {
     article($db, $id);
 
     if ($method === 'PUT') {
-        [$cat, $title, $content, $coverImage, $imagesProvided, $images] = articleFields($db, input());
+
+        [
+            $cat,
+            $title,
+            $content,
+            $coverImage,
+            $imagesProvided,
+            $images
+        ] = articleFields($db, input());
 
         $db->beginTransaction();
+
         try {
+
             query(
                 $db,
                 'UPDATE articles
                  SET category_id=?, title=?, content=?, image_url=?
                  WHERE id=?',
-                [$cat, $title, $content, $coverImage, $id]
+                [
+                    $cat,
+                    $title,
+                    $content,
+                    $coverImage,
+                    $id
+                ]
             );
 
             if ($imagesProvided) {
-                syncArticleImages($db, $id, $images);
+
+                syncArticleImages(
+                    $db,
+                    $id,
+                    $images
+                );
+
             } else {
+
                 $existing = articleImages($db, $id);
+
                 if ($coverImage === null) {
+
                     syncArticleImages($db, $id, []);
-                } elseif (count($existing) <= 1 || ($existing[0] ?? null) !== $coverImage) {
-                    syncArticleImages($db, $id, [$coverImage]);
+
+                } elseif (
+                    count($existing) <= 1 ||
+                    ($existing[0] ?? null) !== $coverImage
+                ) {
+
+                    syncArticleImages(
+                        $db,
+                        $id,
+                        [$coverImage]
+                    );
                 }
             }
 
             $db->commit();
+
         } catch (Throwable $e) {
+
             if ($db->inTransaction()) {
                 $db->rollBack();
             }
+
             throw $e;
         }
 
@@ -271,6 +350,7 @@ if ($action === 'articles') {
     }
 
     if ($method === 'DELETE') {
+
         query(
             $db,
             'DELETE FROM articles WHERE id=?',
@@ -284,64 +364,156 @@ if ($action === 'articles') {
 }
 
 // ==========================================
-// CRUD KATEGORI
+// CRUD KATEGORI DAN PILIHAN IKON
 // ==========================================
 
 if ($action === 'categories') {
 
+    // Menampilkan daftar kategori beserta ikon
     if ($method === 'GET') {
+
         reply(200, [
             'data' => query(
                 $db,
-                'SELECT * FROM categories ORDER BY name'
+                'SELECT id, name, icon
+                 FROM categories
+                 ORDER BY name'
             )->fetchAll()
         ]);
     }
 
+    // Hanya admin yang dapat mengelola kategori
     requireRole($db, 'admin');
+
+    // ======================================
+    // TAMBAH DAN EDIT KATEGORI
+    // ======================================
 
     if ($method === 'POST' || $method === 'PUT') {
 
-        $name = field(input(), 'name');
+        $data = input();
 
-        if (mb_strlen($name) < 2 ||
-            mb_strlen($name) > 60) {
+        $name = field($data, 'name');
+
+        // Daftar ikon yang tersedia
+        $allowedIcons = [
+            'business',
+            'lifestyle',
+            'health',
+            'sports',
+            'education',
+            'technology',
+            'world',
+            'entertainment',
+            'food',
+            'travel',
+            'environment',
+            'general',
+            'politics',
+            'science',
+            'automotive',
+            'finance',
+            'fashion',
+            'culture',
+            'music',
+            'gaming',
+            'religion',
+            'shopping',
+            'security',
+            'community'
+        ];
+
+        // Validasi nama kategori
+        if (
+            mb_strlen($name) < 2 ||
+            mb_strlen($name) > 60
+        ) {
 
             reply(422, [
                 'message' => 'Nama kategori 2–60 karakter'
             ]);
         }
 
-        if ($method === 'PUT' &&
-            !query(
-                $db,
-                'SELECT id FROM categories WHERE id=?',
-                [$id]
-            )->fetch()) {
+        $existingCategory = null;
 
-            reply(404, [
-                'message' => 'Kategori tidak ditemukan'
-            ]);
+        // Memastikan kategori tersedia saat edit
+        if ($method === 'PUT') {
+
+            $existingCategory = query(
+                $db,
+                'SELECT id, name, icon
+                 FROM categories
+                 WHERE id=?',
+                [$id]
+            )->fetch();
+
+            if (!$existingCategory) {
+
+                reply(404, [
+                    'message' => 'Kategori tidak ditemukan'
+                ]);
+            }
+        }
+
+        // Mengambil ikon yang dipilih admin
+        if (array_key_exists('icon', $data)) {
+
+            if (!is_string($data['icon'])) {
+
+                reply(422, [
+                    'message' => 'Ikon kategori tidak valid'
+                ]);
+            }
+
+            $icon = trim($data['icon']);
+
+            if (!in_array($icon, $allowedIcons, true)) {
+
+                reply(422, [
+                    'message' => 'Pilih ikon kategori yang tersedia'
+                ]);
+            }
+
+        } elseif ($method === 'PUT') {
+
+            // Mempertahankan ikon lama jika tidak diubah
+            $icon = $existingCategory['icon'];
+
+        } else {
+
+            // Ikon default untuk kategori baru
+            $icon = 'general';
         }
 
         try {
+
+            // Menambahkan kategori baru
             if ($method === 'POST') {
+
                 query(
                     $db,
-                    'INSERT INTO categories(name) VALUES(?)',
-                    [$name]
+                    'INSERT INTO categories
+                     (name, icon)
+                     VALUES (?, ?)',
+                    [$name, $icon]
                 );
+
             } else {
+
+                // Memperbarui nama dan ikon kategori
                 query(
                     $db,
-                    'UPDATE categories SET name=? WHERE id=?',
-                    [$name, $id]
+                    'UPDATE categories
+                     SET name=?, icon=?
+                     WHERE id=?',
+                    [$name, $icon, $id]
                 );
             }
 
         } catch (PDOException $e) {
 
             if (($e->errorInfo[1] ?? 0) == 1062) {
+
                 reply(409, [
                     'message' => 'Kategori sudah ada'
                 ]);
@@ -352,13 +524,27 @@ if ($action === 'categories') {
 
         reply(
             $method === 'POST' ? 201 : 200,
-            ['message' => 'Kategori disimpan']
+            [
+                'message' => 'Kategori berhasil disimpan',
+                'data' => [
+                    'id' => $method === 'POST'
+                        ? (int) $db->lastInsertId()
+                        : $id,
+                    'name' => $name,
+                    'icon' => $icon
+                ]
+            ]
         );
     }
+
+    // ======================================
+    // HAPUS KATEGORI
+    // ======================================
 
     if ($method === 'DELETE') {
 
         try {
+
             $s = query(
                 $db,
                 'DELETE FROM categories WHERE id=?',
@@ -368,6 +554,7 @@ if ($action === 'categories') {
         } catch (PDOException $e) {
 
             if (($e->errorInfo[1] ?? 0) == 1451) {
+
                 reply(409, [
                     'message' => 'Kategori masih dipakai berita'
                 ]);
@@ -377,6 +564,7 @@ if ($action === 'categories') {
         }
 
         if (!$s->rowCount()) {
+
             reply(404, [
                 'message' => 'Kategori tidak ditemukan'
             ]);

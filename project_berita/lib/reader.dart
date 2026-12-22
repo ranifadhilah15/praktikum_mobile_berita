@@ -1,13 +1,11 @@
-
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import 'api.dart';
 import 'ui.dart';
 
-typedef OpenArticle = Future<void> Function(
-  BuildContext context,
-  int id,
-);
+typedef OpenArticle = Future<void> Function(BuildContext context, int id);
 
 class ReaderPage extends StatefulWidget {
   final OpenArticle openArticle;
@@ -116,17 +114,13 @@ class _ReaderPageState extends State<ReaderPage> {
         }).toList();
 
         filtered.sort((a, b) {
-          int result = str(a['created_at'])
-              .compareTo(str(b['created_at']));
+          int result = str(a['created_at']).compareTo(str(b['created_at']));
 
           if (result == 0) {
-            result = number(a['id'])
-                .compareTo(number(b['id']));
+            result = number(a['id']).compareTo(number(b['id']));
           }
 
-          return selectedSort == 'oldest'
-              ? result
-              : -result;
+          return selectedSort == 'oldest' ? result : -result;
         });
 
         resultTotal = filtered.length;
@@ -138,10 +132,7 @@ class _ReaderPageState extends State<ReaderPage> {
           resultPage = resultPages;
         }
 
-        articles = filtered
-            .skip((resultPage - 1) * limit)
-            .take(limit)
-            .toList();
+        articles = filtered.skip((resultPage - 1) * limit).take(limit).toList();
       } else {
         final result = await api.getArticles(
           search: keyword,
@@ -152,9 +143,7 @@ class _ReaderPageState extends State<ReaderPage> {
         );
 
         articles = (result['data'] as List)
-            .map(
-              (e) => Map<String, dynamic>.from(e as Map),
-            )
+            .map((e) => Map<String, dynamic>.from(e as Map))
             .toList();
 
         final pagination = Map<String, dynamic>.from(
@@ -205,12 +194,9 @@ class _ReaderPageState extends State<ReaderPage> {
       error = null;
     });
 
-    debounce = Timer(
-      const Duration(milliseconds: 500),
-      () {
-        if (mounted) loadNews();
-      },
-    );
+    debounce = Timer(const Duration(milliseconds: 500), () {
+      if (mounted) loadNews();
+    });
   }
 
   // ==========================================
@@ -250,9 +236,7 @@ class _ReaderPageState extends State<ReaderPage> {
   // ==========================================
 
   void changePage(int newPage) {
-    if (loading ||
-        newPage < 1 ||
-        newPage > totalPages) {
+    if (loading || newPage < 1 || newPage > totalPages) {
       return;
     }
 
@@ -330,28 +314,16 @@ class _ReaderPageState extends State<ReaderPage> {
     return TextField(
       controller: searchController,
       onChanged: onSearch,
-      style: TextStyle(
-        color: colors.onSurface,
-        fontSize: 15,
-      ),
+      style: TextStyle(color: colors.onSurface, fontSize: 15),
       decoration: InputDecoration(
         hintText: 'Cari judul berita menarik...',
-        hintStyle: TextStyle(
-          color: colors.onSurfaceVariant,
-        ),
-        prefixIcon: Icon(
-          Icons.search_rounded,
-          color: colors.primary,
-          size: 26,
-        ),
+        hintStyle: TextStyle(color: colors.onSurfaceVariant),
+        prefixIcon: Icon(Icons.search_rounded, color: colors.primary, size: 26),
         suffixIcon: search.isNotEmpty
             ? IconButton(
                 tooltip: 'Hapus pencarian',
                 onPressed: clearSearch,
-                icon: Icon(
-                  Icons.close_rounded,
-                  color: colors.onSurfaceVariant,
-                ),
+                icon: Icon(Icons.close_rounded, color: colors.onSurfaceVariant),
               )
             : null,
         filled: true,
@@ -386,10 +358,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
         Text(
           'Temukan berita sesuai minat kamu.',
-          style: TextStyle(
-            color: colors.onSurfaceVariant,
-            fontSize: 14,
-          ),
+          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 14),
         ),
 
         const SizedBox(height: 18),
@@ -401,18 +370,16 @@ class _ReaderPageState extends State<ReaderPage> {
             final columns = width >= 1000
                 ? 7
                 : width >= 750
-                    ? 4
-                    : width >= 340
-                        ? 3
-                        : 2;
+                ? 4
+                : width >= 340
+                ? 3
+                : 2;
 
             return GridView.builder(
               shrinkWrap: true,
-              physics:
-                  const NeverScrollableScrollPhysics(),
+              physics: const NeverScrollableScrollPhysics(),
               itemCount: categories.length,
-              gridDelegate:
-                  SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: columns,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
@@ -423,26 +390,20 @@ class _ReaderPageState extends State<ReaderPage> {
                 final id = number(cat['id']);
                 final name = str(cat['name']);
                 final selected = categoryId == id;
-                final accent = categoryColor(name);
+                final iconKey = str(cat['icon']);
+                final accent = categoryColor(name, iconKey);
 
                 return Material(
-                  color: selected
-                      ? colors.primaryContainer
-                      : colors.surface,
-                  borderRadius:
-                      BorderRadius.circular(20),
+                  color: selected ? colors.primaryContainer : colors.surface,
+                  borderRadius: BorderRadius.circular(20),
                   child: InkWell(
-                    borderRadius:
-                        BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(20),
                     onTap: () => onCategoryChanged(id),
                     child: AnimatedContainer(
-                      duration: const Duration(
-                        milliseconds: 200,
-                      ),
+                      duration: const Duration(milliseconds: 200),
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        borderRadius:
-                            BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: selected
                               ? colors.primary
@@ -451,8 +412,7 @@ class _ReaderPageState extends State<ReaderPage> {
                         ),
                       ),
                       child: Column(
-                        mainAxisAlignment:
-                            MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
                             width: 48,
@@ -461,18 +421,13 @@ class _ReaderPageState extends State<ReaderPage> {
                               gradient: LinearGradient(
                                 colors: [
                                   accent,
-                                  Color.lerp(
-                                    accent,
-                                    Colors.white,
-                                    0.18,
-                                  )!,
+                                  Color.lerp(accent, Colors.white, 0.18)!,
                                 ],
                               ),
-                              borderRadius:
-                                  BorderRadius.circular(15),
+                              borderRadius: BorderRadius.circular(15),
                             ),
                             child: Icon(
-                              categoryIcon(name),
+                              categoryIcon(name, iconKey),
                               color: Colors.white,
                               size: 25,
                             ),
@@ -485,8 +440,7 @@ class _ReaderPageState extends State<ReaderPage> {
                               name,
                               textAlign: TextAlign.center,
                               maxLines: 2,
-                              overflow:
-                                  TextOverflow.ellipsis,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: colors.onSurface,
                                 fontSize: 12,
@@ -528,9 +482,7 @@ class _ReaderPageState extends State<ReaderPage> {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colors.outlineVariant,
-        ),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Wrap(
         spacing: 12,
@@ -541,10 +493,7 @@ class _ReaderPageState extends State<ReaderPage> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.sort_rounded,
-                color: colors.primary,
-              ),
+              Icon(Icons.sort_rounded, color: colors.primary),
 
               const SizedBox(width: 8),
 
@@ -570,14 +519,8 @@ class _ReaderPageState extends State<ReaderPage> {
                     fontWeight: FontWeight.w600,
                   ),
                   items: const [
-                    DropdownMenuItem(
-                      value: 'newest',
-                      child: Text('Terbaru'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'oldest',
-                      child: Text('Terlama'),
-                    ),
+                    DropdownMenuItem(value: 'newest', child: Text('Terbaru')),
+                    DropdownMenuItem(value: 'oldest', child: Text('Terlama')),
                   ],
                   onChanged: onSortChanged,
                 ),
@@ -587,10 +530,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
           TextButton.icon(
             onPressed: resetFilter,
-            icon: const Icon(
-              Icons.refresh_rounded,
-              size: 19,
-            ),
+            icon: const Icon(Icons.refresh_rounded, size: 19),
             label: const Text('Reset Filter'),
           ),
         ],
@@ -631,12 +571,12 @@ class _ReaderPageState extends State<ReaderPage> {
             search.trim().isNotEmpty
                 ? 'Hasil Pencarian'
                 : categoryId != 0
-                    ? selectedCategoryName
-                    : widget.saved
-                        ? 'Berita Tersimpan'
-                        : sort == 'oldest'
-                            ? 'Berita Terlama'
-                            : 'Berita Terbaru',
+                ? selectedCategoryName
+                : widget.saved
+                ? 'Berita Tersimpan'
+                : sort == 'oldest'
+                ? 'Berita Terlama'
+                : 'Berita Terbaru',
             style: TextStyle(
               fontSize: 23,
               fontWeight: FontWeight.w800,
@@ -647,10 +587,7 @@ class _ReaderPageState extends State<ReaderPage> {
         ),
 
         Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 8,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: colors.primaryContainer,
             borderRadius: BorderRadius.circular(30),
@@ -677,10 +614,7 @@ class _ReaderPageState extends State<ReaderPage> {
       padding: const EdgeInsets.symmetric(vertical: 65),
       child: Column(
         children: [
-          CircularProgressIndicator(
-            color: colors.primary,
-            strokeWidth: 3,
-          ),
+          CircularProgressIndicator(color: colors.primary, strokeWidth: 3),
 
           const SizedBox(height: 20),
 
@@ -707,9 +641,7 @@ class _ReaderPageState extends State<ReaderPage> {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: colors.outlineVariant,
-        ),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         children: [
@@ -745,18 +677,15 @@ class _ReaderPageState extends State<ReaderPage> {
           Text(
             search.trim().isNotEmpty
                 ? 'Tidak ada berita dengan kata kunci '
-                  '"$search". Coba kata kunci lainnya.'
+                      '"$search". Coba kata kunci lainnya.'
                 : categoryId != 0
-                    ? 'Belum ada berita pada kategori '
+                ? 'Belum ada berita pada kategori '
                       '$selectedCategoryName.'
-                    : widget.saved
-                        ? 'Belum ada berita dalam koleksi Anda.'
-                        : 'Belum ada berita yang tersedia.',
+                : widget.saved
+                ? 'Belum ada berita dalam koleksi Anda.'
+                : 'Belum ada berita yang tersedia.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: colors.onSurfaceVariant,
-              height: 1.6,
-            ),
+            style: TextStyle(color: colors.onSurfaceVariant, height: 1.6),
           ),
 
           const SizedBox(height: 24),
@@ -776,8 +705,7 @@ class _ReaderPageState extends State<ReaderPage> {
   // ==========================================
 
   Widget buildArticleCard(Json a) {
-    final dark =
-        Theme.of(context).brightness == Brightness.dark;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     return Card(
       elevation: dark ? 0 : 2,
@@ -787,9 +715,7 @@ class _ReaderPageState extends State<ReaderPage> {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: BorderSide(
-          color: colors.outlineVariant,
-        ),
+        side: BorderSide(color: colors.outlineVariant),
       ),
       child: InkWell(
         onTap: () => open(a),
@@ -798,15 +724,13 @@ class _ReaderPageState extends State<ReaderPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              NewsImage(
-                str(a['image_url']),
-                height: 200,
-              ),
+              NewsImage(str(a['image_url']), height: 200),
 
               const SizedBox(height: 16),
 
               CategoryBadge(
                 str(a['category']),
+                iconKey: str(a['category_icon']),
               ),
 
               const SizedBox(height: 12),
@@ -843,8 +767,7 @@ class _ReaderPageState extends State<ReaderPage> {
                 children: [
                   CircleAvatar(
                     radius: 18,
-                    backgroundColor:
-                        colors.primaryContainer,
+                    backgroundColor: colors.primaryContainer,
                     child: Icon(
                       Icons.person_outline_rounded,
                       color: colors.primary,
@@ -856,8 +779,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           str(a['author']),
@@ -873,9 +795,7 @@ class _ReaderPageState extends State<ReaderPage> {
                         const SizedBox(height: 4),
 
                         Text(
-                          str(a['created_at'])
-                              .split(' ')
-                              .first,
+                          str(a['created_at']).split(' ').first,
                           style: TextStyle(
                             color: colors.onSurfaceVariant,
                             fontSize: 11,
@@ -896,8 +816,7 @@ class _ReaderPageState extends State<ReaderPage> {
               Wrap(
                 spacing: 15,
                 runSpacing: 10,
-                crossAxisAlignment:
-                    WrapCrossAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -912,9 +831,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
                       Text(
                         '${number(a['likes'])}',
-                        style: TextStyle(
-                          color: colors.onSurface,
-                        ),
+                        style: TextStyle(color: colors.onSurface),
                       ),
                     ],
                   ),
@@ -932,19 +849,14 @@ class _ReaderPageState extends State<ReaderPage> {
 
                       Text(
                         '${number(a['comment_count'])}',
-                        style: TextStyle(
-                          color: colors.onSurface,
-                        ),
+                        style: TextStyle(color: colors.onSurface),
                       ),
                     ],
                   ),
 
                   TextButton.icon(
                     onPressed: () => open(a),
-                    icon: const Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 17,
-                    ),
+                    icon: const Icon(Icons.arrow_forward_rounded, size: 17),
                     label: const Text('Baca Berita'),
                   ),
                 ],
@@ -977,8 +889,7 @@ class _ReaderPageState extends State<ReaderPage> {
         if (featured) {
           if (wide && rows.length > 1) {
             return Row(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   flex: 3,
@@ -996,8 +907,7 @@ class _ReaderPageState extends State<ReaderPage> {
                   child: Column(
                     children: rows.skip(1).map((a) {
                       return Padding(
-                        padding:
-                            const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.only(bottom: 16),
                         child: buildArticleCard(a),
                       );
                     }).toList(),
@@ -1008,19 +918,13 @@ class _ReaderPageState extends State<ReaderPage> {
           }
 
           return Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              NewsCard(
-                rows.first,
-                () => open(rows.first),
-                featured: true,
-              ),
+              NewsCard(rows.first, () => open(rows.first), featured: true),
 
               ...rows.skip(1).map((a) {
                 return Padding(
-                  padding:
-                      const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.only(bottom: 16),
                   child: buildArticleCard(a),
                 );
               }),
@@ -1032,18 +936,13 @@ class _ReaderPageState extends State<ReaderPage> {
         const spacing = 16.0;
 
         final cardWidth =
-            (constraints.maxWidth -
-                    spacing * (columns - 1)) /
-                columns;
+            (constraints.maxWidth - spacing * (columns - 1)) / columns;
 
         return Wrap(
           spacing: spacing,
           runSpacing: spacing,
           children: rows.map((a) {
-            return SizedBox(
-              width: cardWidth,
-              child: buildArticleCard(a),
-            );
+            return SizedBox(width: cardWidth, child: buildArticleCard(a));
           }).toList(),
         );
       },
@@ -1061,9 +960,7 @@ class _ReaderPageState extends State<ReaderPage> {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: colors.outlineVariant,
-        ),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         children: [
@@ -1084,18 +981,13 @@ class _ReaderPageState extends State<ReaderPage> {
 
           Wrap(
             alignment: WrapAlignment.center,
-            crossAxisAlignment:
-                WrapCrossAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 12,
             runSpacing: 12,
             children: [
               OutlinedButton.icon(
-                onPressed: page > 1
-                    ? () => changePage(page - 1)
-                    : null,
-                icon: const Icon(
-                  Icons.chevron_left_rounded,
-                ),
+                onPressed: page > 1 ? () => changePage(page - 1) : null,
+                icon: const Icon(Icons.chevron_left_rounded),
                 label: const Text('Sebelumnya'),
               ),
 
@@ -1121,9 +1013,7 @@ class _ReaderPageState extends State<ReaderPage> {
                 onPressed: page < totalPages
                     ? () => changePage(page + 1)
                     : null,
-                icon: const Icon(
-                  Icons.chevron_right_rounded,
-                ),
+                icon: const Icon(Icons.chevron_right_rounded),
                 label: const Text('Berikutnya'),
               ),
             ],
@@ -1168,22 +1058,15 @@ class _ReaderPageState extends State<ReaderPage> {
                 children: [
                   TextSpan(
                     text: 'News',
-                    style: TextStyle(
-                      color: colors.onSurface,
-                    ),
+                    style: TextStyle(color: colors.onSurface),
                   ),
                   TextSpan(
                     text: 'Hub.',
-                    style: TextStyle(
-                      color: colors.primary,
-                    ),
+                    style: TextStyle(color: colors.primary),
                   ),
                 ],
               ),
-              style: const TextStyle(
-                fontSize: 23,
-                fontWeight: FontWeight.w900,
-              ),
+              style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900),
             ),
           ],
         ),
@@ -1203,20 +1086,14 @@ class _ReaderPageState extends State<ReaderPage> {
 
         Text(
           'Flutter • REST API • MySQL',
-          style: TextStyle(
-            color: colors.onSurfaceVariant,
-            fontSize: 11,
-          ),
+          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
         ),
 
         const SizedBox(height: 10),
 
         Text(
           '© 2026 NewsHub',
-          style: TextStyle(
-            color: colors.onSurfaceVariant,
-            fontSize: 11,
-          ),
+          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
         ),
       ],
     );
@@ -1234,18 +1111,13 @@ class _ReaderPageState extends State<ReaderPage> {
       child: ListView(
         controller: scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          18, 18, 18, 30,
-        ),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 30),
         children: [
           Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: 1150,
-              ),
+              constraints: const BoxConstraints(maxWidth: 1150),
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   buildHeader(),
 
@@ -1265,24 +1137,16 @@ class _ReaderPageState extends State<ReaderPage> {
 
                   if (loading)
                     buildLoading()
-
                   else if (error != null)
-                    LoadError(
-                      error!,
-                      () {
-                        loadNews();
-                      },
-                    )
-
+                    LoadError(error!, () {
+                      loadNews();
+                    })
                   else ...[
                     buildSectionTitle(),
 
                     const SizedBox(height: 18),
 
-                    if (rows.isEmpty)
-                      buildEmpty()
-                    else
-                      buildNewsList(),
+                    if (rows.isEmpty) buildEmpty() else buildNewsList(),
 
                     if (totalPages > 0) ...[
                       const SizedBox(height: 24),
@@ -1303,10 +1167,7 @@ class _ReaderPageState extends State<ReaderPage> {
   }
 
   Future<void> open(Json a) async {
-    await widget.openArticle(
-      context,
-      number(a['id']),
-    );
+    await widget.openArticle(context, number(a['id']));
 
     if (mounted) {
       await refresh();
@@ -1328,10 +1189,8 @@ class ReaderHeroBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark =
-        Theme.of(context).brightness == Brightness.dark;
-    final showGreeting =
-        !explore && !saved && memberName.isNotEmpty;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final showGreeting = !explore && !saved && memberName.isNotEmpty;
 
     return Container(
       width: double.infinity,
@@ -1339,14 +1198,8 @@ class ReaderHeroBanner extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: dark
-              ? const [
-                  Color(0xFF172554),
-                  Color(0xFF1E40AF),
-                ]
-              : const [
-                  Color(0xFF1E3A8A),
-                  Color(0xFF2563EB),
-                ],
+              ? const [Color(0xFF172554), Color(0xFF1E40AF)]
+              : const [Color(0xFF1E3A8A), Color(0xFF2563EB)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -1387,25 +1240,20 @@ class ReaderHeroBanner extends StatelessWidget {
                 final wide = constraints.maxWidth >= 650;
 
                 return Row(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            padding:
-                                const EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white
-                                  .withValues(alpha: 0.16),
-                              borderRadius:
-                                  BorderRadius.circular(30),
+                              color: Colors.white.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(30),
                             ),
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
@@ -1422,8 +1270,7 @@ class ReaderHeroBanner extends StatelessWidget {
                                     color: Colors.white,
                                     fontSize: 11,
                                     letterSpacing: 1,
-                                    fontWeight:
-                                        FontWeight.w800,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
                               ],
@@ -1438,10 +1285,8 @@ class ReaderHeroBanner extends StatelessWidget {
                                 Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: Colors.white
-                                        .withValues(alpha: 0.16),
-                                    borderRadius:
-                                        BorderRadius.circular(12),
+                                    color: Colors.white.withValues(alpha: 0.16),
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: const Icon(
                                     Icons.waving_hand_rounded,
@@ -1458,13 +1303,11 @@ class ReaderHeroBanner extends StatelessWidget {
                                       Text(
                                         'Halo, $memberName!',
                                         maxLines: 1,
-                                        overflow:
-                                            TextOverflow.ellipsis,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           color: Colors.white,
                                           fontSize: wide ? 20 : 17,
-                                          fontWeight:
-                                              FontWeight.w800,
+                                          fontWeight: FontWeight.w800,
                                           letterSpacing: -0.3,
                                         ),
                                       ),
@@ -1473,8 +1316,7 @@ class ReaderHeroBanner extends StatelessWidget {
                                         style: TextStyle(
                                           color: Color(0xFFDBEAFE),
                                           fontSize: 12,
-                                          fontWeight:
-                                              FontWeight.w500,
+                                          fontWeight: FontWeight.w500,
                                         ),
                                       ),
                                     ],
@@ -1490,8 +1332,8 @@ class ReaderHeroBanner extends StatelessWidget {
                             saved
                                 ? 'Koleksi Berita Anda.'
                                 : explore
-                                    ? 'Eksplorasi Dunia.'
-                                    : 'Satu Tempat,\nSejuta Wawasan.',
+                                ? 'Eksplorasi Dunia.'
+                                : 'Satu Tempat,\nSejuta Wawasan.',
                             style: TextStyle(
                               fontSize: wide ? 42 : 32,
                               fontWeight: FontWeight.w900,
@@ -1507,8 +1349,8 @@ class ReaderHeroBanner extends StatelessWidget {
                             saved
                                 ? 'Baca kembali berita favorit Anda.'
                                 : 'Temukan informasi terkini dan '
-                                  'berbagai cerita menarik dari '
-                                  'kategori pilihanmu.',
+                                      'berbagai cerita menarik dari '
+                                      'kategori pilihanmu.',
                             style: const TextStyle(
                               color: Color(0xFFEFF6FF),
                               fontSize: 15,
@@ -1520,8 +1362,7 @@ class ReaderHeroBanner extends StatelessWidget {
 
                           const Wrap(
                             spacing: 8,
-                            crossAxisAlignment:
-                                WrapCrossAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Icon(
                                 Icons.public_rounded,
@@ -1549,13 +1390,10 @@ class ReaderHeroBanner extends StatelessWidget {
                         width: 160,
                         height: 160,
                         decoration: BoxDecoration(
-                          color: Colors.white
-                              .withValues(alpha: 0.12),
-                          borderRadius:
-                              BorderRadius.circular(35),
+                          color: Colors.white.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(35),
                           border: Border.all(
-                            color: Colors.white
-                                .withValues(alpha: 0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                           ),
                         ),
                         child: const Icon(
@@ -1613,9 +1451,7 @@ class _BasicDetailState extends State<BasicDetail> {
       appBar: AppBar(
         title: const Text(
           'Detail Berita',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-          ),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
 
@@ -1623,16 +1459,11 @@ class _BasicDetailState extends State<BasicDetail> {
         future: future,
         builder: (c, s) {
           if (s.connectionState != ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (s.hasError) {
-            return LoadError(
-              s.error!,
-              () => setState(reload),
-            );
+            return LoadError(s.error!, () => setState(reload));
           }
 
           final a = s.data![0] as Json;
@@ -1643,22 +1474,16 @@ class _BasicDetailState extends State<BasicDetail> {
             children: [
               Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 850,
-                  ),
+                  constraints: const BoxConstraints(maxWidth: 850),
                   child: Container(
                     padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
                       color: colors.surface,
-                      borderRadius:
-                          BorderRadius.circular(24),
-                      border: Border.all(
-                        color: colors.outlineVariant,
-                      ),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: colors.outlineVariant),
                     ),
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         ArticleBody(a),
 
@@ -1682,10 +1507,8 @@ class _BasicDetailState extends State<BasicDetail> {
                             width: double.infinity,
                             padding: const EdgeInsets.all(25),
                             decoration: BoxDecoration(
-                              color: Theme.of(context)
-                                  .scaffoldBackgroundColor,
-                              borderRadius:
-                                  BorderRadius.circular(16),
+                              color: Theme.of(context).scaffoldBackgroundColor,
+                              borderRadius: BorderRadius.circular(16),
                             ),
                             child: Column(
                               children: [
@@ -1700,8 +1523,7 @@ class _BasicDetailState extends State<BasicDetail> {
                                 Text(
                                   'Belum ada komentar.',
                                   style: TextStyle(
-                                    color:
-                                        colors.onSurfaceVariant,
+                                    color: colors.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -1710,14 +1532,10 @@ class _BasicDetailState extends State<BasicDetail> {
 
                         ...comments.map(
                           (m) => Container(
-                            margin: const EdgeInsets.only(
-                              bottom: 10,
-                            ),
+                            margin: const EdgeInsets.only(bottom: 10),
                             decoration: BoxDecoration(
-                              color: Theme.of(context)
-                                  .scaffoldBackgroundColor,
-                              borderRadius:
-                                  BorderRadius.circular(16),
+                              color: Theme.of(context).scaffoldBackgroundColor,
+                              borderRadius: BorderRadius.circular(16),
                             ),
                             child: ListTile(
                               title: Text(
@@ -1728,40 +1546,30 @@ class _BasicDetailState extends State<BasicDetail> {
                                 ),
                               ),
                               subtitle: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     str(m['comment']),
                                     style: TextStyle(
-                                      color: colors
-                                          .onSurfaceVariant,
+                                      color: colors.onSurfaceVariant,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
                                   Row(
-                                    mainAxisSize:
-                                        MainAxisSize.min,
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(
-                                        Icons
-                                            .thumb_up_alt_outlined,
+                                        Icons.thumb_up_alt_outlined,
                                         size: 15,
-                                        color:
-                                            colors.primary,
+                                        color: colors.primary,
                                       ),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
+                                      const SizedBox(width: 5),
                                       Text(
                                         '${number(m['like_count'])}',
                                         style: TextStyle(
-                                          color: colors
-                                              .onSurfaceVariant,
+                                          color: colors.onSurfaceVariant,
                                           fontSize: 12,
-                                          fontWeight:
-                                              FontWeight
-                                                  .w600,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ],
@@ -1769,8 +1577,7 @@ class _BasicDetailState extends State<BasicDetail> {
                                 ],
                               ),
                               leading: CircleAvatar(
-                                backgroundColor:
-                                    colors.primaryContainer,
+                                backgroundColor: colors.primaryContainer,
                                 child: Icon(
                                   Icons.person_outline,
                                   color: colors.primary,
@@ -1808,9 +1615,7 @@ class ArticleBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CategoryBadge(
-          str(a['category']),
-        ),
+        CategoryBadge(str(a['category']), iconKey: str(a['category_icon'])),
 
         const SizedBox(height: 18),
 
@@ -1831,20 +1636,15 @@ class ArticleBody extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 23,
-              backgroundColor:
-                  colors.primaryContainer,
-              child: Icon(
-                Icons.person_outline_rounded,
-                color: colors.primary,
-              ),
+              backgroundColor: colors.primaryContainer,
+              child: Icon(Icons.person_outline_rounded, color: colors.primary),
             ),
 
             const SizedBox(width: 12),
 
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     str(a['author']),
@@ -1871,20 +1671,13 @@ class ArticleBody extends StatelessWidget {
 
         const SizedBox(height: 24),
 
-        ArticleImageSlider(
-          images: parseArticleImages(a),
-          height: 280,
-        ),
+        ArticleImageSlider(images: parseArticleImages(a), height: 280),
 
         const SizedBox(height: 24),
 
         Text(
           str(a['content']),
-          style: TextStyle(
-            color: colors.onSurface,
-            fontSize: 17,
-            height: 1.9,
-          ),
+          style: TextStyle(color: colors.onSurface, fontSize: 17, height: 1.9),
         ),
 
         const SizedBox(height: 24),
