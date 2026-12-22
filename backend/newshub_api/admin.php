@@ -315,7 +315,7 @@ if ($action === 'moderation' && $method === 'GET') {
 
     reply(200, [
         'data' => query($db,
-            'SELECT m.*, u.name, a.title
+            'SELECT m.*, u.name, u.avatar_url AS user_avatar, a.title
              FROM comments m
              JOIN users u ON u.id = m.user_id
              JOIN articles a ON a.id = m.article_id
@@ -351,7 +351,9 @@ if ($action === 'admin_comment_reports') {
                 m.comment,
                 m.article_id,
                 u.name AS comment_author,
+                u.avatar_url AS comment_author_avatar,
                 p.name AS reporter_name,
+                p.avatar_url AS reporter_avatar,
                 a.title AS article_title
 
              FROM comment_reports r
@@ -561,7 +563,7 @@ if ($action === 'members') {
 
         reply(200, [
             'data' => query($db,
-                "SELECT id, name, email, created_at
+                "SELECT id, name, email, avatar_url, created_at
                  FROM users
                  WHERE role = 'member'
                  ORDER BY id DESC"

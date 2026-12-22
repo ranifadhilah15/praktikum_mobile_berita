@@ -25,7 +25,7 @@ function currentUser(PDO $db,bool $optional=false): ?array {
     $token=$_SERVER['HTTP_X_AUTH_TOKEN']??'';
     if($token==='' && $optional) return null;
     if(!preg_match('/^[a-f0-9]{64}$/D',$token)) reply(401,['message'=>'Silakan login']);
-    $u=query($db,'SELECT u.id,u.name,u.email,u.role FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token_hash=? AND s.expires_at>NOW()',[hash('sha256',$token)])->fetch();
+    $u=query($db,'SELECT u.id,u.name,u.email,u.role,u.avatar_url FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token_hash=? AND s.expires_at>NOW()',[hash('sha256',$token)])->fetch();
     if(!$u) reply(401,['message'=>'Sesi tidak valid atau berakhir']);
     return $u;
 }
@@ -37,11 +37,29 @@ function requireRole(PDO $db,string $role): array {
 }
 
 function articleSelect(): string {
-    return "SELECT a.*,c.name AS category,u.name AS author,
+    return "SELECT a.*,c.name AS category,u.name AS author,u.avatar_url AS author_avatar,
       (SELECT COUNT(*) FROM reactions r WHERE r.article_id=a.id AND r.reaction_type='like') AS likes,
       (SELECT COUNT(*) FROM reactions r WHERE r.article_id=a.id AND r.reaction_type='dislike') AS dislikes,
       (SELECT COUNT(*) FROM comments m WHERE m.article_id=a.id) AS comment_count
       FROM articles a JOIN categories c ON c.id=a.category_id JOIN users u ON u.id=a.author_id";
+}
+
+function allowedAvatarPresets(): array {
+    return [
+        'preset:ocean',
+        'preset:forest',
+        'preset:sunset',
+        'preset:royal',
+        'preset:berry',
+        'preset:gold',
+    ];
+}
+
+function validateAvatarUrl(string $url): ?string {
+    $url=trim($url);
+    if($url==='') return null;
+    if(in_array($url,allowedAvatarPresets(),true)) return $url;
+    return validateImageUrl($url);
 }
 
 function validateImageUrl(string $url): string {
