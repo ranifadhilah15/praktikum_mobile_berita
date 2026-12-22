@@ -231,7 +231,37 @@ CREATE TABLE IF NOT EXISTS notifications (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
--- 14. MEMBUAT USER DATABASE KHUSUS APLIKASI
+-- 14. TABEL ARTICLE_REPORTS
+CREATE TABLE IF NOT EXISTS article_reports (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    article_id INT UNSIGNED NOT NULL,
+    reporter_id INT UNSIGNED NOT NULL,
+    reason VARCHAR(100) NOT NULL,
+    details TEXT NULL,
+    status ENUM('pending', 'reviewed', 'dismissed') NOT NULL DEFAULT 'pending',
+    admin_note TEXT NULL,
+    reviewed_by INT UNSIGNED NULL,
+    reviewed_at TIMESTAMP NULL DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE KEY uq_article_reporter (article_id, reporter_id),
+    INDEX idx_article_reports_status (status, id DESC),
+
+    FOREIGN KEY (article_id)
+    REFERENCES articles(id)
+    ON DELETE CASCADE,
+
+    FOREIGN KEY (reporter_id)
+    REFERENCES users(id)
+    ON DELETE CASCADE,
+
+    FOREIGN KEY (reviewed_by)
+    REFERENCES users(id)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- 15. MEMBUAT USER DATABASE KHUSUS APLIKASI
 CREATE USER IF NOT EXISTS
 'newshub_app'@'localhost'
 IDENTIFIED BY 'NewsHubLab_2026!';
@@ -249,7 +279,7 @@ ON newshub_rbac.*
 TO 'newshub_app'@'127.0.0.1';
 
 
--- 15. DATA AWAL KATEGORI
+-- 16. DATA AWAL KATEGORI
 INSERT IGNORE INTO categories(name)
 VALUES
 ('Teknologi'),
@@ -259,7 +289,7 @@ VALUES
 ('Gaya Hidup');
 
 
--- 16. DATA AWAL ADMIN DAN MEMBER
+-- 17. DATA AWAL ADMIN DAN MEMBER
 INSERT IGNORE INTO users
 (name,email,password_hash,role)
 VALUES
@@ -277,7 +307,7 @@ VALUES
 );
 
 
--- 17. DATA AWAL BERITA
+-- 18. DATA AWAL BERITA
 INSERT INTO articles
 (category_id,author_id,title,content,image_url)
 

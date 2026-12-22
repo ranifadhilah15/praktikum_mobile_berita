@@ -550,6 +550,145 @@ if (
 }
 
 // ==========================================
+// LAPORAN BERITA ADMIN
+// ==========================================
+
+if ($action === 'admin_article_reports') {
+    $u = requireRole($db, 'admin');
+
+    if ($method === 'GET') {
+        $statusFilter = trim((string)($_GET['status'] ?? ''));
+        $allowedFilters = ['', 'all', 'pending', 'reviewed', 'dismissed'];
+
+        if (!in_array($statusFilter, $allowedFilters, true)) {
+            reply(422, ['message' => 'Filter status tidak valid']);
+        }
+
+        $statsRow = query(
+            $db,
+            "SELECT
+                COUNT(*) AS total,
+                COALESCE(SUM(status = 'pending'), 0) AS pending,
+                COALESCE(SUM(status = 'reviewed'), 0) AS reviewed,
+                COALESCE(SUM(status = 'dismissed'), 0) AS dismissed
+             FROM article_reports"
+        )->fetch();
+
+        $whereSql = '';
+        $params = [];
+
+        if ($statusFilter !== '' && $statusFilter !== 'all') {
+            $whereSql = ' WHERE r.status = ?';
+            $params[] = $statusFilter;
+        }
+
+        $items = query(
+            $db,
+            "SELECT
+                r.id,
+                r.article_id,
+                a.title AS article_title,
+                c.name AS category_name,
+                r.reporter_id,
+                rep.name AS reporter_name,
+                rep.email AS reporter_email,
+                r.reason,
+                r.details,
+                r.status,
+                r.admin_note,
+                r.reviewed_by,
+                rev.name AS reviewer_name,
+                r.created_at,
+                r.reviewed_at
+             FROM article_reports r
+             JOIN articles a ON a.id = r.article_id
+             JOIN categories c ON c.id = a.category_id
+             JOIN users rep ON rep.id = r.reporter_id
+             LEFT JOIN users rev ON rev.id = r.reviewed_by"
+            . $whereSql .
+            " ORDER BY
+                CASE WHEN r.status = 'pending' THEN 0 ELSE 1 END,
+                r.id DESC",
+            $params
+        )->fetchAll();
+
+        foreach ($items as &$item) {
+            $item['id'] = (int)$item['id'];
+            $item['article_id'] = (int)$item['article_id'];
+            $item['reporter_id'] = (int)$item['reporter_id'];
+            $item['reviewed_by'] = $item['reviewed_by'] === null ? null : (int)$item['reviewed_by'];
+        }
+        unset($item);
+
+        reply(200, [
+            'stats' => [
+                'total' => (int)$statsRow['total'],
+                'pending' => (int)$statsRow['pending'],
+                'reviewed' => (int)$statsRow['reviewed'],
+                'dismissed' => (int)$statsRow['dismissed'],
+            ],
+            'items' => $items,
+        ]);
+    }
+
+    if ($method === 'PUT') {
+        if ($id < 1) {
+            reply(422, ['message' => 'ID laporan wajib']);
+        }
+
+        $report = query($db, 'SELECT id FROM article_reports WHERE id = ?', [$id])->fetch();
+        if (!$report) {
+            reply(404, ['message' => 'Laporan berita tidak ditemukan']);
+        }
+
+        $data = input();
+        $newStatus = field($data, 'status');
+        $adminNote = isset($data['admin_note']) ? field($data, 'admin_note') : '';
+
+        if (!in_array($newStatus, ['reviewed', 'dismissed'], true)) {
+            reply(422, ['message' => 'Status laporan tidak valid']);
+        }
+
+        if (mb_strlen($adminNote) > 1000) {
+            reply(422, ['message' => 'Catatan admin maksimal 1000 karakter']);
+        }
+
+        $noteValue = $adminNote === '' ? null : $adminNote;
+
+        query(
+            $db,
+            'UPDATE article_reports
+             SET status = ?,
+                 admin_note = ?,
+                 reviewed_by = ?,
+                 reviewed_at = CURRENT_TIMESTAMP
+             WHERE id = ?',
+            [$newStatus, $noteValue, $u['id'], $id]
+        );
+
+        reply(200, [
+            'message' => $newStatus === 'reviewed'
+                ? 'Laporan berita ditandai selesai'
+                : 'Laporan berita diabaikan',
+            'status' => $newStatus,
+        ]);
+    }
+
+    if ($method === 'DELETE') {
+        if ($id < 1) {
+            reply(422, ['message' => 'ID laporan wajib']);
+        }
+
+        $s = query($db, 'DELETE FROM article_reports WHERE id = ?', [$id]);
+        if (!$s->rowCount()) {
+            reply(404, ['message' => 'Laporan berita tidak ditemukan']);
+        }
+
+        reply(200, ['message' => 'Laporan berita berhasil dihapus']);
+    }
+}
+
+// ==========================================
 // KELOLA MEMBER
 // ==========================================
 

@@ -35,7 +35,9 @@ try {
 
     require __DIR__ . '/auth.php';
     require __DIR__ . '/news.php';
+    // Termasuk rute article_reports (POST, member).
     require __DIR__ . '/interaction.php';
+    // Termasuk rute admin_article_reports (GET/PUT/DELETE, admin).
     require __DIR__ . '/admin.php';
 
     reply(404, [

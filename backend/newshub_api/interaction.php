@@ -486,6 +486,82 @@ if ($action === 'comment_reports') {
 }
 
 // ==========================================
+// LAPORAN BERITA (ARTIKEL)
+// ==========================================
+
+if ($action === 'article_reports' && $method === 'POST') {
+    $u = requireRole($db, 'member');
+    $data = input();
+
+    $articleId = (int)($data['article_id'] ?? $id);
+    if ($articleId < 1) {
+        reply(422, ['message' => 'ID berita wajib']);
+    }
+
+    article($db, $articleId);
+
+    $reason = field($data, 'reason');
+    $details = isset($data['details']) ? field($data, 'details') : '';
+
+    $allowedReasons = [
+        'Hoaks / Informasi Palsu',
+        'Kekerasan / Konten Sadis & Darah',
+        'Ujaran Kebencian / SARA',
+        'Konten Sensitif / Tidak Pantas',
+        'Spam / Clickbait / Penipuan',
+        'Pelanggaran Hak Cipta / Plagiarisme',
+        'Lainnya',
+    ];
+
+    if (!in_array($reason, $allowedReasons, true)) {
+        reply(422, ['message' => 'Pilih alasan laporan yang valid']);
+    }
+
+    if (mb_strlen($details) > 1000) {
+        reply(422, ['message' => 'Detail laporan maksimal 1000 karakter']);
+    }
+
+    $existing = query(
+        $db,
+        'SELECT id FROM article_reports WHERE article_id = ? AND reporter_id = ?',
+        [$articleId, $u['id']]
+    )->fetch();
+
+    if ($existing) {
+        reply(409, ['message' => 'Anda sudah melaporkan berita ini']);
+    }
+
+    $detailsValue = $details === '' ? null : $details;
+
+    try {
+        query(
+            $db,
+            'INSERT INTO article_reports (article_id, reporter_id, reason, details, status)
+             VALUES (?, ?, ?, ?, ?)',
+            [$articleId, $u['id'], $reason, $detailsValue, 'pending']
+        );
+    } catch (PDOException $e) {
+        if ((int)($e->errorInfo[1] ?? 0) === 1062) {
+            reply(409, ['message' => 'Anda sudah melaporkan berita ini']);
+        }
+        throw $e;
+    }
+
+    $reportId = (int)$db->lastInsertId();
+
+    reply(201, [
+        'message' => 'Laporan berita berhasil dikirim dan akan ditinjau oleh admin',
+        'data' => [
+            'id' => $reportId,
+            'article_id' => $articleId,
+            'reason' => $reason,
+            'details' => $detailsValue,
+            'status' => 'pending',
+        ],
+    ]);
+}
+
+// ==========================================
 // LIKE DAN DISLIKE
 // ==========================================
 
