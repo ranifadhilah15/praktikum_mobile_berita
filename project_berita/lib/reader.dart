@@ -315,194 +315,10 @@ class _ReaderPageState extends State<ReaderPage> {
   // ==========================================
 
   Widget buildHeader() {
-    final dark =
-        Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      width: double.infinity,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: dark
-              ? const [
-                  Color(0xFF172554),
-                  Color(0xFF1E40AF),
-                ]
-              : const [
-                  Color(0xFF1E3A8A),
-                  Color(0xFF2563EB),
-                ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(26),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: -45,
-            top: -65,
-            child: Container(
-              width: 250,
-              height: 250,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-
-          Positioned(
-            right: 65,
-            bottom: -85,
-            child: Container(
-              width: 190,
-              height: 190,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.08),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.all(26),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final wide = constraints.maxWidth >= 650;
-
-                return Row(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding:
-                                const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white
-                                  .withValues(alpha: 0.16),
-                              borderRadius:
-                                  BorderRadius.circular(30),
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.auto_awesome_rounded,
-                                  color: Colors.white,
-                                  size: 16,
-                                ),
-                                SizedBox(width: 7),
-                                Text(
-                                  'YOUR DAILY NEWS',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    letterSpacing: 1,
-                                    fontWeight:
-                                        FontWeight.w800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          const SizedBox(height: 20),
-
-                          Text(
-                            widget.saved
-                                ? 'Koleksi Berita Anda.'
-                                : widget.explore
-                                    ? 'Eksplorasi Dunia.'
-                                    : 'Satu Tempat,\nSejuta Wawasan.',
-                            style: TextStyle(
-                              fontSize: wide ? 42 : 32,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                              height: 1.15,
-                              letterSpacing: -1,
-                            ),
-                          ),
-
-                          const SizedBox(height: 14),
-
-                          Text(
-                            widget.saved
-                                ? 'Baca kembali berita favorit Anda.'
-                                : 'Temukan informasi terkini dan '
-                                  'berbagai cerita menarik dari '
-                                  'kategori pilihanmu.',
-                            style: const TextStyle(
-                              color: Color(0xFFEFF6FF),
-                              fontSize: 15,
-                              height: 1.6,
-                            ),
-                          ),
-
-                          const SizedBox(height: 22),
-
-                          const Wrap(
-                            spacing: 8,
-                            crossAxisAlignment:
-                                WrapCrossAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.public_rounded,
-                                color: Colors.white,
-                                size: 19,
-                              ),
-                              Text(
-                                'Stay informed. Stay inspired.',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    if (wide) ...[
-                      const SizedBox(width: 25),
-
-                      Container(
-                        width: 160,
-                        height: 160,
-                        decoration: BoxDecoration(
-                          color: Colors.white
-                              .withValues(alpha: 0.12),
-                          borderRadius:
-                              BorderRadius.circular(35),
-                          border: Border.all(
-                            color: Colors.white
-                                .withValues(alpha: 0.2),
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.newspaper_rounded,
-                          size: 100,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ],
-                );
-              },
-            ),
-          ),
-        ],
-      ),
+    return ReaderHeroBanner(
+      explore: widget.explore,
+      saved: widget.saved,
+      memberName: str(api.user?['name']).trim(),
     );
   }
 
@@ -1495,6 +1311,268 @@ class _ReaderPageState extends State<ReaderPage> {
     if (mounted) {
       await refresh();
     }
+  }
+}
+
+class ReaderHeroBanner extends StatelessWidget {
+  final bool explore;
+  final bool saved;
+  final String memberName;
+
+  const ReaderHeroBanner({
+    super.key,
+    this.explore = false,
+    this.saved = false,
+    this.memberName = '',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final dark =
+        Theme.of(context).brightness == Brightness.dark;
+    final showGreeting =
+        !explore && !saved && memberName.isNotEmpty;
+
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: dark
+              ? const [
+                  Color(0xFF172554),
+                  Color(0xFF1E40AF),
+                ]
+              : const [
+                  Color(0xFF1E3A8A),
+                  Color(0xFF2563EB),
+                ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(26),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -45,
+            top: -65,
+            child: Container(
+              width: 250,
+              height: 250,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+
+          Positioned(
+            right: 65,
+            bottom: -85,
+            child: Container(
+              width: 190,
+              height: 190,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.all(26),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = constraints.maxWidth >= 650;
+
+                return Row(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding:
+                                const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white
+                                  .withValues(alpha: 0.16),
+                              borderRadius:
+                                  BorderRadius.circular(30),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.auto_awesome_rounded,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
+                                SizedBox(width: 7),
+                                Text(
+                                  'YOUR DAILY NEWS',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11,
+                                    letterSpacing: 1,
+                                    fontWeight:
+                                        FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          if (showGreeting) ...[
+                            const SizedBox(height: 18),
+
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white
+                                        .withValues(alpha: 0.16),
+                                    borderRadius:
+                                        BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(
+                                    Icons.waving_hand_rounded,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Halo, $memberName!',
+                                        maxLines: 1,
+                                        overflow:
+                                            TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: wide ? 20 : 17,
+                                          fontWeight:
+                                              FontWeight.w800,
+                                          letterSpacing: -0.3,
+                                        ),
+                                      ),
+                                      const Text(
+                                        'Selamat datang kembali di NewsHub.',
+                                        style: TextStyle(
+                                          color: Color(0xFFDBEAFE),
+                                          fontSize: 12,
+                                          fontWeight:
+                                              FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+
+                          SizedBox(height: showGreeting ? 16 : 20),
+
+                          Text(
+                            saved
+                                ? 'Koleksi Berita Anda.'
+                                : explore
+                                    ? 'Eksplorasi Dunia.'
+                                    : 'Satu Tempat,\nSejuta Wawasan.',
+                            style: TextStyle(
+                              fontSize: wide ? 42 : 32,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              height: 1.15,
+                              letterSpacing: -1,
+                            ),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          Text(
+                            saved
+                                ? 'Baca kembali berita favorit Anda.'
+                                : 'Temukan informasi terkini dan '
+                                  'berbagai cerita menarik dari '
+                                  'kategori pilihanmu.',
+                            style: const TextStyle(
+                              color: Color(0xFFEFF6FF),
+                              fontSize: 15,
+                              height: 1.6,
+                            ),
+                          ),
+
+                          const SizedBox(height: 22),
+
+                          const Wrap(
+                            spacing: 8,
+                            crossAxisAlignment:
+                                WrapCrossAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.public_rounded,
+                                color: Colors.white,
+                                size: 19,
+                              ),
+                              Text(
+                                'Stay informed. Stay inspired.',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    if (wide) ...[
+                      const SizedBox(width: 25),
+
+                      Container(
+                        width: 160,
+                        height: 160,
+                        decoration: BoxDecoration(
+                          color: Colors.white
+                              .withValues(alpha: 0.12),
+                          borderRadius:
+                              BorderRadius.circular(35),
+                          border: Border.all(
+                            color: Colors.white
+                                .withValues(alpha: 0.2),
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.newspaper_rounded,
+                          size: 100,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
