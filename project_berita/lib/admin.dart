@@ -111,14 +111,29 @@ class _DashboardState extends State<Dashboard> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Text(
-                  'Halo, ${str(api.user?['name'])}!',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.8,
-                  ),
+                Row(
+                  children: [
+                    UserAvatar(
+                      name: str(api.user?['name']),
+                      avatarUrl: str(api.user?['avatar_url']),
+                      size: 56,
+                      borderColor:
+                          Colors.white.withValues(alpha: 0.4),
+                      borderWidth: 2,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        'Halo, ${str(api.user?['name'])}!',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.8,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 const Text(
@@ -887,33 +902,19 @@ class _ManagePageState extends State<ManagePage> {
     }
 
     if (moderation) {
-      return Container(
-        width: 50,
-        height: 50,
-        decoration: BoxDecoration(
-          color: colors.primaryContainer,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: Icon(
-          Icons.chat_bubble_outline_rounded,
-          color: colors.onPrimaryContainer,
-        ),
+      return UserAvatar(
+        name: str(row['name']),
+        avatarUrl: str(row['user_avatar']),
+        size: 50,
       );
     }
 
     final name = str(row['name']).trim();
 
-    return CircleAvatar(
-      radius: 26,
-      backgroundColor: colors.primaryContainer,
-      child: Text(
-        name.isEmpty ? 'U' : name[0].toUpperCase(),
-        style: TextStyle(
-          color: colors.onPrimaryContainer,
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
+    return UserAvatar(
+      name: name,
+      avatarUrl: str(row['avatar_url']),
+      size: 52,
     );
   }
 
@@ -1490,7 +1491,9 @@ class _ArticleEditorState extends State<ArticleEditor> {
         imageCtrls.first.clear();
       } else {
         final ctrl = imageCtrls.removeAt(index);
-        ctrl.dispose();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ctrl.dispose();
+        });
       }
     });
   }
@@ -2295,9 +2298,21 @@ class _CommentReportsPageState
 
             const SizedBox(height: 12),
 
-            Text(
-              "Penulis komentar: "
-              "${str(row['comment_author'])}",
+            Row(
+              children: [
+                UserAvatar(
+                  name: str(row['comment_author']),
+                  avatarUrl: str(row['comment_author_avatar']),
+                  size: 26,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    "Penulis komentar: "
+                    "${str(row['comment_author'])}",
+                  ),
+                ),
+              ],
             ),
 
             const SizedBox(height: 6),
@@ -2317,8 +2332,20 @@ class _CommentReportsPageState
 
             const SizedBox(height: 12),
 
-            Text(
-              "Pelapor: ${str(row['reporter_name'])}",
+            Row(
+              children: [
+                UserAvatar(
+                  name: str(row['reporter_name']),
+                  avatarUrl: str(row['reporter_avatar']),
+                  size: 26,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    "Pelapor: ${str(row['reporter_name'])}",
+                  ),
+                ),
+              ],
             ),
 
             Text(

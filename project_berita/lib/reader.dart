@@ -775,7 +775,7 @@ class _ReaderPageState extends State<ReaderPage> {
   // CARD BERITA MODERN
   // ==========================================
 
-  Widget buildArticleCard(Json a) {
+  Widget buildArticleCard(Json a, {bool featured = false}) {
     final dark =
         Theme.of(context).brightness == Brightness.dark;
 
@@ -798,9 +798,47 @@ class _ReaderPageState extends State<ReaderPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              NewsImage(
-                str(a['image_url']),
-                height: 200,
+              Stack(
+                children: [
+                  NewsImage(
+                    str(a['image_url']),
+                    height: kNewsCardImageHeight,
+                  ),
+                  if (featured)
+                    Positioned(
+                      top: 13,
+                      left: 13,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: blue,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.local_fire_department,
+                              color: Colors.white,
+                              size: 17,
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              'TOP STORY',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
               ),
 
               const SizedBox(height: 16),
@@ -841,15 +879,10 @@ class _ReaderPageState extends State<ReaderPage> {
 
               Row(
                 children: [
-                  CircleAvatar(
-                    radius: 18,
-                    backgroundColor:
-                        colors.primaryContainer,
-                    child: Icon(
-                      Icons.person_outline_rounded,
-                      color: colors.primary,
-                      size: 19,
-                    ),
+                  UserAvatar(
+                    name: str(a['author']),
+                    avatarUrl: str(a['author_avatar']),
+                    size: 36,
                   ),
 
                   const SizedBox(width: 10),
@@ -971,61 +1004,6 @@ class _ReaderPageState extends State<ReaderPage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 750;
-
-        if (featured) {
-          if (wide && rows.length > 1) {
-            return Row(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: NewsCard(
-                    rows.first,
-                    () => open(rows.first),
-                    featured: true,
-                  ),
-                ),
-
-                const SizedBox(width: 18),
-
-                Expanded(
-                  flex: 2,
-                  child: Column(
-                    children: rows.skip(1).map((a) {
-                      return Padding(
-                        padding:
-                            const EdgeInsets.only(bottom: 16),
-                        child: buildArticleCard(a),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ],
-            );
-          }
-
-          return Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.stretch,
-            children: [
-              NewsCard(
-                rows.first,
-                () => open(rows.first),
-                featured: true,
-              ),
-
-              ...rows.skip(1).map((a) {
-                return Padding(
-                  padding:
-                      const EdgeInsets.only(bottom: 16),
-                  child: buildArticleCard(a),
-                );
-              }),
-            ],
-          );
-        }
-
         final columns = wide ? 2 : 1;
         const spacing = 16.0;
 
@@ -1037,10 +1015,13 @@ class _ReaderPageState extends State<ReaderPage> {
         return Wrap(
           spacing: spacing,
           runSpacing: spacing,
-          children: rows.map((a) {
+          children: rows.asMap().entries.map((entry) {
             return SizedBox(
               width: cardWidth,
-              child: buildArticleCard(a),
+              child: buildArticleCard(
+                entry.value,
+                featured: featured && entry.key == 0,
+              ),
             );
           }).toList(),
         );
@@ -1827,14 +1808,10 @@ class ArticleBody extends StatelessWidget {
 
         Row(
           children: [
-            CircleAvatar(
-              radius: 23,
-              backgroundColor:
-                  colors.primaryContainer,
-              child: Icon(
-                Icons.person_outline_rounded,
-                color: colors.primary,
-              ),
+            UserAvatar(
+              name: str(a['author']),
+              avatarUrl: str(a['author_avatar']),
+              size: 46,
             ),
 
             const SizedBox(width: 12),

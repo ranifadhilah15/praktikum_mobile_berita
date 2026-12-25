@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(190) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('admin','member') NOT NULL DEFAULT 'member',
+    avatar_url VARCHAR(500) DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -291,19 +292,21 @@ VALUES
 
 -- 17. DATA AWAL ADMIN DAN MEMBER
 INSERT IGNORE INTO users
-(name,email,password_hash,role)
+(name,email,password_hash,role,avatar_url)
 VALUES
 (
     'Redaksi NewsHub',
     'admin@example.com',
     '$2y$12$tWP31EAYKP3pftXPiSniU.ax4WnJxKmRJ7qhCThIbZoTZDIKzUY72',
-    'admin'
+    'admin',
+    'preset:royal'
 ),
 (
     'Pembaca Demo',
     'member@example.com',
     '$2y$12$tWP31EAYKP3pftXPiSniU.ax4WnJxKmRJ7qhCThIbZoTZDIKzUY72',
-    'member'
+    'member',
+    'preset:ocean'
 );
 
 

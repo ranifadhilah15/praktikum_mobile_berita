@@ -17,9 +17,13 @@ if($action==='register' && $method==='POST') {
 
     verifyConfirmPassword($b,$pw);
 
+    $avatar=array_key_exists('avatar_url',$b)
+        ? validateAvatarUrl(field($b,'avatar_url'))
+        : null;
+
     try {
-        query($db,"INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'member')",
-        [$name,$email,password_hash($pw,PASSWORD_DEFAULT)]);
+        query($db,"INSERT INTO users(name,email,password_hash,role,avatar_url) VALUES(?,?,?,'member',?)",
+        [$name,$email,password_hash($pw,PASSWORD_DEFAULT),$avatar]);
     }
     catch(PDOException $e){
         if(($e->errorInfo[1]??0)==1062)
@@ -36,7 +40,7 @@ if($action==='login' && $method==='POST') {
 
     verifyConfirmPassword($b,$pw);
 
-    $u=query($db,'SELECT id,name,email,password_hash,role FROM users WHERE email=?',
+    $u=query($db,'SELECT id,name,email,password_hash,role,avatar_url FROM users WHERE email=?',
     [strtolower(field($b,'email'))])->fetch();
 
     if(!$u || !password_verify($pw,$u['password_hash']))
@@ -66,15 +70,21 @@ if($action==='profile' && $method==='GET')
 
 if($action==='profile' && $method==='PUT') {
     $u=currentUser($db);
-    $name=field(input(),'name');
+    $b=input();
 
+    $name=array_key_exists('name',$b)?field($b,'name'):(string)$u['name'];
     if(mb_strlen($name)<2 || mb_strlen($name)>100)
         reply(422,['message'=>'Nama 2–100 karakter']);
 
-    query($db,'UPDATE users SET name=? WHERE id=?',
-    [$name,$u['id']]);
+    $avatar=array_key_exists('avatar_url',$b)
+        ? validateAvatarUrl(field($b,'avatar_url'))
+        : ($u['avatar_url']??null);
+
+    query($db,'UPDATE users SET name=?,avatar_url=? WHERE id=?',
+    [$name,$avatar,$u['id']]);
 
     $u['name']=$name;
+    $u['avatar_url']=$avatar;
 
     reply(200,['data'=>$u]);
 }

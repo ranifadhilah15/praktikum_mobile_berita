@@ -22,6 +22,7 @@ if ($action === 'comments') {
             'SELECT
                 m.*,
                 u.name,
+                u.avatar_url AS user_avatar,
                 pu.name AS parent_name,
                 (SELECT COUNT(*) FROM comment_likes cl WHERE cl.comment_id = m.id) AS like_count,
                 EXISTS(SELECT 1 FROM comment_likes cl2 WHERE cl2.comment_id = m.id AND cl2.user_id = ?) AS liked_by_me
@@ -764,7 +765,8 @@ if ($action === 'notifications' && $method === 'GET') {
             n.message,
             n.is_read,
             n.created_at,
-            COALESCE(actor.name, 'NewsHub') AS actor_name
+            COALESCE(actor.name, 'NewsHub') AS actor_name,
+            actor.avatar_url AS actor_avatar
          FROM notifications n
          LEFT JOIN users actor ON actor.id = n.actor_id
          WHERE n.user_id = ?
