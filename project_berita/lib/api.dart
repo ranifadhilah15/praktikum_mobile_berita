@@ -231,6 +231,63 @@ class Api {
     if (token == null) return;
     await request('POST', 'history_clear', body: {});
   }
+
+  // ==========================================
+  // LAPORAN BERITA (ARTIKEL)
+  // ==========================================
+
+  Future<Json> reportArticle(
+    int articleId,
+    String reason, {
+    String details = '',
+  }) async {
+    return request(
+      'POST',
+      'article_reports',
+      body: {
+        'article_id': articleId,
+        'reason': reason,
+        'details': details.trim(),
+      },
+    );
+  }
+
+  Future<Json> adminArticleReports({String status = 'all'}) async {
+    final params = <String, String>{};
+    if (status.isNotEmpty && status != 'all') {
+      params['status'] = status;
+    }
+
+    return request(
+      'GET',
+      'admin_article_reports',
+      params: params.isEmpty ? null : params,
+    );
+  }
+
+  Future<Json> updateArticleReport(
+    int reportId,
+    String status, {
+    String adminNote = '',
+  }) async {
+    return request(
+      'PUT',
+      'admin_article_reports',
+      id: reportId,
+      body: {
+        'status': status,
+        'admin_note': adminNote.trim(),
+      },
+    );
+  }
+
+  Future<Json> deleteArticleReport(int reportId) async {
+    return request(
+      'DELETE',
+      'admin_article_reports',
+      id: reportId,
+    );
+  }
 }
 
 final api = Api();
