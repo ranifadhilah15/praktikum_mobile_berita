@@ -634,13 +634,147 @@ class _ManagePageState extends State<ManagePage> {
 
     if (!cats) return;
 
+    String selectedIcon = getCategoryIconOption(
+      str(row?['name']),
+      str(row?['icon']),
+    ).key;
+    String categoryName = str(row?['name']);
+    final categoryForm = GlobalKey<FormState>();
+
     final value = await showDialog<String>(
       context: context,
-      builder: (_) => NameDialog(
-        initial: str(row?['name']),
-        title: row == null
-            ? 'Tambah Kategori'
-            : 'Edit Kategori',
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, updateDialog) {
+          final option = getCategoryIconOption(
+            categoryName,
+            selectedIcon,
+          );
+          final previewColor = categoryTextColor(
+            context,
+            categoryName,
+            selectedIcon,
+          );
+
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+            title: Text(
+              row == null
+                  ? 'Tambah Kategori'
+                  : 'Edit Kategori',
+            ),
+            content: SizedBox(
+              width: 600,
+              child: SingleChildScrollView(
+                child: Form(
+                  key: categoryForm,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment:
+                        CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        initialValue: categoryName,
+                        maxLength: 60,
+                        textCapitalization:
+                            TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          labelText: 'Nama kategori',
+                          hintText:
+                              'Masukkan nama kategori',
+                          prefixIcon: Icon(
+                            Icons.label_outline_rounded,
+                          ),
+                        ),
+                        onChanged: (value) {
+                          updateDialog(() {
+                            categoryName = value;
+                          });
+                        },
+                        validator: (value) {
+                          final name =
+                              (value ?? '').trim();
+                          if (name.length < 2) {
+                            return 'Minimal 2 karakter';
+                          }
+                          if (name.length > 60) {
+                            return 'Maksimal 60 karakter';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      CategoryIconPicker(
+                        selected: selectedIcon,
+                        onChanged: (value) {
+                          updateDialog(() {
+                            selectedIcon = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: previewColor.withValues(
+                            alpha: 0.12,
+                          ),
+                          borderRadius:
+                              BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              option.icon,
+                              color: previewColor,
+                              size: 32,
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Text(
+                                categoryName.trim().isEmpty
+                                    ? 'Nama Kategori'
+                                    : categoryName.trim(),
+                                style: const TextStyle(
+                                  fontWeight:
+                                      FontWeight.w800,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                },
+                child: const Text('Batal'),
+              ),
+              FilledButton.icon(
+                onPressed: () {
+                  if (!categoryForm.currentState!
+                      .validate()) {
+                    return;
+                  }
+                  Navigator.pop(
+                    dialogContext,
+                    categoryName.trim(),
+                  );
+                },
+                icon: const Icon(Icons.check_rounded),
+                label: const Text('Simpan'),
+              ),
+            ],
+          );
+        },
       ),
     );
 
@@ -655,6 +789,7 @@ class _ManagePageState extends State<ManagePage> {
         id: row == null ? null : number(row['id']),
         body: {
           'name': value.trim(),
+          'icon': selectedIcon,
         },
       );
 
@@ -883,8 +1018,9 @@ class _ManagePageState extends State<ManagePage> {
 
     if (cats) {
       final name = str(row['name']);
+      final iconKey = str(row['icon']);
 
-      final accent = categoryColor(name);
+      final accent = categoryColor(name, iconKey);
 
       return Container(
         width: 55,
@@ -894,8 +1030,8 @@ class _ManagePageState extends State<ManagePage> {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Icon(
-          categoryIcon(name),
-          color: categoryTextColor(context, name),
+          categoryIcon(name, iconKey),
+          color: categoryTextColor(context, name, iconKey),
           size: 28,
         ),
       );
@@ -951,6 +1087,7 @@ class _ManagePageState extends State<ManagePage> {
                   if (news) ...[
                     CategoryBadge(
                       str(row['category']),
+                      iconKey: str(row['category_icon']),
                     ),
                     const SizedBox(height: 8),
                   ],
@@ -1732,16 +1869,18 @@ class _ArticleEditorState extends State<ArticleEditor> {
               ),
               items: rows.map((r) {
                 final name = str(r['name']);
+                final iconKey = str(r['icon']);
 
                 return DropdownMenuItem<int>(
                   value: number(r['id']),
                   child: Row(
                     children: [
                       Icon(
-                        categoryIcon(name),
+                        categoryIcon(name, iconKey),
                         color: categoryTextColor(
                           context,
                           name,
+                          iconKey,
                         ),
                         size: 20,
                       ),
@@ -3168,7 +3307,10 @@ class _ArticleReportsPageState extends State<ArticleReportsPage> {
                     ),
                   ),
                 ),
-                CategoryBadge(str(row['category_name'])),
+                CategoryBadge(
+                  str(row['category_name']),
+                  iconKey: str(row['category_icon']),
+                ),
               ],
             ),
 

@@ -207,61 +207,405 @@ String formatIndonesianDate(Object? value, {bool withTime = false}) {
   return '$base • $hour:$minute';
 }
 
-// WARNA SETIAP KATEGORI
-Color categoryColor(String name) {
-  final category = name.toLowerCase().trim();
+// DAFTAR PILIHAN IKON KATEGORI
+class CategoryIconOption {
+  final String key;
+  final String label;
+  final IconData icon;
+  final Color color;
 
-  switch (category) {
+  const CategoryIconOption(
+    this.key,
+    this.label,
+    this.icon,
+    this.color,
+  );
+}
+
+const categoryIconOptions = <CategoryIconOption>[
+  CategoryIconOption(
+    'technology',
+    'Teknologi',
+    Icons.memory_rounded,
+    Color(0xFF4F46E5),
+  ),
+  CategoryIconOption(
+    'education',
+    'Pendidikan',
+    Icons.school_rounded,
+    Color(0xFF0E7490),
+  ),
+  CategoryIconOption(
+    'health',
+    'Kesehatan',
+    Icons.favorite_rounded,
+    Color(0xFF047857),
+  ),
+  CategoryIconOption(
+    'sports',
+    'Olahraga',
+    Icons.emoji_events_rounded,
+    Color(0xFFC2410C),
+  ),
+  CategoryIconOption(
+    'business',
+    'Bisnis',
+    Icons.trending_up_rounded,
+    Color(0xFFB45309),
+  ),
+  CategoryIconOption(
+    'lifestyle',
+    'Gaya Hidup',
+    Icons.auto_awesome_rounded,
+    Color(0xFFBE185D),
+  ),
+  CategoryIconOption(
+    'politics',
+    'Politik',
+    Icons.account_balance_rounded,
+    Color(0xFF475569),
+  ),
+  CategoryIconOption(
+    'world',
+    'Dunia',
+    Icons.public_rounded,
+    Color(0xFF2563EB),
+  ),
+  CategoryIconOption(
+    'entertainment',
+    'Hiburan',
+    Icons.movie_rounded,
+    Color(0xFF9333EA),
+  ),
+  CategoryIconOption(
+    'music',
+    'Musik',
+    Icons.music_note_rounded,
+    Color(0xFFDB2777),
+  ),
+  CategoryIconOption(
+    'food',
+    'Kuliner',
+    Icons.restaurant_rounded,
+    Color(0xFFEA580C),
+  ),
+  CategoryIconOption(
+    'travel',
+    'Wisata',
+    Icons.flight_rounded,
+    Color(0xFF0891B2),
+  ),
+  CategoryIconOption(
+    'environment',
+    'Lingkungan',
+    Icons.eco_rounded,
+    Color(0xFF16A34A),
+  ),
+  CategoryIconOption(
+    'science',
+    'Sains',
+    Icons.science_rounded,
+    Color(0xFF7C3AED),
+  ),
+  CategoryIconOption(
+    'automotive',
+    'Otomotif',
+    Icons.directions_car_rounded,
+    Color(0xFF64748B),
+  ),
+  CategoryIconOption(
+    'finance',
+    'Keuangan',
+    Icons.account_balance_wallet_rounded,
+    Color(0xFF15803D),
+  ),
+  CategoryIconOption(
+    'shopping',
+    'Belanja',
+    Icons.shopping_bag_rounded,
+    Color(0xFFC026D3),
+  ),
+  CategoryIconOption(
+    'fashion',
+    'Fashion',
+    Icons.checkroom_rounded,
+    Color(0xFFE11D48),
+  ),
+  CategoryIconOption(
+    'gaming',
+    'Game',
+    Icons.sports_esports_rounded,
+    Color(0xFF4338CA),
+  ),
+  CategoryIconOption(
+    'photography',
+    'Fotografi',
+    Icons.camera_alt_rounded,
+    Color(0xFF0369A1),
+  ),
+  CategoryIconOption(
+    'art',
+    'Seni',
+    Icons.palette_rounded,
+    Color(0xFFD97706),
+  ),
+  CategoryIconOption(
+    'social',
+    'Sosial',
+    Icons.groups_rounded,
+    Color(0xFF0D9488),
+  ),
+  CategoryIconOption(
+    'news',
+    'Berita',
+    Icons.newspaper_rounded,
+    Color(0xFF1D4ED8),
+  ),
+  CategoryIconOption(
+    'general',
+    'Umum',
+    Icons.grid_view_rounded,
+    Color(0xFF64748B),
+  ),
+];
+
+// IKON DEFAULT BERDASARKAN NAMA KATEGORI
+String defaultCategoryIcon(String name) {
+  switch (name.toLowerCase().trim()) {
     case 'teknologi':
-      return const Color(0xFF4F46E5);
+      return 'technology';
     case 'pendidikan':
-      return const Color(0xFF0E7490);
+      return 'education';
     case 'kesehatan':
-      return const Color(0xFF047857);
+      return 'health';
     case 'olahraga':
-      return const Color(0xFFC2410C);
+      return 'sports';
     case 'bisnis dan ekonomi':
-      return const Color(0xFFB45309);
+    case 'bisnis':
+      return 'business';
     case 'gaya hidup':
-      return const Color(0xFFBE185D);
+      return 'lifestyle';
+    case 'politik':
+      return 'politics';
+    case 'dunia':
+      return 'world';
+    case 'hiburan':
+      return 'entertainment';
+    case 'musik':
+      return 'music';
+    case 'kuliner':
+      return 'food';
+    case 'wisata':
+      return 'travel';
+    case 'lingkungan':
+      return 'environment';
+    case 'sains':
+      return 'science';
+    case 'otomotif':
+      return 'automotive';
+    case 'keuangan':
+      return 'finance';
+    case 'belanja':
+      return 'shopping';
+    case 'fashion':
+      return 'fashion';
+    case 'game':
+      return 'gaming';
+    case 'fotografi':
+      return 'photography';
+    case 'seni':
+      return 'art';
+    case 'sosial':
+      return 'social';
+    case 'berita':
+      return 'news';
     default:
-      return blue;
+      return 'general';
   }
 }
 
-// IKON SETIAP KATEGORI
-IconData categoryIcon(String name) {
-  switch (name.toLowerCase().trim()) {
-    case 'teknologi':
-      return Icons.memory_rounded;
-    case 'pendidikan':
-      return Icons.school_rounded;
-    case 'kesehatan':
-      return Icons.favorite_rounded;
-    case 'olahraga':
-      return Icons.emoji_events_rounded;
-    case 'bisnis dan ekonomi':
-      return Icons.trending_up_rounded;
-    case 'gaya hidup':
-      return Icons.auto_awesome_rounded;
-    default:
-      return Icons.grid_view_rounded;
+// MENCARI DATA IKON KATEGORI
+CategoryIconOption getCategoryIconOption(
+  String name, [
+  String? iconKey,
+]) {
+  final key = iconKey?.trim().toLowerCase() ?? '';
+
+  for (final option in categoryIconOptions) {
+    if (option.key == key) {
+      return option;
+    }
   }
+
+  final defaultKey = defaultCategoryIcon(name);
+
+  return categoryIconOptions.firstWhere(
+    (option) => option.key == defaultKey,
+    orElse: () => categoryIconOptions.last,
+  );
+}
+
+// WARNA SETIAP KATEGORI
+Color categoryColor(String name, [String? iconKey]) {
+  return getCategoryIconOption(name, iconKey).color;
+}
+
+// IKON SETIAP KATEGORI
+IconData categoryIcon(String name, [String? iconKey]) {
+  return getCategoryIconOption(name, iconKey).icon;
 }
 
 // WARNA LABEL KATEGORI
 Color categoryTextColor(
   BuildContext context,
-  String name,
-) {
+  String name, [
+  String? iconKey,
+]) {
   final dark =
       Theme.of(context).brightness == Brightness.dark;
 
-  final color = categoryColor(name);
+  final color = categoryColor(name, iconKey);
 
   return dark
       ? Color.lerp(color, Colors.white, 0.65)!
       : color;
+}
+
+// WIDGET PEMILIH IKON KATEGORI
+class CategoryIconPicker extends StatelessWidget {
+  final String selected;
+  final ValueChanged<String> onChanged;
+
+  const CategoryIconPicker({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final dark =
+        Theme.of(context).brightness == Brightness.dark;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Pilih Ikon',
+          style: TextStyle(
+            color: colors.onSurface,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 480
+                ? 6
+                : constraints.maxWidth >= 320
+                    ? 4
+                    : 3;
+
+            return GridView.builder(
+              shrinkWrap: true,
+              physics:
+                  const NeverScrollableScrollPhysics(),
+              itemCount: categoryIconOptions.length,
+              gridDelegate:
+                  SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                mainAxisExtent: 66,
+              ),
+              itemBuilder: (context, index) {
+                final option = categoryIconOptions[index];
+                final active = selected == option.key;
+                final color = dark
+                    ? Color.lerp(
+                        option.color,
+                        Colors.white,
+                        0.55,
+                      )!
+                    : option.color;
+
+                return Semantics(
+                  label: option.label,
+                  button: true,
+                  selected: active,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius:
+                          BorderRadius.circular(13),
+                      onTap: () => onChanged(option.key),
+                      child: AnimatedContainer(
+                        duration: const Duration(
+                          milliseconds: 180,
+                        ),
+                        decoration: BoxDecoration(
+                          color: active
+                              ? colors.primary.withValues(
+                                  alpha: 0.10,
+                                )
+                              : colors.surface,
+                          borderRadius:
+                              BorderRadius.circular(13),
+                          border: Border.all(
+                            color: active
+                                ? colors.primary
+                                : colors.outlineVariant,
+                            width: active ? 2 : 1,
+                          ),
+                        ),
+                        child: Stack(
+                          children: [
+                            Center(
+                              child: Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: color.withValues(
+                                    alpha: 0.14,
+                                  ),
+                                  borderRadius:
+                                      BorderRadius.circular(
+                                    11,
+                                  ),
+                                ),
+                                child: Icon(
+                                  option.icon,
+                                  color: color,
+                                  size: 25,
+                                ),
+                              ),
+                            ),
+                            if (active)
+                              Positioned(
+                                top: 4,
+                                right: 4,
+                                child: Icon(
+                                  Icons.check_circle_rounded,
+                                  color: colors.primary,
+                                  size: 15,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
 }
 
 // TEMA GLOBAL
@@ -1066,15 +1410,17 @@ class _FullscreenImageViewerState
 // LABEL KATEGORI BERWARNA
 class CategoryBadge extends StatelessWidget {
   final String name;
+  final String? iconKey;
 
   const CategoryBadge(
     this.name, {
     super.key,
+    this.iconKey,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = categoryTextColor(context, name);
+    final color = categoryTextColor(context, name, iconKey);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -1089,7 +1435,7 @@ class CategoryBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            categoryIcon(name),
+            categoryIcon(name, iconKey),
             color: color,
             size: 15,
           ),
@@ -1276,6 +1622,7 @@ class NewsCard extends StatelessWidget {
       children: [
         CategoryBadge(
           str(article['category']),
+          iconKey: str(article['category_icon']),
         ),
 
         const SizedBox(height: 12),

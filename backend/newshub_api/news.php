@@ -293,7 +293,7 @@ if ($action === 'categories') {
         reply(200, [
             'data' => query(
                 $db,
-                'SELECT * FROM categories ORDER BY name'
+                'SELECT id, name, icon FROM categories ORDER BY name'
             )->fetchAll()
         ]);
     }
@@ -302,7 +302,39 @@ if ($action === 'categories') {
 
     if ($method === 'POST' || $method === 'PUT') {
 
-        $name = field(input(), 'name');
+        $data = input();
+        $name = field($data, 'name');
+
+        $allowedIcons = [
+            'technology',
+            'education',
+            'health',
+            'sports',
+            'business',
+            'lifestyle',
+            'politics',
+            'world',
+            'entertainment',
+            'music',
+            'food',
+            'travel',
+            'environment',
+            'science',
+            'automotive',
+            'finance',
+            'shopping',
+            'fashion',
+            'gaming',
+            'photography',
+            'art',
+            'social',
+            'news',
+            'general',
+            'culture',
+            'religion',
+            'security',
+            'community',
+        ];
 
         if (mb_strlen($name) < 2 ||
             mb_strlen($name) > 60) {
@@ -312,30 +344,54 @@ if ($action === 'categories') {
             ]);
         }
 
-        if ($method === 'PUT' &&
-            !query(
-                $db,
-                'SELECT id FROM categories WHERE id=?',
-                [$id]
-            )->fetch()) {
+        $existingCategory = null;
 
-            reply(404, [
-                'message' => 'Kategori tidak ditemukan'
-            ]);
+        if ($method === 'PUT') {
+            $existingCategory = query(
+                $db,
+                'SELECT id, name, icon FROM categories WHERE id=?',
+                [$id]
+            )->fetch();
+
+            if (!$existingCategory) {
+                reply(404, [
+                    'message' => 'Kategori tidak ditemukan'
+                ]);
+            }
+        }
+
+        if (array_key_exists('icon', $data)) {
+            if (!is_string($data['icon'])) {
+                reply(422, [
+                    'message' => 'Ikon kategori tidak valid'
+                ]);
+            }
+
+            $icon = trim($data['icon']);
+
+            if (!in_array($icon, $allowedIcons, true)) {
+                reply(422, [
+                    'message' => 'Pilih ikon kategori yang tersedia'
+                ]);
+            }
+        } elseif ($method === 'PUT') {
+            $icon = $existingCategory['icon'];
+        } else {
+            $icon = 'general';
         }
 
         try {
             if ($method === 'POST') {
                 query(
                     $db,
-                    'INSERT INTO categories(name) VALUES(?)',
-                    [$name]
+                    'INSERT INTO categories(name, icon) VALUES(?, ?)',
+                    [$name, $icon]
                 );
             } else {
                 query(
                     $db,
-                    'UPDATE categories SET name=? WHERE id=?',
-                    [$name, $id]
+                    'UPDATE categories SET name=?, icon=? WHERE id=?',
+                    [$name, $icon, $id]
                 );
             }
 
@@ -352,7 +408,14 @@ if ($action === 'categories') {
 
         reply(
             $method === 'POST' ? 201 : 200,
-            ['message' => 'Kategori disimpan']
+            [
+                'message' => 'Kategori disimpan',
+                'data' => [
+                    'id' => $method === 'POST' ? (int) $db->lastInsertId() : $id,
+                    'name' => $name,
+                    'icon' => $icon,
+                ]
+            ]
         );
     }
 

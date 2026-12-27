@@ -37,7 +37,7 @@ function requireRole(PDO $db,string $role): array {
 }
 
 function articleSelect(): string {
-    return "SELECT a.*,c.name AS category,u.name AS author,u.avatar_url AS author_avatar,
+    return "SELECT a.*,c.name AS category,c.icon AS category_icon,u.name AS author,u.avatar_url AS author_avatar,
       (SELECT COUNT(*) FROM reactions r WHERE r.article_id=a.id AND r.reaction_type='like') AS likes,
       (SELECT COUNT(*) FROM reactions r WHERE r.article_id=a.id AND r.reaction_type='dislike') AS dislikes,
       (SELECT COUNT(*) FROM comments m WHERE m.article_id=a.id) AS comment_count

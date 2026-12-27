@@ -591,6 +591,7 @@ if ($action === 'admin_article_reports') {
                 r.article_id,
                 a.title AS article_title,
                 c.name AS category_name,
+                c.icon AS category_icon,
                 r.reporter_id,
                 rep.name AS reporter_name,
                 rep.email AS reporter_email,

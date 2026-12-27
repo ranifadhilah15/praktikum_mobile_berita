@@ -422,8 +422,9 @@ class _ReaderPageState extends State<ReaderPage> {
                 final cat = categories[index];
                 final id = number(cat['id']);
                 final name = str(cat['name']);
+                final iconKey = str(cat['icon']);
                 final selected = categoryId == id;
-                final accent = categoryColor(name);
+                final accent = categoryColor(name, iconKey);
 
                 return Material(
                   color: selected
@@ -472,7 +473,7 @@ class _ReaderPageState extends State<ReaderPage> {
                                   BorderRadius.circular(15),
                             ),
                             child: Icon(
-                              categoryIcon(name),
+                              categoryIcon(name, iconKey),
                               color: Colors.white,
                               size: 25,
                             ),
@@ -845,6 +846,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
               CategoryBadge(
                 str(a['category']),
+                iconKey: str(a['category_icon']),
               ),
 
               const SizedBox(height: 12),
@@ -1789,6 +1791,7 @@ class ArticleBody extends StatelessWidget {
       children: [
         CategoryBadge(
           str(a['category']),
+          iconKey: str(a['category_icon']),
         ),
 
         const SizedBox(height: 18),
