@@ -110,6 +110,220 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
   }
 
   // ==========================================
+  // LAPORKAN BERITA (ARTIKEL)
+  // ==========================================
+
+  static const List<String> _articleReportReasons = [
+    'Hoaks / Informasi Palsu',
+    'Kekerasan / Konten Sadis & Darah',
+    'Ujaran Kebencian / SARA',
+    'Konten Sensitif / Tidak Pantas',
+    'Spam / Clickbait / Penipuan',
+    'Pelanggaran Hak Cipta / Plagiarisme',
+    'Lainnya',
+  ];
+
+  Future<void> reportArticle(Json a) async {
+    if (busy) return;
+
+    if (api.admin) {
+      notice(context, 'Fitur laporan berita hanya untuk member');
+      return;
+    }
+
+    if (!api.member) {
+      await action('POST', 'article_reports');
+      return;
+    }
+
+    String selectedReason = _articleReportReasons.first;
+    final detailsController = TextEditingController();
+
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, updateDialog) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+              icon: Icon(
+                Icons.flag_rounded,
+                color: isDark
+                    ? const Color(0xFFFDBA74)
+                    : const Color(0xFFC2410C),
+                size: 36,
+              ),
+              title: const Text(
+                'Laporkan Berita',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+              content: SizedBox(
+                width: 440,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        str(a['title']),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Pilih alasan laporan:',
+                        style: TextStyle(
+                          color: colors.onSurface,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      for (final reason in _articleReportReasons)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Material(
+                            color: selectedReason == reason
+                                ? colors.primaryContainer.withValues(alpha: 0.6)
+                                : Theme.of(context).scaffoldBackgroundColor,
+                            borderRadius: BorderRadius.circular(12),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(12),
+                              onTap: () {
+                                updateDialog(() {
+                                  selectedReason = reason;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: selectedReason == reason
+                                        ? colors.primary
+                                        : colors.outlineVariant,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      selectedReason == reason
+                                          ? Icons.radio_button_checked_rounded
+                                          : Icons.radio_button_off_rounded,
+                                      size: 20,
+                                      color: selectedReason == reason
+                                          ? colors.primary
+                                          : colors.onSurfaceVariant,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        reason,
+                                        style: TextStyle(
+                                          color: colors.onSurface,
+                                          fontSize: 13,
+                                          fontWeight: selectedReason == reason
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 14),
+                      TextField(
+                        controller: detailsController,
+                        maxLength: 1000,
+                        minLines: 2,
+                        maxLines: 4,
+                        keyboardType: TextInputType.multiline,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: InputDecoration(
+                          labelText: 'Detail / Catatan Tambahan (opsional)',
+                          hintText:
+                              'Jelaskan bagian yang bermasalah bila perlu...',
+                          filled: true,
+                          fillColor: Theme.of(context).scaffoldBackgroundColor,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Batal'),
+                ),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFC2410C),
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () {
+                    Navigator.pop(dialogContext, {
+                      'reason': selectedReason,
+                      'details': detailsController.text.trim(),
+                    });
+                  },
+                  icon: const Icon(Icons.send_rounded, size: 18),
+                  label: const Text('Kirim Laporan'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    detailsController.dispose();
+
+    if (result == null || !mounted || busy) return;
+
+    setState(() => busy = true);
+
+    try {
+      final res = await api.reportArticle(
+        number(a['id']),
+        result['reason'] ?? _articleReportReasons.first,
+        details: result['details'] ?? '',
+      );
+
+      if (!mounted) return;
+
+      notice(
+        context,
+        res['message'] ??
+            'Laporan berita berhasil dikirim dan akan ditinjau oleh admin.',
+      );
+    } catch (e) {
+      if (mounted) notice(context, e);
+    } finally {
+      if (mounted) {
+        setState(() => busy = false);
+      }
+    }
+  }
+
+  // ==========================================
   // PROSES INTERAKSI MEMBER
   // ==========================================
 
@@ -323,6 +537,10 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
         ? const Color(0xFFC4B5FD)
         : const Color(0xFF6D28D9);
 
+    final reportColor = isDark
+        ? const Color(0xFFFDBA74)
+        : const Color(0xFFC2410C);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
@@ -407,6 +625,14 @@ class _InteractiveDetailState extends State<InteractiveDetail> {
                 accent: shareColor,
                 active: false,
                 onTap: () => shareArticle(a),
+              ),
+
+              buildActionButton(
+                icon: Icons.flag_outlined,
+                label: 'Laporkan Berita',
+                accent: reportColor,
+                active: false,
+                onTap: () => reportArticle(a),
               ),
             ],
           ),

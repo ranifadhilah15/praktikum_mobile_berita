@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
 import 'reader.dart';
@@ -298,9 +298,13 @@ class _DashboardState extends State<Dashboard> {
                 appBar: AppBar(
                   title: Text(title),
                 ),
-                body: type == 'article_stats' ? const NewsStatisticsPage() : type == 'admin_comment_reports'
-                    ? const CommentReportsPage()
-                    : ManagePage(type),
+                body: type == 'article_stats'
+                    ? const NewsStatisticsPage()
+                    : type == 'admin_comment_reports'
+                        ? const CommentReportsPage()
+                        : type == 'admin_article_reports'
+                            ? const ArticleReportsPage()
+                            : ManagePage(type),
               ),
             ),
           );
@@ -489,6 +493,13 @@ class _DashboardState extends State<Dashboard> {
                         'Tinjau laporan dari member.',
                         'admin_comment_reports',
                         Icons.flag_outlined,
+                      ),
+
+                      buildQuickMenu(
+                        'Laporan Berita',
+                        'Tinjau laporan artikel dari member.',
+                        'admin_article_reports',
+                        Icons.outlined_flag_rounded,
                       ),
 
                       buildQuickMenu(
@@ -2660,6 +2671,1121 @@ class _CommentReportsPageState
 
                       Text(
                         'Â© 2026 NewsHub â€¢ Admin Panel',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+// ==========================================
+// HALAMAN LAPORAN BERITA (ARTIKEL) ADMIN
+// ==========================================
+
+class ArticleReportsPage extends StatefulWidget {
+  const ArticleReportsPage({super.key});
+
+  @override
+  State<ArticleReportsPage> createState() =>
+      _ArticleReportsPageState();
+}
+
+class _ArticleReportsPageState extends State<ArticleReportsPage> {
+  final searchController = TextEditingController();
+
+  late Future<Json> future;
+
+  String status = 'all';
+  String search = '';
+  int? selectedArticleId;
+  bool busy = false;
+
+  ColorScheme get colors => Theme.of(context).colorScheme;
+
+  @override
+  void initState() {
+    super.initState();
+    reload();
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  void reload() {
+    future = api.adminArticleReports(status: status);
+  }
+
+  Future<void> refresh() async {
+    setState(reload);
+
+    try {
+      await future;
+    } catch (_) {}
+  }
+
+  String statusLabel(String value) {
+    switch (value) {
+      case 'pending':
+        return 'Menunggu';
+      case 'reviewed':
+        return 'Selesai';
+      case 'dismissed':
+        return 'Diabaikan';
+      default:
+        return 'Semua';
+    }
+  }
+
+  Color statusColor(String value) {
+    switch (value) {
+      case 'pending':
+        return const Color(0xFFD97706);
+      case 'reviewed':
+        return const Color(0xFF047857);
+      case 'dismissed':
+        return colors.outline;
+      default:
+        return colors.primary;
+    }
+  }
+
+  String formatDateId(Object? value) {
+    final raw = str(value).trim();
+    final date = DateTime.tryParse(raw);
+
+    if (date == null) return raw;
+
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
+
+    final hour = date.hour.toString().padLeft(2, '0');
+    final minute = date.minute.toString().padLeft(2, '0');
+
+    return '${date.day} ${months[date.month - 1]} ${date.year} • $hour:$minute';
+  }
+
+  Future<void> handleReview(Json row, String newStatus) async {
+    if (busy) return;
+
+    final noteController = TextEditingController(
+      text: str(row['admin_note']),
+    );
+    final isReviewed = newStatus == 'reviewed';
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          icon: Icon(
+            isReviewed
+                ? Icons.check_circle_outline_rounded
+                : Icons.cancel_outlined,
+            color: isReviewed
+                ? const Color(0xFF047857)
+                : colors.onSurfaceVariant,
+            size: 36,
+          ),
+          title: Text(
+            isReviewed ? 'Tandai Selesai?' : 'Abaikan Laporan?',
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          content: SizedBox(
+            width: 420,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  str(row['article_title']),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: noteController,
+                  maxLength: 1000,
+                  minLines: 2,
+                  maxLines: 4,
+                  decoration: InputDecoration(
+                    labelText: 'Catatan Admin (opsional)',
+                    hintText: 'Tulis tindak lanjut atau alasan keputusan...',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(isReviewed ? 'Tandai Selesai' : 'Abaikan'),
+            ),
+          ],
+        );
+      },
+    );
+
+    final note = noteController.text.trim();
+    noteController.dispose();
+
+    if (confirmed != true || !mounted || busy) return;
+
+    setState(() => busy = true);
+
+    try {
+      final result = await api.updateArticleReport(
+        number(row['id']),
+        newStatus,
+        adminNote: note,
+      );
+
+      if (!mounted) return;
+
+      notice(
+        context,
+        result['message'] ?? 'Status laporan berita diperbarui.',
+      );
+
+      await refresh();
+    } catch (e) {
+      if (mounted) notice(context, e);
+    } finally {
+      if (mounted) {
+        setState(() => busy = false);
+      }
+    }
+  }
+
+  Future<void> handleDelete(Json row) async {
+    if (busy) return;
+
+    final approved = await confirm(
+      context,
+      'Hapus laporan berita?',
+      'Laporan #${row['id']} untuk "${str(row['article_title'])}" akan dihapus permanen.',
+    );
+
+    if (!approved || !mounted || busy) return;
+
+    setState(() => busy = true);
+
+    try {
+      final result = await api.deleteArticleReport(number(row['id']));
+
+      if (!mounted) return;
+
+      notice(
+        context,
+        result['message'] ?? 'Laporan berita berhasil dihapus.',
+      );
+
+      await refresh();
+    } catch (e) {
+      if (mounted) notice(context, e);
+    } finally {
+      if (mounted) {
+        setState(() => busy = false);
+      }
+    }
+  }
+
+  Future<void> handleDeleteArticle(Json row) async {
+    if (busy) return;
+
+    final articleId = number(row['article_id']);
+    final articleTitle = str(row['article_title']);
+    bool confirmed = false;
+
+    final approved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+              icon: Icon(
+                Icons.delete_forever_outlined,
+                color: colors.error,
+                size: 40,
+              ),
+              title: const Text(
+                'Hapus Berita Permanen?',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+              content: SizedBox(
+                width: 440,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      articleTitle,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Berita ini beserta seluruh laporan, foto slide, komentar, dan reaksi terkait akan terhapus permanen.',
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 13,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: colors.errorContainer.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: colors.error.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: CheckboxListTile(
+                        value: confirmed,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        activeColor: colors.error,
+                        title: const Text(
+                          'Saya yakin ingin menghapus berita ini secara permanen dan memahami tindakan ini tidak dapat dibatalkan.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.4,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        onChanged: (value) {
+                          setDialogState(() {
+                            confirmed = value ?? false;
+                          });
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Batal'),
+                ),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.error,
+                    foregroundColor: colors.onError,
+                  ),
+                  onPressed: confirmed
+                      ? () => Navigator.pop(dialogContext, true)
+                      : null,
+                  icon: const Icon(Icons.delete_forever_outlined, size: 18),
+                  label: const Text('Hapus Berita'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (approved != true || !mounted || busy) return;
+
+    setState(() => busy = true);
+
+    try {
+      final result = await api.request(
+        'DELETE',
+        'articles',
+        id: articleId,
+      );
+
+      if (!mounted) return;
+
+      notice(
+        context,
+        result['message'] ?? 'Berita berhasil dihapus permanen.',
+      );
+
+      if (selectedArticleId == articleId) {
+        setState(() {
+          selectedArticleId = null;
+        });
+      }
+
+      await refresh();
+    } catch (e) {
+      if (mounted) notice(context, e);
+    } finally {
+      if (mounted) {
+        setState(() => busy = false);
+      }
+    }
+  }
+
+  Widget statCard(String label, int count, IconData icon, Color accent) {
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: colors.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: accent),
+            const SizedBox(height: 8),
+            Text(
+              '$count',
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            Text(
+              label,
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget reportCard(Json row) {
+    final rowStatus = str(row['status']);
+    final accent = statusColor(rowStatus);
+    final details = str(row['details']).trim();
+    final adminNote = str(row['admin_note']).trim();
+    final reviewer = str(row['reviewer_name']).trim();
+    final reviewedAt = str(row['reviewed_at']).trim();
+
+    return Card(
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: colors.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  'Laporan #${row['id']}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 17,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    statusLabel(rowStatus),
+                    style: TextStyle(
+                      color: accent,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                CategoryBadge(str(row['category_name'])),
+              ],
+            ),
+
+            const SizedBox(height: 10),
+
+            Text(
+              str(row['article_title']),
+              style: TextStyle(
+                color: colors.primary,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            Text(
+              'Pelapor: ${str(row['reporter_name'])} (${str(row['reporter_email'])})',
+              style: TextStyle(
+                color: colors.onSurface,
+                fontSize: 13,
+              ),
+            ),
+
+            const SizedBox(height: 6),
+
+            Text(
+              'Alasan: ${str(row['reason'])}',
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
+            ),
+
+            if (details.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Catatan Detail Pelapor',
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    SelectableText(details),
+                  ],
+                ),
+              ),
+            ],
+
+            if (adminNote.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Catatan Admin',
+                      style: TextStyle(
+                        color: colors.onPrimaryContainer,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    SelectableText(adminNote),
+                  ],
+                ),
+              ),
+            ],
+
+            const SizedBox(height: 10),
+
+            Text(
+              'Dilaporkan: ${formatDateId(row['created_at'])}',
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 12,
+              ),
+            ),
+
+            if (reviewedAt.isNotEmpty)
+              Text(
+                reviewer.isNotEmpty
+                    ? 'Ditinjau: ${formatDateId(reviewedAt)} oleh $reviewer'
+                    : 'Ditinjau: ${formatDateId(reviewedAt)}',
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 12,
+                ),
+              ),
+
+            const Divider(height: 28),
+
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    fixedSize: const Size.fromHeight(40),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.onPrimary,
+                  ),
+                  onPressed: busy || rowStatus == 'reviewed'
+                      ? null
+                      : () => handleReview(row, 'reviewed'),
+                  icon: const Icon(Icons.check_rounded, size: 17),
+                  label: const Text('Tandai Selesai'),
+                ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    fixedSize: const Size.fromHeight(40),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    foregroundColor: colors.primary,
+                    side: BorderSide(color: colors.outlineVariant),
+                  ),
+                  onPressed: busy || rowStatus == 'dismissed'
+                      ? null
+                      : () => handleReview(row, 'dismissed'),
+                  icon: const Icon(Icons.do_not_disturb_on_outlined, size: 17),
+                  label: const Text('Abaikan'),
+                ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    fixedSize: const Size.fromHeight(40),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    foregroundColor: colors.primary,
+                    side: BorderSide(color: colors.outlineVariant),
+                  ),
+                  onPressed: busy
+                      ? null
+                      : () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  BasicDetail(number(row['article_id'])),
+                            ),
+                          );
+                        },
+                  icon: const Icon(Icons.visibility_outlined, size: 17),
+                  label: const Text('Lihat Berita'),
+                ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    fixedSize: const Size.fromHeight(40),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    foregroundColor: colors.error,
+                    side: BorderSide(
+                      color: colors.error.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  onPressed: busy ? null : () => handleDelete(row),
+                  icon: const Icon(Icons.delete_outline_rounded, size: 17),
+                  label: const Text('Hapus Laporan'),
+                ),
+                if (api.user?['role'] == 'admin')
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 40),
+                      fixedSize: const Size.fromHeight(40),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      backgroundColor: colors.error,
+                      foregroundColor: colors.onError,
+                    ),
+                    onPressed: busy ? null : () => handleDeleteArticle(row),
+                    icon: const Icon(Icons.delete_forever_outlined, size: 17),
+                    label: const Text('Hapus Berita'),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Json>(
+      future: future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
+
+        if (snapshot.hasError) {
+          return LoadError(
+            snapshot.error!,
+            () => setState(reload),
+          );
+        }
+
+        final payload = snapshot.data ?? <String, dynamic>{};
+        final statsMap = Map<String, dynamic>.from(
+          (payload['stats'] as Map?) ?? const {},
+        );
+        final allItems = ((payload['items'] as List?) ?? const [])
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList();
+
+        final articleGroups = <int, Map<String, dynamic>>{};
+        for (final item in allItems) {
+          final aid = number(item['article_id']);
+          final title = str(item['article_title']);
+          final existing = articleGroups[aid];
+          if (existing == null) {
+            articleGroups[aid] = {
+              'article_id': aid,
+              'title': title,
+              'count': 1,
+            };
+          } else {
+            existing['count'] = (existing['count'] as int) + 1;
+          }
+        }
+
+        final sortedArticles = articleGroups.values.toList()
+          ..sort((a, b) {
+            final cmp = (b['count'] as int).compareTo(a['count'] as int);
+            if (cmp != 0) return cmp;
+            return str(a['title'])
+                .toLowerCase()
+                .compareTo(str(b['title']).toLowerCase());
+          });
+
+        final filterActive = selectedArticleId != null;
+        final selectedCount = filterActive
+            ? ((articleGroups[selectedArticleId]?['count'] as int?) ?? 0)
+            : allItems.length;
+
+        final keyword = search.trim().toLowerCase();
+        final rows = allItems.where((r) {
+          final matchArticle = selectedArticleId == null ||
+              number(r['article_id']) == selectedArticleId;
+          if (!matchArticle) return false;
+
+          if (keyword.isEmpty) return true;
+          return [
+            'article_title',
+            'category_name',
+            'reporter_name',
+            'reporter_email',
+            'reason',
+            'details',
+            'admin_note',
+          ].any(
+            (key) => str(r[key]).toLowerCase().contains(keyword),
+          );
+        }).toList();
+
+        return RefreshIndicator(
+          onRefresh: refresh,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(20),
+            children: [
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1100),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Laporan Berita',
+                        style: TextStyle(
+                          color: colors.onSurface,
+                          fontSize: 25,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Tinjau laporan artikel dari member dan tentukan tindak lanjut moderasi.',
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          return GridView.count(
+                            crossAxisCount: constraints.maxWidth >= 700
+                                ? 4
+                                : constraints.maxWidth >= 300
+                                    ? 2
+                                    : 1,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            mainAxisExtent: 145,
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                            children: [
+                              statCard(
+                                'Total',
+                                number(statsMap['total']),
+                                Icons.flag_outlined,
+                                colors.primary,
+                              ),
+                              statCard(
+                                'Menunggu',
+                                number(statsMap['pending']),
+                                Icons.schedule_rounded,
+                                const Color(0xFFD97706),
+                              ),
+                              statCard(
+                                'Selesai',
+                                number(statsMap['reviewed']),
+                                Icons.check_circle_outline_rounded,
+                                const Color(0xFF047857),
+                              ),
+                              statCard(
+                                'Diabaikan',
+                                number(statsMap['dismissed']),
+                                Icons.cancel_outlined,
+                                colors.outline,
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: searchController,
+                        onChanged: (value) {
+                          setState(() {
+                            search = value;
+                          });
+                        },
+                        decoration: InputDecoration(
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          hintText: 'Cari laporan berita...',
+                          suffixIcon: search.isNotEmpty
+                              ? IconButton(
+                                  onPressed: () {
+                                    searchController.clear();
+                                    setState(() {
+                                      search = '';
+                                    });
+                                  },
+                                  icon: const Icon(Icons.close_rounded),
+                                )
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          for (final value in [
+                            'all',
+                            'pending',
+                            'reviewed',
+                            'dismissed',
+                          ])
+                            SizedBox(
+                              height: 36,
+                              child: ChoiceChip(
+                                label: Text(statusLabel(value)),
+                                selected: status == value,
+                                materialTapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
+                                visualDensity: VisualDensity.compact,
+                                shape: const StadiumBorder(),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                                labelPadding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                backgroundColor: colors.surface,
+                                selectedColor:
+                                    colors.primary.withValues(alpha: 0.12),
+                                checkmarkColor: colors.primary,
+                                side: BorderSide(
+                                  color: status == value
+                                      ? colors.primary
+                                      : colors.outlineVariant,
+                                ),
+                                labelStyle: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: status == value
+                                      ? colors.primary
+                                      : colors.onSurface,
+                                ),
+                                onSelected: (_) {
+                                  if (status == value) return;
+                                  setState(() {
+                                    status = value;
+                                    reload();
+                                  });
+                                },
+                              ),
+                            ),
+                          PopupMenuButton<int>(
+                            tooltip: 'Filter Berita',
+                            enabled: !busy,
+                            onSelected: (value) {
+                              setState(() {
+                                selectedArticleId = value == 0 ? null : value;
+                              });
+                            },
+                            itemBuilder: (context) => [
+                              PopupMenuItem<int>(
+                                value: 0,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      selectedArticleId == null
+                                          ? Icons.check_rounded
+                                          : Icons.article_outlined,
+                                      size: 18,
+                                      color: selectedArticleId == null
+                                          ? colors.primary
+                                          : colors.onSurfaceVariant,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        'Semua Berita (${allItems.length} laporan)',
+                                        style: TextStyle(
+                                          fontWeight: selectedArticleId == null
+                                              ? FontWeight.w800
+                                              : FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (sortedArticles.isNotEmpty)
+                                const PopupMenuDivider(),
+                              for (final group in sortedArticles)
+                                PopupMenuItem<int>(
+                                  value: group['article_id'] as int,
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        selectedArticleId ==
+                                                (group['article_id'] as int)
+                                            ? Icons.check_rounded
+                                            : Icons.newspaper_rounded,
+                                        size: 18,
+                                        color: selectedArticleId ==
+                                                (group['article_id'] as int)
+                                            ? colors.primary
+                                            : colors.onSurfaceVariant,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          '${str(group['title'])} (${group['count']})',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontWeight: selectedArticleId ==
+                                                    (group['article_id'] as int)
+                                                ? FontWeight.w800
+                                                : FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                            child: Container(
+                              height: 36,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: filterActive
+                                    ? colors.primary.withValues(alpha: 0.12)
+                                    : colors.surface,
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: filterActive
+                                      ? colors.primary
+                                      : colors.outlineVariant,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.filter_list_rounded,
+                                    size: 16,
+                                    color: filterActive
+                                        ? colors.primary
+                                        : colors.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    filterActive
+                                        ? 'Filter Berita ($selectedCount)'
+                                        : 'Filter Berita',
+                                    style: TextStyle(
+                                      color: filterActive
+                                          ? colors.primary
+                                          : colors.onSurface,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Icon(
+                                    Icons.arrow_drop_down_rounded,
+                                    size: 16,
+                                    color: filterActive
+                                        ? colors.primary
+                                        : colors.onSurfaceVariant,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 36),
+                              fixedSize: const Size.fromHeight(36),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                              shape: const StadiumBorder(),
+                              backgroundColor:
+                                  colors.primary.withValues(alpha: 0.06),
+                              foregroundColor: colors.primary,
+                              side: BorderSide(
+                                color: colors.primary.withValues(alpha: 0.45),
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            onPressed: busy ? null : refresh,
+                            icon: const Icon(Icons.refresh_rounded, size: 16),
+                            label: const Text('Perbarui'),
+                          ),
+                        ],
+                      ),
+                      if (busy) ...[
+                        const SizedBox(height: 12),
+                        const LinearProgressIndicator(),
+                      ],
+                      const SizedBox(height: 20),
+                      if (rows.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Center(
+                            child: Text('Tidak ada laporan berita yang sesuai.'),
+                          ),
+                        )
+                      else
+                        ...rows.map(reportCard),
+                      const SizedBox(height: 25),
+                      Text(
+                        '© 2026 NewsHub • Admin Panel',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: colors.onSurfaceVariant,
